@@ -1,0 +1,531 @@
+{
+  "$defs": {
+    "Contact": {
+      "properties": {
+        "value": {
+          "title": "Value",
+          "type": "string"
+        },
+        "sources": {
+          "items": {
+            "$ref": "#/$defs/ProfileSource"
+          },
+          "minItems": 1,
+          "title": "Sources",
+          "type": "array"
+        },
+        "method": {
+          "enum": [
+            "explicit_label",
+            "pattern",
+            "section_context",
+            "heuristic",
+            "local_llm"
+          ],
+          "title": "Method",
+          "type": "string"
+        },
+        "review_required": {
+          "default": true,
+          "title": "Review Required",
+          "type": "boolean"
+        },
+        "kind": {
+          "enum": [
+            "email",
+            "phone",
+            "linkedin",
+            "github",
+            "portfolio",
+            "website"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "association": {
+          "enum": [
+            "candidate_contact",
+            "document_mention"
+          ],
+          "title": "Association",
+          "type": "string"
+        }
+      },
+      "required": [
+        "value",
+        "sources",
+        "method",
+        "kind",
+        "association"
+      ],
+      "title": "Contact",
+      "type": "object"
+    },
+    "Identity": {
+      "properties": {
+        "full_name": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ProfileFact"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "headline": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ProfileFact"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "location": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ProfileFact"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "presentation": {
+          "items": {
+            "$ref": "#/$defs/ProfileFact"
+          },
+          "title": "Presentation",
+          "type": "array"
+        },
+        "study_level": {
+          "items": {
+            "$ref": "#/$defs/ProfileFact"
+          },
+          "title": "Study Level",
+          "type": "array"
+        },
+        "academic_years": {
+          "items": {
+            "$ref": "#/$defs/ProfileFact"
+          },
+          "title": "Academic Years",
+          "type": "array"
+        },
+        "objectives": {
+          "items": {
+            "$ref": "#/$defs/ProfileFact"
+          },
+          "title": "Objectives",
+          "type": "array"
+        },
+        "target_technologies": {
+          "items": {
+            "$ref": "#/$defs/TechnologyFact"
+          },
+          "title": "Target Technologies",
+          "type": "array"
+        }
+      },
+      "title": "Identity",
+      "type": "object"
+    },
+    "ProfileFact": {
+      "properties": {
+        "value": {
+          "title": "Value",
+          "type": "string"
+        },
+        "sources": {
+          "items": {
+            "$ref": "#/$defs/ProfileSource"
+          },
+          "minItems": 1,
+          "title": "Sources",
+          "type": "array"
+        },
+        "method": {
+          "enum": [
+            "explicit_label",
+            "pattern",
+            "section_context",
+            "heuristic",
+            "local_llm"
+          ],
+          "title": "Method",
+          "type": "string"
+        },
+        "review_required": {
+          "default": true,
+          "title": "Review Required",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "value",
+        "sources",
+        "method"
+      ],
+      "title": "ProfileFact",
+      "type": "object"
+    },
+    "ProfileSource": {
+      "properties": {
+        "kind": {
+          "enum": [
+            "text",
+            "pdf_link"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "page": {
+          "minimum": 1,
+          "title": "Page",
+          "type": "integer"
+        },
+        "reference_id": {
+          "title": "Reference Id",
+          "type": "string"
+        },
+        "quote": {
+          "title": "Quote",
+          "type": "string"
+        },
+        "start": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Start"
+        },
+        "end": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "End"
+        }
+      },
+      "required": [
+        "kind",
+        "page",
+        "reference_id",
+        "quote"
+      ],
+      "title": "ProfileSource",
+      "type": "object"
+    },
+    "ResumeEntry": {
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "title": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ProfileFact"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "organization": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ProfileFact"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "location": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ProfileFact"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "dates": {
+          "items": {
+            "$ref": "#/$defs/ProfileFact"
+          },
+          "title": "Dates",
+          "type": "array"
+        },
+        "description": {
+          "items": {
+            "$ref": "#/$defs/ProfileFact"
+          },
+          "title": "Description",
+          "type": "array"
+        },
+        "technologies": {
+          "items": {
+            "$ref": "#/$defs/TechnologyFact"
+          },
+          "title": "Technologies",
+          "type": "array"
+        },
+        "links": {
+          "items": {
+            "$ref": "#/$defs/Contact"
+          },
+          "title": "Links",
+          "type": "array"
+        },
+        "sources": {
+          "items": {
+            "$ref": "#/$defs/ProfileSource"
+          },
+          "minItems": 1,
+          "title": "Sources",
+          "type": "array"
+        },
+        "grouping_method": {
+          "const": "document_hierarchy",
+          "default": "document_hierarchy",
+          "title": "Grouping Method",
+          "type": "string"
+        },
+        "review_required": {
+          "default": true,
+          "title": "Review Required",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "sources"
+      ],
+      "title": "ResumeEntry",
+      "type": "object"
+    },
+    "TechnologyFact": {
+      "properties": {
+        "value": {
+          "title": "Value",
+          "type": "string"
+        },
+        "sources": {
+          "items": {
+            "$ref": "#/$defs/ProfileSource"
+          },
+          "minItems": 1,
+          "title": "Sources",
+          "type": "array"
+        },
+        "method": {
+          "enum": [
+            "explicit_label",
+            "pattern",
+            "section_context",
+            "heuristic",
+            "local_llm"
+          ],
+          "title": "Method",
+          "type": "string"
+        },
+        "review_required": {
+          "default": true,
+          "title": "Review Required",
+          "type": "boolean"
+        },
+        "interpretation": {
+          "const": "mention_only",
+          "default": "mention_only",
+          "title": "Interpretation",
+          "type": "string"
+        },
+        "context": {
+          "$ref": "#/$defs/ProfileSource"
+        },
+        "assertion": {
+          "default": "mentioned",
+          "enum": [
+            "mentioned",
+            "used",
+            "learning",
+            "desired",
+            "negated",
+            "uncertain"
+          ],
+          "title": "Assertion",
+          "type": "string"
+        },
+        "assertion_method": {
+          "default": "not_interpreted",
+          "enum": [
+            "not_interpreted",
+            "local_llm"
+          ],
+          "title": "Assertion Method",
+          "type": "string"
+        }
+      },
+      "required": [
+        "value",
+        "sources",
+        "method",
+        "context"
+      ],
+      "title": "TechnologyFact",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "schema_version": {
+      "const": "3.0",
+      "default": "3.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "extractor": {
+      "const": "hierarchical-profile-v1",
+      "default": "hierarchical-profile-v1",
+      "title": "Extractor",
+      "type": "string"
+    },
+    "document_sha256": {
+      "title": "Document Sha256",
+      "type": "string"
+    },
+    "parser": {
+      "title": "Parser",
+      "type": "string"
+    },
+    "identity": {
+      "$ref": "#/$defs/Identity"
+    },
+    "contacts": {
+      "items": {
+        "$ref": "#/$defs/Contact"
+      },
+      "title": "Contacts",
+      "type": "array"
+    },
+    "education": {
+      "items": {
+        "$ref": "#/$defs/ResumeEntry"
+      },
+      "title": "Education",
+      "type": "array"
+    },
+    "experience": {
+      "items": {
+        "$ref": "#/$defs/ResumeEntry"
+      },
+      "title": "Experience",
+      "type": "array"
+    },
+    "projects": {
+      "items": {
+        "$ref": "#/$defs/ResumeEntry"
+      },
+      "title": "Projects",
+      "type": "array"
+    },
+    "associations": {
+      "items": {
+        "$ref": "#/$defs/ResumeEntry"
+      },
+      "title": "Associations",
+      "type": "array"
+    },
+    "skills": {
+      "items": {
+        "$ref": "#/$defs/ProfileFact"
+      },
+      "title": "Skills",
+      "type": "array"
+    },
+    "languages": {
+      "items": {
+        "$ref": "#/$defs/ProfileFact"
+      },
+      "title": "Languages",
+      "type": "array"
+    },
+    "certifications": {
+      "items": {
+        "$ref": "#/$defs/ProfileFact"
+      },
+      "title": "Certifications",
+      "type": "array"
+    },
+    "awards": {
+      "items": {
+        "$ref": "#/$defs/ProfileFact"
+      },
+      "title": "Awards",
+      "type": "array"
+    },
+    "publications": {
+      "items": {
+        "$ref": "#/$defs/ProfileFact"
+      },
+      "title": "Publications",
+      "type": "array"
+    },
+    "interests": {
+      "items": {
+        "$ref": "#/$defs/ProfileFact"
+      },
+      "title": "Interests",
+      "type": "array"
+    },
+    "references": {
+      "items": {
+        "$ref": "#/$defs/ProfileFact"
+      },
+      "title": "References",
+      "type": "array"
+    },
+    "unclassified": {
+      "items": {
+        "$ref": "#/$defs/ProfileFact"
+      },
+      "title": "Unclassified",
+      "type": "array"
+    },
+    "warnings": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Warnings",
+      "type": "array"
+    }
+  },
+  "required": [
+    "document_sha256",
+    "parser"
+  ],
+  "title": "ResumeProfile",
+  "type": "object"
+}

@@ -1,6 +1,6 @@
 from typing import Literal
 
-from pydantic import field_validator
+from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -10,6 +10,25 @@ class Settings(BaseSettings):
     app_env: Literal["development", "test", "production"] = "development"
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"] = "INFO"
     cors_origins: list[str] = ["http://localhost:5173", "http://127.0.0.1:5173"]
+    pdf_max_bytes: int = Field(default=10 * 1024 * 1024, gt=0)
+    pdf_max_pages: int = Field(default=20, gt=0)
+    pdf_max_characters: int = Field(default=200_000, gt=0)
+    pdf_timeout_seconds: float = Field(default=15, gt=0)
+    upload_timeout_seconds: float = Field(default=30, gt=0)
+    pdf_max_concurrent: int = Field(default=2, ge=1, le=8)
+    ollama_url: Literal["http://127.0.0.1:11434", "http://ollama:11434"] = "http://127.0.0.1:11434"
+    # The instruct tag is the only one measured end-to-end (no hidden thinking tokens).
+    ollama_model: Literal["qwen3:4b", "qwen3:4b-instruct", "qwen3:8b"] = "qwen3:4b-instruct"
+    hybrid_timeout_seconds: float = Field(default=180, gt=0, le=600)
+    hybrid_max_characters: int = Field(default=12000, gt=0, le=20000)
+    ner_model: Literal["fr_core_news_sm"] = "fr_core_news_sm"
+    # Sectioned LLM extraction (mode=llm). One bounded call per CV section.
+    llm_request_timeout_seconds: float = Field(default=60, gt=0, le=300)
+    llm_max_parallel: int = Field(default=1, ge=1, le=8)  # match OLLAMA_NUM_PARALLEL
+    llm_cache_entries: int = Field(default=512, ge=0, le=10_000)  # 0 disables caching
+    # Escalation tier for sections the primary model fails (None = single model).
+    llm_fallback_model: Literal["qwen3:8b", "qwen2.5-coder:7b"] | None = None
+    llm_prompt_style: Literal["static", "per_task"] = "static"
 
     @field_validator("cors_origins")
     @classmethod

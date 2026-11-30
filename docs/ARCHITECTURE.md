@@ -1,5 +1,24 @@
 # Architecture
 
+## Extraction hybride locale
+Le paramètre `mode=hybrid` ajoute au worker une passe NER spaCy puis un appel Ollama
+local. `hybrid_models.py` décrit les propositions et les faits vérifiés ; `hybrid.py`
+gère les adaptateurs et la validation des preuves. `profile` conserve la baseline,
+`hybrid` expose les groupes et intentions proposés. Les erreurs de modèle sont
+explicites ; aucune fusion silencieuse. Ollama est un service distinct parce qu’il
+conserve les poids en mémoire et exploite le GPU, tandis que le worker PDF reste
+isolé et limité dans le temps. Voir HYBRID_EXTRACTION.md. Cette extension remplace
+les mentions historiques d’absence de modèle linguistique ci-dessous.
+
+## Profil documentaire enrichi
+`profile_models.py` définit le contrat versionné, `profile.py` construit un profil à partir du document et des rubriques structurées. Le pipeline retourne désormais aussi `profile` (ou null si inexploitable). Le parser conserve les URI des liens PDF avec leur position ; la CLI permet un export JSON explicite sans écrasement. Aucune nouvelle dépendance ni modèle linguistique. Schéma et limites : RESUME_PROFILE.md.
+
+## Upload PDF local via FastAPI
+La route `POST /api/v1/documents/analyze` reçoit un fichier multipart, borne le corps/taille/concurrence/durée et exécute le pipeline dans un processus Python enfant avec timeout. Réponse JSON typée, sans persistance durable. Le frontend React n'a pas de formulaire ; Swagger expose le champ d'upload. Voir TEST_PDF_API.md. Cette extension remplace les mentions historiques « pas de route HTTP » ci-dessous.
+
+## Extension documentaire — qualité et baseline structurée
+Le mode CLI `--analyze` compose parser → contrôle qualité → extraction par règles → validation des citations. Les nouveaux modules sont `quality.py`, `structured.py` et `pipeline.py`. Aucune dépendance supplémentaire, route HTTP ou persistance. Un texte inexploitable bloque la structure ; toute structure reste à revoir. Détails et limites : DOCUMENT_PIPELINE.md.
+
 ## Extension autorisée — phase 1, parsing local
 `python -m app.documents fichier.pdf` appelle le module documentaire indépendant de FastAPI. Un contrat Pydantic décrit les pages et blocs ; PyMuPDF extrait le texte ; la CLI affiche le JSON sans persistance. Pas de connexion aux bases ni de route upload à ce stade. Voir PDF_PARSING.md pour le flux, les limites et les prérequis avant exposition HTTP.
 

@@ -1,0 +1,338 @@
+{
+  "corpus": "synthetic-acceptance-v1",
+  "python": "3.12.12",
+  "pymupdf": "1.26.7",
+  "implementation_sha256": "12f65003de9d9302e6b01a2aac3356d43fddcb77d9514448959ef1a111184863",
+  "probe_source_sha256": "674aff5d32da0bdf1dc5fb202b37e4aee4a0cf6be928b798fd708723acea9e0d",
+  "passed_cases": 8,
+  "total_cases": 13,
+  "all_passed": false,
+  "cases": [
+    {
+      "case": "explicit_identity",
+      "passed": true,
+      "checks": [
+        {
+          "field": "name",
+          "expected": "Alex Exemple",
+          "actual": "Alex Exemple",
+          "passed": true
+        },
+        {
+          "field": "candidate_emails",
+          "expected": [
+            "alex@example.com"
+          ],
+          "actual": [
+            "alex@example.com"
+          ],
+          "passed": true
+        }
+      ],
+      "wall_ms": 18.711,
+      "quality": "review",
+      "status": "review_required"
+    },
+    {
+      "case": "selected_work",
+      "passed": false,
+      "checks": [
+        {
+          "field": "project_titles",
+          "expected": [
+            "Atlas API"
+          ],
+          "actual": [],
+          "passed": false
+        },
+        {
+          "field": "skills",
+          "expected": [
+            "Python"
+          ],
+          "actual": [
+            "Python",
+            "Selected work",
+            "Atlas API",
+            "Description : API Python"
+          ],
+          "passed": false
+        }
+      ],
+      "wall_ms": 1.783,
+      "quality": "ready",
+      "status": "review_required"
+    },
+    {
+      "case": "two_jobs_one_block",
+      "passed": false,
+      "checks": [
+        {
+          "field": "experience_count",
+          "expected": 2,
+          "actual": 1,
+          "passed": false
+        },
+        {
+          "field": "employers",
+          "expected": [
+            "Entreprise Alpha",
+            "Entreprise Beta"
+          ],
+          "actual": [
+            null
+          ],
+          "passed": false
+        }
+      ],
+      "wall_ms": 2.482,
+      "quality": "ready",
+      "status": "review_required"
+    },
+    {
+      "case": "unlabelled_contact_phone",
+      "passed": false,
+      "checks": [
+        {
+          "field": "phones",
+          "expected": [
+            "20 123 456"
+          ],
+          "actual": [],
+          "passed": false
+        }
+      ],
+      "wall_ms": 1.319,
+      "quality": "review",
+      "status": "review_required"
+    },
+    {
+      "case": "dates_not_phone",
+      "passed": true,
+      "checks": [
+        {
+          "field": "phones",
+          "expected": [],
+          "actual": [],
+          "passed": true
+        }
+      ],
+      "wall_ms": 1.29,
+      "quality": "ready",
+      "status": "review_required"
+    },
+    {
+      "case": "reference_is_not_candidate",
+      "passed": true,
+      "checks": [
+        {
+          "field": "candidate_emails",
+          "expected": [
+            "alex@example.com"
+          ],
+          "actual": [
+            "alex@example.com"
+          ],
+          "passed": true
+        }
+      ],
+      "wall_ms": 1.492,
+      "quality": "ready",
+      "status": "review_required"
+    },
+    {
+      "case": "explicit_projects",
+      "passed": true,
+      "checks": [
+        {
+          "field": "project_titles",
+          "expected": [
+            "Atlas",
+            "Boreal"
+          ],
+          "actual": [
+            "Atlas",
+            "Boreal"
+          ],
+          "passed": true
+        },
+        {
+          "field": "project_technologies",
+          "expected": [
+            [
+              "Python"
+            ],
+            [
+              "React"
+            ]
+          ],
+          "actual": [
+            [
+              "Python"
+            ],
+            [
+              "React"
+            ]
+          ],
+          "passed": true
+        }
+      ],
+      "wall_ms": 1.534,
+      "quality": "ready",
+      "status": "review_required"
+    },
+    {
+      "case": "role_in_description",
+      "passed": true,
+      "checks": [
+        {
+          "field": "experience_count",
+          "expected": 1,
+          "actual": 1,
+          "passed": true
+        },
+        {
+          "field": "employers",
+          "expected": [
+            "Exemple"
+          ],
+          "actual": [
+            "Exemple"
+          ],
+          "passed": true
+        }
+      ],
+      "wall_ms": 1.425,
+      "quality": "ready",
+      "status": "review_required"
+    },
+    {
+      "case": "education",
+      "passed": true,
+      "checks": [
+        {
+          "field": "education_titles",
+          "expected": [
+            "Master informatique"
+          ],
+          "actual": [
+            "Master informatique"
+          ],
+          "passed": true
+        }
+      ],
+      "wall_ms": 1.569,
+      "quality": "ready",
+      "status": "review_required"
+    },
+    {
+      "case": "empty_scan_without_ocr",
+      "passed": true,
+      "checks": [
+        {
+          "field": "quality",
+          "expected": "unusable",
+          "actual": "unusable",
+          "passed": true
+        },
+        {
+          "field": "status",
+          "expected": "blocked",
+          "actual": "blocked",
+          "passed": true
+        }
+      ],
+      "wall_ms": 0.412,
+      "quality": "unusable",
+      "status": "blocked"
+    },
+    {
+      "case": "page_continuation",
+      "passed": false,
+      "checks": [
+        {
+          "field": "experience_descriptions",
+          "expected": [
+            [
+              "Developpement API Python et documentation de la solution."
+            ]
+          ],
+          "actual": [
+            []
+          ],
+          "passed": false
+        }
+      ],
+      "wall_ms": 1.784,
+      "quality": "ready",
+      "status": "review_required"
+    },
+    {
+      "case": "unknown_heading",
+      "passed": false,
+      "checks": [
+        {
+          "field": "project_titles",
+          "expected": [
+            "Atlas API"
+          ],
+          "actual": [],
+          "passed": false
+        },
+        {
+          "field": "skills",
+          "expected": [
+            "Python"
+          ],
+          "actual": [
+            "Python",
+            "Engineering portfolio",
+            "Atlas API",
+            "Description : API SQL"
+          ],
+          "passed": false
+        }
+      ],
+      "wall_ms": 1.327,
+      "quality": "ready",
+      "status": "review_required"
+    },
+    {
+      "case": "two_columns",
+      "passed": true,
+      "checks": [
+        {
+          "field": "skills",
+          "expected": [
+            "Python",
+            "SQL"
+          ],
+          "actual": [
+            "Python",
+            "SQL"
+          ],
+          "passed": true
+        },
+        {
+          "field": "project_titles",
+          "expected": [
+            "Atlas"
+          ],
+          "actual": [
+            "Atlas"
+          ],
+          "passed": true
+        }
+      ],
+      "wall_ms": 1.446,
+      "quality": "ready",
+      "status": "review_required"
+    }
+  ],
+  "limitations": [
+    "Known development probes, not an independent test partition",
+    "Partial field annotations, not field-level precision/recall",
+    "Single-run latency is diagnostic, not a performance benchmark",
+    "No LLM, OCR or semantic intention validation in these probes"
+  ]
+}

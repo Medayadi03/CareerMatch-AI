@@ -1,0 +1,510 @@
+{
+  "$defs": {
+    "CandidateRegion": {
+      "additionalProperties": false,
+      "properties": {
+        "section": {
+          "enum": [
+            "identity",
+            "skills",
+            "experience",
+            "education",
+            "projects",
+            "unclassified",
+            "summary",
+            "contact",
+            "associations",
+            "certifications",
+            "languages",
+            "interests",
+            "awards",
+            "publications",
+            "references"
+          ],
+          "title": "Section",
+          "type": "string"
+        },
+        "line_ids": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 400,
+          "minItems": 1,
+          "title": "Line Ids",
+          "type": "array"
+        },
+        "heading_line_ids": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 20,
+          "title": "Heading Line Ids",
+          "type": "array"
+        },
+        "entry_key": {
+          "anyOf": [
+            {
+              "maxLength": 80,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Entry Key"
+        }
+      },
+      "required": [
+        "section",
+        "line_ids"
+      ],
+      "title": "CandidateRegion",
+      "type": "object"
+    },
+    "GroundedEntry": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "facts": {
+          "items": {
+            "$ref": "#/$defs/GroundedFact"
+          },
+          "title": "Facts",
+          "type": "array"
+        },
+        "grouping_method": {
+          "enum": [
+            "document_hierarchy",
+            "model_proposed"
+          ],
+          "title": "Grouping Method",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "facts",
+        "grouping_method"
+      ],
+      "title": "GroundedEntry",
+      "type": "object"
+    },
+    "GroundedFact": {
+      "additionalProperties": false,
+      "properties": {
+        "field": {
+          "enum": [
+            "full_name",
+            "headline",
+            "location",
+            "presentation",
+            "study_level",
+            "academic_year",
+            "title",
+            "organization",
+            "date",
+            "description",
+            "technology",
+            "skill",
+            "language",
+            "certification",
+            "award",
+            "publication",
+            "interest",
+            "reference",
+            "other"
+          ],
+          "title": "Field",
+          "type": "string"
+        },
+        "value": {
+          "maxLength": 2000,
+          "minLength": 1,
+          "title": "Value",
+          "type": "string"
+        },
+        "block_id": {
+          "title": "Block Id",
+          "type": "string"
+        },
+        "quote": {
+          "maxLength": 4000,
+          "minLength": 1,
+          "title": "Quote",
+          "type": "string"
+        },
+        "assertion": {
+          "enum": [
+            "mentioned",
+            "used",
+            "learning",
+            "desired",
+            "negated",
+            "uncertain"
+          ],
+          "title": "Assertion",
+          "type": "string"
+        },
+        "source": {
+          "$ref": "#/$defs/ProfileSource"
+        },
+        "context": {
+          "title": "Context",
+          "type": "string"
+        },
+        "review_required": {
+          "const": true,
+          "default": true,
+          "title": "Review Required",
+          "type": "boolean"
+        },
+        "value_method": {
+          "default": "literal",
+          "enum": [
+            "literal",
+            "explicit_label_removed"
+          ],
+          "title": "Value Method",
+          "type": "string"
+        }
+      },
+      "required": [
+        "field",
+        "value",
+        "block_id",
+        "quote",
+        "assertion",
+        "source",
+        "context"
+      ],
+      "title": "GroundedFact",
+      "type": "object"
+    },
+    "GroundedSection": {
+      "additionalProperties": false,
+      "properties": {
+        "section": {
+          "title": "Section",
+          "type": "string"
+        },
+        "facts": {
+          "items": {
+            "$ref": "#/$defs/GroundedFact"
+          },
+          "title": "Facts",
+          "type": "array"
+        },
+        "entries": {
+          "items": {
+            "$ref": "#/$defs/GroundedEntry"
+          },
+          "title": "Entries",
+          "type": "array"
+        },
+        "relationship_status": {
+          "const": "model_proposed_requires_review",
+          "default": "model_proposed_requires_review",
+          "title": "Relationship Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "section",
+        "facts"
+      ],
+      "title": "GroundedSection",
+      "type": "object"
+    },
+    "InferenceUsage": {
+      "additionalProperties": false,
+      "properties": {
+        "prompt_eval_count": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Prompt Eval Count"
+        },
+        "eval_count": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Eval Count"
+        },
+        "total_duration": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Total Duration"
+        },
+        "load_duration": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Load Duration"
+        }
+      },
+      "title": "InferenceUsage",
+      "type": "object"
+    },
+    "NerEntity": {
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "value": {
+          "title": "Value",
+          "type": "string"
+        },
+        "source": {
+          "$ref": "#/$defs/ProfileSource"
+        }
+      },
+      "required": [
+        "label",
+        "value",
+        "source"
+      ],
+      "title": "NerEntity",
+      "type": "object"
+    },
+    "ProfileSource": {
+      "properties": {
+        "kind": {
+          "enum": [
+            "text",
+            "pdf_link"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "page": {
+          "minimum": 1,
+          "title": "Page",
+          "type": "integer"
+        },
+        "reference_id": {
+          "title": "Reference Id",
+          "type": "string"
+        },
+        "quote": {
+          "title": "Quote",
+          "type": "string"
+        },
+        "start": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Start"
+        },
+        "end": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "End"
+        }
+      },
+      "required": [
+        "kind",
+        "page",
+        "reference_id",
+        "quote"
+      ],
+      "title": "ProfileSource",
+      "type": "object"
+    },
+    "ResolutionDecision": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "region",
+            "section",
+            "entry",
+            "value"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "accepted",
+            "rejected",
+            "unresolved",
+            "retained"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        },
+        "line_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Line Ids",
+          "type": "array"
+        },
+        "baseline": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Baseline",
+          "type": "array"
+        },
+        "proposed": {
+          "default": "",
+          "title": "Proposed",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "status",
+        "reason"
+      ],
+      "title": "ResolutionDecision",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "3.0",
+      "default": "3.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "review_required",
+        "unavailable",
+        "input_too_long"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "model": {
+      "title": "Model",
+      "type": "string"
+    },
+    "ner_model": {
+      "title": "Ner Model",
+      "type": "string"
+    },
+    "prompt_version": {
+      "const": "hybrid-v6",
+      "default": "hybrid-v6",
+      "title": "Prompt Version",
+      "type": "string"
+    },
+    "entities": {
+      "items": {
+        "$ref": "#/$defs/NerEntity"
+      },
+      "title": "Entities",
+      "type": "array"
+    },
+    "sections": {
+      "items": {
+        "$ref": "#/$defs/GroundedSection"
+      },
+      "title": "Sections",
+      "type": "array"
+    },
+    "rejected_fact_count": {
+      "default": 0,
+      "title": "Rejected Fact Count",
+      "type": "integer"
+    },
+    "warnings": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Warnings",
+      "type": "array"
+    },
+    "duration_ms": {
+      "default": 0,
+      "title": "Duration Ms",
+      "type": "number"
+    },
+    "proposed_regions": {
+      "items": {
+        "$ref": "#/$defs/CandidateRegion"
+      },
+      "title": "Proposed Regions",
+      "type": "array"
+    },
+    "decisions": {
+      "items": {
+        "$ref": "#/$defs/ResolutionDecision"
+      },
+      "title": "Decisions",
+      "type": "array"
+    },
+    "usage": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/InferenceUsage"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    }
+  },
+  "required": [
+    "status",
+    "model",
+    "ner_model"
+  ],
+  "title": "HybridReport",
+  "type": "object"
+}

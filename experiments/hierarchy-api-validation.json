@@ -1,0 +1,25 @@
+{
+  "http_status": 200,
+  "cache_control": "no-store",
+  "profile_schema": "2.0",
+  "columns": 2,
+  "project_sections": 1,
+  "projects": [
+    {
+      "id": "projects-1",
+      "title": "Atlas",
+      "technologies": [
+        "Python",
+        "FastAPI"
+      ]
+    },
+    {
+      "id": "projects-2",
+      "title": "Boreal",
+      "technologies": [
+        "React"
+      ]
+    }
+  ],
+  "transport": "FastAPI TestClient, real worker subprocess, synthetic PDF, rules mode"
+}

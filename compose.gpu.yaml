@@ -1,0 +1,4 @@
+# Optional NVIDIA GPU acceleration for Docker Desktop with WSL2 GPU support.
+services:
+  ollama:
+    gpus: all

@@ -1,5 +1,11 @@
 # Spécification fonctionnelle
 
+## Profil JSON enrichi — état actuel
+Champ `profile` disponible : identité, contacts et liens, présentation, niveau/année scolaire explicites, formations, expériences, projets, vie associative, compétences déclarées, langues, certifications, publications, distinctions, intérêts et contenu non classé. Chaque valeur conserve ses preuves et la méthode d'extraction. Il s'agit d'une baseline heuristique, pas d'un profil sémantiquement certifié. Aucun modèle NLP statistique ni LLM ajouté. Schéma : schemas/resume-profile-v1.schema.json.
+
+## Extension actuelle — pipeline documentaire local
+En complément du parsing, `--analyze` produit un rapport qualité, des passages classés (compétences, expériences, formations, projets ou non classés) et des mentions de technologies avec preuves exactes. Il s'agit d'une baseline à revoir, pas encore d'entités complètes du profil ni d'une analyse de maîtrise. Les contrôles et mesures sont détaillés dans DOCUMENT_PIPELINE.md.
+
 ## Objectif
 CareerMatch AI aide étudiants, jeunes diplômés et ingénieurs à comprendre leur adéquation à un poste et à progresser. Horizon : environ 30 jours intensifs. La compréhension et l'explication des décisions techniques font partie du livrable PFE.
 

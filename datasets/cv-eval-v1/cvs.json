@@ -1,0 +1,385 @@
+{
+  "corpus": "cv-eval-v1",
+  "description": "Synthetic student CVs. Each spec renders a PDF AND its gold profile, so gold labels are exact by construction. No real person or personal data.",
+  "cvs": [
+    {
+      "id": "cv01-fr-data-classique",
+      "style": {"font": "arial", "separator": " — ", "bullet": "•", "dates": "right", "heading_case": "upper"},
+      "identity": {
+        "full_name": "Sami Ben Ali",
+        "headline": "Étudiant en 3e année Génie Logiciel",
+        "location": "Tunis, Tunisie",
+        "target_role": "stage PFE en Data Science",
+        "email": "sami.benali@example.com",
+        "phone": "+216 22 333 444",
+        "github": "github.com/sbenali-demo",
+        "header_extra": "À la recherche d'un stage PFE en Data Science"
+      },
+      "sections": [
+        {"kind": "education", "heading": "Formation", "items": [
+          {"title": "Diplôme d'ingénieur en Génie Logiciel", "organization": "INSAT", "location": "Tunis", "dates": "2022 – 2025", "start": "2022", "end": "2025"},
+          {"title": "Classes préparatoires MP", "organization": "IPEIT", "dates": "2020 – 2022", "start": "2020", "end": "2022"}
+        ]},
+        {"kind": "experience", "heading": "Expériences professionnelles", "items": [
+          {"title": "Stagiaire Data Scientist", "organization": "Vermeg", "location": "Tunis", "dates": "Juin 2024 – Août 2024", "start": "2024-06", "end": "2024-08",
+           "details": ["Détection d'anomalies sur 2M transactions avec Scikit-learn et XGBoost", "Pipeline ETL avec Airflow et PostgreSQL"],
+           "technologies": ["Scikit-learn", "XGBoost", "Airflow", "PostgreSQL"]},
+          {"title": "Stage d'été", "organization": "Sofrecom", "dates": "Juillet 2023", "start": "2023-07", "end": "2023-07",
+           "details": ["Tableau de bord Power BI pour le suivi des tickets"], "technologies": ["Power BI"]}
+        ]},
+        {"kind": "projects", "heading": "Projets académiques", "items": [
+          {"title": "Chatbot RAG pour la scolarité", "details": ["Assistant répondant aux questions des étudiants sur les règlements"], "technologies": ["LangChain", "FAISS", "Streamlit"], "tech_line": "plain"},
+          {"title": "Application mobile de covoiturage", "details": ["Projet de fin d'année en équipe de 4"], "technologies": ["Flutter", "Firebase"], "tech_line": "plain"}
+        ]},
+        {"kind": "skills", "heading": "Compétences", "groups": [
+          {"category": "Langages", "style": "inline", "items": ["Python", "Java", "SQL"]},
+          {"category": "Outils", "style": "inline", "items": ["Git", "Docker", "Linux"]},
+          {"category": "Notions", "style": "inline", "items": [{"name": "Kubernetes", "assertion": "learning", "suffix": " (en cours d'apprentissage)"}]}
+        ]},
+        {"kind": "languages", "heading": "Langues", "format": "colon_pipe", "items": [
+          {"name": "Arabe", "level": "langue maternelle", "cefr": "native"},
+          {"name": "Français", "level": "courant (C1)", "cefr": "C1"},
+          {"name": "Anglais", "level": "B2", "cefr": "B2"}
+        ]}
+      ]
+    },
+    {
+      "id": "cv02-fr-nlp-sous-sections",
+      "style": {"font": "arial", "separator": " — ", "bullet": "•", "dates": "right", "heading_case": "upper"},
+      "identity": {
+        "full_name": "Yasmine Trabelsi",
+        "headline": "Élève ingénieure en Data Science",
+        "location": "Ariana, Tunisie",
+        "email": "yasmine.trabelsi@example.com",
+        "phone": "+216 55 123 456",
+        "linkedin": "linkedin.com/in/yasmine-trabelsi-demo",
+        "presentation": "Passionnée par le machine learning et le traitement automatique du langage, je cherche un stage de fin d'études de 6 mois en NLP à partir de février 2026.",
+        "presentation_mode": "header"
+      },
+      "sections": [
+        {"kind": "projects", "heading": "Projets", "subsections": [
+          {"title": "Projets académiques", "items": [
+            {"title": "Détection de fake news", "organization": "Université de Carthage", "dates": "2024", "start": "2024", "end": "2024",
+             "details": ["Fine-tuning de CamemBERT sur 40k articles", "API FastAPI conteneurisée avec Docker"], "technologies": ["CamemBERT", "FastAPI", "Docker"]}
+          ]},
+          {"title": "Projets personnels", "items": [
+            {"title": "Résumé automatique de réunions", "details": ["Pipeline Whisper et Llama 3, interface Gradio"], "technologies": ["Whisper", "Llama 3", "Gradio"]}
+          ]}
+        ]},
+        {"kind": "experience", "heading": "Expérience", "items": [
+          {"title": "Stagiaire Machine Learning", "organization": "InstaDeep", "location": "Tunis", "dates": "Juil. 2025 – Sept. 2025", "start": "2025-07", "end": "2025-09",
+           "details": ["Classification d'images avec PyTorch, +4 points de précision"], "technologies": ["PyTorch"]}
+        ]},
+        {"kind": "skills", "heading": "Compétences", "groups": [
+          {"category": "Langages", "style": "subheading", "items": ["Python", "R", "SQL"]},
+          {"category": "Machine Learning & NLP", "style": "subheading", "items": ["PyTorch", "Transformers", "spaCy"]},
+          {"category": "MLOps", "style": "subheading", "items": ["Docker", "MLflow", {"name": "Kubernetes", "assertion": "learning", "prefix": "notions de "}]}
+        ]},
+        {"kind": "education", "heading": "Formation", "items": [
+          {"title": "Cycle ingénieur en Data Science", "organization": "ESPRIT", "location": "Ariana", "dates": "2023 – 2026", "start": "2023", "end": "2026"},
+          {"title": "Licence en Mathématiques appliquées", "organization": "FST", "location": "Tunis", "dates": "2020 – 2023", "start": "2020", "end": "2023"}
+        ]},
+        {"kind": "languages", "heading": "Langues", "format": "parentheses", "items": [
+          {"name": "Français", "level": "C1", "cefr": "C1"},
+          {"name": "Anglais", "level": "B2", "cefr": "B2"},
+          {"name": "Arabe", "level": "natif", "cefr": "native"}
+        ]}
+      ]
+    },
+    {
+      "id": "cv03-en-software",
+      "style": {"font": "arial", "separator": " | ", "bullet": "-", "dates": "inline", "heading_case": "upper"},
+      "identity": {
+        "full_name": "Omar Haddad",
+        "headline": "Computer Science Student",
+        "location": "Sousse, Tunisia",
+        "email": "omar.haddad@example.org",
+        "linkedin": "linkedin.com/in/omar-haddad-demo",
+        "github": "github.com/ohaddad-demo"
+      },
+      "sections": [
+        {"kind": "summary", "heading": "Summary", "presentation": "Backend-oriented student who enjoys building reliable APIs and distributed systems. Looking for a 4-month summer internship in backend engineering."},
+        {"kind": "experience", "heading": "Work Experience", "items": [
+          {"title": "Backend Developer Intern", "organization": "Telnet", "location": "Sousse", "dates": "06/2024 – 09/2024", "start": "2024-06", "end": "2024-09",
+           "details": ["Built REST endpoints with Spring Boot and PostgreSQL", "Reduced report generation time by 40% using Redis caching"], "technologies": ["Spring Boot", "PostgreSQL", "Redis"]},
+          {"title": "Teaching Assistant", "organization": "ISITCom", "dates": "Sept. 2024 – Present", "start": "2024-09", "end": null, "is_current": true,
+           "details": ["Lab sessions on algorithms in C"], "technologies": ["C"]}
+        ]},
+        {"kind": "projects", "heading": "Projects", "items": [
+          {"title": "Distributed key-value store", "dates": "2024", "start": "2024", "end": "2024", "details": ["Raft consensus implemented in Go with gRPC"], "technologies": ["Go", "gRPC"]},
+          {"title": "Expense tracker", "details": ["Full-stack web app"], "technologies": ["React", "Node.js", "MongoDB"], "tech_line": "labelled_en"}
+        ]},
+        {"kind": "education", "heading": "Education", "items": [
+          {"title": "Bachelor in Computer Science", "organization": "ISITCom", "location": "Hammam Sousse", "dates": "2022 – 2025", "start": "2022", "end": "2025"}
+        ]},
+        {"kind": "skills", "heading": "Technical Skills", "groups": [
+          {"category": "Languages", "style": "inline", "items": ["Java", "Go", "C", "JavaScript"]},
+          {"category": "Backend", "style": "inline", "items": ["Spring Boot", "gRPC", "PostgreSQL", "Redis"]},
+          {"category": "DevOps", "style": "inline", "items": ["Docker", "GitHub Actions"]}
+        ]},
+        {"kind": "certifications", "heading": "Certifications", "items": [
+          {"name": "Oracle Certified Associate Java SE 8", "issuer": "Oracle", "date": "2024"}
+        ]},
+        {"kind": "languages", "heading": "Languages", "format": "colon_pipe", "items": [
+          {"name": "English", "level": "C1", "cefr": "C1"},
+          {"name": "French", "level": "B2", "cefr": "B2"},
+          {"name": "Arabic", "level": "native", "cefr": "native"}
+        ]}
+      ]
+    },
+    {
+      "id": "cv04-fr-web-rubrique-inconnue",
+      "style": {"font": "arial", "separator": " - ", "bullet": "▪", "dates": "right", "heading_case": "upper"},
+      "identity": {
+        "full_name": "Ines Gharbi",
+        "headline": "Étudiante en Licence Informatique de gestion",
+        "location": "Sfax, Tunisie",
+        "email": "ines.gharbi@example.net",
+        "phone": "+216 98 765 432",
+        "portfolio": "https://ines-demo.example.dev"
+      },
+      "sections": [
+        {"kind": "projects", "heading": "Réalisations marquantes", "items": [
+          {"title": "Plateforme de réservation de salles", "dates": "2024", "start": "2024", "end": "2024", "details": ["Application web pour l'université"], "technologies": ["Laravel", "MySQL", "Vue.js"], "tech_line": "labelled_fr"},
+          {"title": "Site e-commerce artisanal", "details": ["Boutique en ligne avec paiement simulé"], "technologies": ["WordPress", "WooCommerce"], "tech_line": "labelled_fr"}
+        ]},
+        {"kind": "experience", "heading": "Stages", "items": [
+          {"title": "Développeuse web stagiaire", "organization": "Poulina Group", "location": "Sfax", "dates": "Févr. 2024 – Mai 2024", "start": "2024-02", "end": "2024-05",
+           "details": ["Refonte de l'intranet RH en Angular", "Écriture de tests avec Jest"], "technologies": ["Angular", "Jest"]}
+        ]},
+        {"kind": "education", "heading": "Parcours académique", "items": [
+          {"title": "Licence en Informatique de gestion", "organization": "FSEG Sfax", "dates": "2022 – 2025", "start": "2022", "end": "2025"}
+        ]},
+        {"kind": "skills", "heading": "Compétences techniques", "groups": [
+          {"category": "Front-end", "style": "inline", "items": ["HTML", "CSS", "Angular", "Vue.js"]},
+          {"category": "Back-end", "style": "inline", "items": ["PHP", "Laravel", "MySQL"]}
+        ]},
+        {"kind": "associations", "heading": "Vie associative", "items": [
+          {"title": "Responsable communication", "organization": "Enactus FSEG", "dates": "2023 – 2024", "start": "2023", "end": "2024", "details": ["Gestion des réseaux sociaux du club"]}
+        ]}
+      ]
+    },
+    {
+      "id": "cv05-fr-reseaux-profil-section",
+      "style": {"font": "helv", "separator": " - ", "bullet": "-", "dates": "inline", "heading_case": "title"},
+      "identity": {
+        "full_name": "Mehdi Jaziri",
+        "headline": "Étudiant ingénieur en Réseaux et Télécommunications",
+        "location": "Bizerte",
+        "email": "mehdi.jaziri@example.com",
+        "phone": "+216 20 111 222"
+      },
+      "sections": [
+        {"kind": "summary", "heading": "Profil", "presentation": "Curieux et rigoureux, je souhaite approfondir la sécurité des réseaux lors d'un stage d'été en cybersécurité."},
+        {"kind": "education", "heading": "Formation", "items": [
+          {"title": "Cycle ingénieur Réseaux et Télécommunications", "organization": "ENICarthage", "dates": "2023 - 2026", "start": "2023", "end": "2026"}
+        ]},
+        {"kind": "experience", "heading": "Expérience", "items": [
+          {"title": "Stagiaire administrateur réseau", "organization": "Tunisie Telecom", "location": "Bizerte", "dates": "Juillet 2024 - Août 2024", "start": "2024-07", "end": "2024-08",
+           "details": ["Configuration de VLAN sur équipements Cisco", "Supervision avec Zabbix"], "technologies": ["Cisco", "Zabbix"]}
+        ]},
+        {"kind": "projects", "heading": "Projets", "items": [
+          {"title": "Laboratoire de détection d'intrusions", "details": ["Déploiement de Snort et analyse avec Wireshark"], "technologies": ["Snort", "Wireshark"]}
+        ]},
+        {"kind": "skills", "heading": "Compétences", "groups": [
+          {"category": "Réseaux", "style": "inline", "items": ["Cisco", "VLAN", "OSPF"]},
+          {"category": "Systèmes", "style": "inline", "items": ["Linux", "Bash"]},
+          {"category": "Sécurité", "style": "inline", "items": ["Snort", "Wireshark", {"name": "Python", "assertion": "learning", "suffix": " (en cours)"}]}
+        ]},
+        {"kind": "certifications", "heading": "Certifications", "items": [
+          {"name": "CCNA Introduction to Networks", "issuer": "Cisco", "date": "2023"},
+          {"name": "Fortinet NSE 2", "issuer": "Fortinet"}
+        ]},
+        {"kind": "languages", "heading": "Langues", "format": "colon_pipe", "items": [
+          {"name": "Français", "level": "B2", "cefr": "B2"},
+          {"name": "Anglais", "level": "B1", "cefr": "B1"}
+        ]}
+      ]
+    },
+    {
+      "id": "cv06-en-ml-subsections-current",
+      "style": {"font": "arial", "separator": " · ", "bullet": "•", "dates": "right", "heading_case": "upper"},
+      "identity": {
+        "full_name": "Rania Mansouri",
+        "headline": "MSc Student in Artificial Intelligence",
+        "location": "Monastir, Tunisia",
+        "email": "rania.mansouri@example.com",
+        "linkedin": "linkedin.com/in/rania-mansouri-demo",
+        "presentation": "Final-year student focused on computer vision and efficient deep learning, seeking a 6-month end-of-studies internship in applied AI research.",
+        "presentation_mode": "header"
+      },
+      "sections": [
+        {"kind": "experience", "heading": "Experience", "items": [
+          {"title": "Research Assistant", "organization": "LATIS Lab", "location": "Sousse", "dates": "Oct. 2024 – Present", "start": "2024-10", "end": null, "is_current": true,
+           "details": ["Quantization of vision transformers with PyTorch and ONNX Runtime"], "technologies": ["PyTorch", "ONNX Runtime"]},
+          {"title": "Data Analyst Intern", "organization": "Sopra HR Software", "location": "Tunis", "dates": "Jun. 2024 – Aug. 2024", "start": "2024-06", "end": "2024-08",
+           "details": ["HR attrition dashboards in Tableau backed by SQL Server"], "technologies": ["Tableau", "SQL Server"]}
+        ]},
+        {"kind": "projects", "heading": "Projects", "subsections": [
+          {"title": "Research projects", "items": [
+            {"title": "Lightweight plant disease classifier", "dates": "2024", "start": "2024", "end": "2024", "details": ["MobileNetV3 distilled from EfficientNet, deployed with TensorFlow Lite"], "technologies": ["MobileNetV3", "EfficientNet", "TensorFlow Lite"]}
+          ]},
+          {"title": "Personal projects", "items": [
+            {"title": "Sign language translator", "details": ["Real-time hand tracking with MediaPipe and OpenCV"], "technologies": ["MediaPipe", "OpenCV"]}
+          ]}
+        ]},
+        {"kind": "education", "heading": "Education", "items": [
+          {"title": "Research Master in Artificial Intelligence", "organization": "FSM", "location": "Monastir", "dates": "2024 – 2026", "start": "2024", "end": "2026"},
+          {"title": "Bachelor in Computer Science", "organization": "ISIMM", "location": "Monastir", "dates": "2021 – 2024", "start": "2021", "end": "2024"}
+        ]},
+        {"kind": "skills", "heading": "Skills", "groups": [
+          {"category": "Deep Learning", "style": "subheading", "items": ["PyTorch", "TensorFlow", "ONNX Runtime"]},
+          {"category": "Computer Vision", "style": "subheading", "items": ["OpenCV", "MediaPipe"]},
+          {"category": "Data", "style": "subheading", "items": ["SQL", "Tableau", {"name": "Spark", "assertion": "learning", "suffix": " (currently learning)"}]}
+        ]},
+        {"kind": "languages", "heading": "Languages", "format": "parentheses", "items": [
+          {"name": "English", "level": "C1", "cefr": "C1"},
+          {"name": "French", "level": "C1", "cefr": "C1"},
+          {"name": "Arabic", "level": "native", "cefr": "native"}
+        ]}
+      ]
+    },
+    {
+      "id": "cv07-fr-mobile-dense",
+      "style": {"font": "arial", "separator": " — ", "bullet": "•", "dates": "right", "heading_case": "upper"},
+      "identity": {
+        "full_name": "Aziz Ferchichi",
+        "headline": "Étudiant en Master Développement Mobile",
+        "location": "Nabeul, Tunisie",
+        "email": "aziz.ferchichi@example.com",
+        "phone": "+216 50 404 404",
+        "github": "github.com/aferchichi-demo",
+        "header_extra": "Disponible pour un stage PFE de 4 à 6 mois"
+      },
+      "sections": [
+        {"kind": "experience", "heading": "Expériences", "items": [
+          {"title": "Développeur Flutter", "organization": "Wevioo", "location": "Tunis", "dates": "Mars 2025 – Juin 2025", "start": "2025-03", "end": "2025-06",
+           "details": ["Application de fidélité client publiée sur Play Store", "Intégration de Firebase Cloud Messaging"], "technologies": ["Flutter", "Firebase Cloud Messaging"]},
+          {"title": "Stagiaire Android", "organization": "Orange Tunisie", "dates": "Juillet 2024", "start": "2024-07", "end": "2024-07",
+           "details": ["Écrans en Kotlin avec Jetpack Compose"], "technologies": ["Kotlin", "Jetpack Compose"]},
+          {"title": "Freelance", "organization": "Malt", "dates": "2023 – 2024", "start": "2023", "end": "2024",
+           "details": ["Trois applications React Native pour des commerçants"], "technologies": ["React Native"]}
+        ]},
+        {"kind": "projects", "heading": "Projets", "items": [
+          {"title": "Application de suivi de santé", "dates": "2025", "start": "2025", "end": "2025", "details": ["Synchronisation hors ligne avec SQLite"], "technologies": ["Flutter", "SQLite"], "tech_line": "plain"},
+          {"title": "Jeu éducatif pour enfants", "details": ["Mini-jeux développés avec Unity"], "technologies": ["Unity", "C#"], "tech_line": "plain"}
+        ]},
+        {"kind": "education", "heading": "Formation", "items": [
+          {"title": "Master professionnel Développement Mobile", "organization": "ISET Nabeul", "dates": "2024 – 2026", "start": "2024", "end": "2026"},
+          {"title": "Licence en Technologies de l'informatique", "organization": "ISET Nabeul", "dates": "2021 – 2024", "start": "2021", "end": "2024"}
+        ]},
+        {"kind": "skills", "heading": "Compétences", "groups": [
+          {"category": "Mobile", "style": "inline", "items": ["Flutter", "Dart", "Kotlin", "React Native"]},
+          {"category": "Back-end", "style": "inline", "items": ["Firebase", "Node.js"]}
+        ]},
+        {"kind": "languages", "heading": "Langues", "format": "colon_pipe", "items": [
+          {"name": "Français", "level": "courant", "cefr": null},
+          {"name": "Anglais", "level": "B2", "cefr": "B2"}
+        ]}
+      ]
+    },
+    {
+      "id": "cv08-en-cloud-certs",
+      "style": {"font": "helv", "separator": " - ", "bullet": "-", "dates": "inline", "heading_case": "upper"},
+      "identity": {
+        "full_name": "Karim Bouazizi",
+        "headline": "Cloud and DevOps Engineering Student",
+        "location": "Tunis",
+        "email": "karim.bouazizi@example.com",
+        "linkedin": "linkedin.com/in/karim-bouazizi-demo"
+      },
+      "sections": [
+        {"kind": "certifications", "heading": "Certifications", "items": [
+          {"name": "AWS Certified Cloud Practitioner", "issuer": "Amazon Web Services", "date": "2024"},
+          {"name": "Microsoft Azure Fundamentals AZ-900", "issuer": "Microsoft", "date": "2023"},
+          {"name": "Terraform Associate", "issuer": "HashiCorp"}
+        ]},
+        {"kind": "experience", "heading": "Internships", "items": [
+          {"title": "DevOps Intern", "organization": "Vistaprint", "location": "Tunis", "dates": "07/2024 - 09/2024", "start": "2024-07", "end": "2024-09",
+           "details": ["CI pipelines with GitLab CI and Docker", "Infrastructure as code with Terraform on AWS"], "technologies": ["GitLab CI", "Docker", "Terraform", "AWS"]}
+        ]},
+        {"kind": "projects", "heading": "Selected Projects", "items": [
+          {"title": "Kubernetes homelab", "details": ["Three-node cluster with Helm charts and Prometheus monitoring"], "technologies": ["Kubernetes", "Helm", "Prometheus"]},
+          {"title": "Serverless image resizer", "dates": "2024", "start": "2024", "end": "2024", "details": ["Event-driven resizing on AWS Lambda and S3"], "technologies": ["AWS Lambda", "S3"]}
+        ]},
+        {"kind": "education", "heading": "Education", "items": [
+          {"title": "Engineering degree in Computer Science", "organization": "ENSI", "location": "Manouba", "dates": "2023 - 2026", "start": "2023", "end": "2026"}
+        ]},
+        {"kind": "skills", "heading": "Skills", "groups": [
+          {"category": "Cloud", "style": "inline", "items": ["AWS", "Azure"]},
+          {"category": "DevOps", "style": "inline", "items": ["Docker", "Kubernetes", "Terraform", "Ansible"]},
+          {"category": "Scripting", "style": "inline", "items": ["Bash", "Python"]}
+        ]}
+      ]
+    },
+    {
+      "id": "cv09-fr-bi-associatif",
+      "style": {"font": "arial", "separator": " | ", "bullet": "•", "dates": "right", "heading_case": "title"},
+      "identity": {
+        "full_name": "Salma Ayari",
+        "headline": "Étudiante en Business Intelligence",
+        "location": "Tunis, Tunisie",
+        "email": "salma.ayari@example.com",
+        "phone": "+216 93 000 111",
+        "linkedin": "linkedin.com/in/salma-ayari-demo",
+        "presentation": "Analyste de données en devenir, j'aime transformer des données brutes en décisions claires. Je recherche un stage d'été en Business Intelligence.",
+        "presentation_mode": "header"
+      },
+      "sections": [
+        {"kind": "education", "heading": "Formation", "items": [
+          {"title": "Licence en Business Intelligence", "organization": "ESEN", "location": "Manouba", "dates": "2023 – 2026", "start": "2023", "end": "2026"}
+        ]},
+        {"kind": "projects", "heading": "Projets", "items": [
+          {"title": "Entrepôt de données des ventes", "details": ["Modélisation en étoile et chargement avec Talend"], "technologies": ["Talend"]},
+          {"title": "Tableau de bord RH", "dates": "2024", "start": "2024", "end": "2024", "details": ["Indicateurs d'absentéisme sous Power BI avec DAX"], "technologies": ["Power BI", "DAX"]}
+        ]},
+        {"kind": "associations", "heading": "Vie associative", "items": [
+          {"title": "Présidente", "organization": "Club Data ESEN", "dates": "2024 – 2025", "start": "2024", "end": "2025", "details": ["Organisation d'un datathon de 80 participants"]},
+          {"title": "Bénévole", "organization": "Croissant-Rouge tunisien", "dates": "2022 – 2023", "start": "2022", "end": "2023", "details": ["Collecte de dons alimentaires"]}
+        ]},
+        {"kind": "skills", "heading": "Compétences", "groups": [
+          {"category": "BI", "style": "inline", "items": ["Power BI", "Talend", "DAX"]},
+          {"category": "Bases de données", "style": "inline", "items": ["SQL Server", "Oracle"]},
+          {"category": "Programmation", "style": "inline", "items": ["Python", {"name": "R", "assertion": "learning", "suffix": " (notions en cours)"}]}
+        ]},
+        {"kind": "languages", "heading": "Langues", "format": "parentheses", "items": [
+          {"name": "Arabe", "level": "natif", "cefr": "native"},
+          {"name": "Français", "level": "C1", "cefr": "C1"},
+          {"name": "Anglais", "level": "B2", "cefr": "B2"}
+        ]}
+      ]
+    },
+    {
+      "id": "cv10-en-security-minimal",
+      "style": {"font": "arial", "separator": " — ", "bullet": "-", "dates": "right", "heading_case": "upper"},
+      "identity": {
+        "full_name": "Youssef Chaabane",
+        "headline": "Cybersecurity Engineering Student",
+        "location": "Sfax, Tunisia",
+        "email": "youssef.chaabane@example.com",
+        "github": "github.com/ychaabane-demo"
+      },
+      "sections": [
+        {"kind": "projects", "heading": "Projects", "items": [
+          {"title": "Capture-the-flag platform", "dates": "2025", "start": "2025", "end": "2025", "details": ["Self-hosted CTF with CTFd on Docker Compose"], "technologies": ["CTFd", "Docker Compose"]},
+          {"title": "Phishing URL detector", "details": ["Gradient boosting model served with Flask"], "technologies": ["LightGBM", "Flask"], "tech_line": "labelled_en"}
+        ]},
+        {"kind": "experience", "heading": "Experience", "items": [
+          {"title": "SOC Analyst Intern", "organization": "Keystone Security", "location": "Tunis", "dates": "Jul. 2025 – Aug. 2025", "start": "2025-07", "end": "2025-08",
+           "details": ["Triage of alerts in Splunk and writing detection rules"], "technologies": ["Splunk"]}
+        ]},
+        {"kind": "education", "heading": "Education", "items": [
+          {"title": "Engineering degree in Cybersecurity", "organization": "ENET'COM", "location": "Sfax", "dates": "2023 – 2026", "start": "2023", "end": "2026"}
+        ]},
+        {"kind": "skills", "heading": "Skills", "groups": [
+          {"category": "Security", "style": "inline", "items": ["Splunk", "Burp Suite", "Nmap"]},
+          {"category": "Programming", "style": "inline", "items": ["Python", "C", {"name": "Rust", "assertion": "learning", "suffix": " (learning)"}]}
+        ]},
+        {"kind": "languages", "heading": "Languages", "format": "colon_pipe", "items": [
+          {"name": "English", "level": "B2", "cefr": "B2"},
+          {"name": "Arabic", "level": "native", "cefr": "native"}
+        ]}
+      ]
+    }
+  ]
+}

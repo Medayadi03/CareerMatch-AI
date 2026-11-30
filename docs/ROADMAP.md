@@ -1,5 +1,7 @@
 # Roadmap indicative — 30 jours
 
+Actualisation : les sous-étapes texte, qualité, extraction structurée et mesures ont été autorisées. Le pipeline local dispose maintenant d'une baseline par règles, de tests et d'un microbenchmark ; profil sémantique complet, ESCO, retrieval et scoring restent à développer. Voir DOCUMENT_PIPELINE.md pour la progression pédagogique.
+
 Chaque étape nécessite validation explicite avant la suivante. Le calendrier est une estimation, pas un engagement de toutes les options.
 
 | Phase | Jours | Résultat et critère de sortie |

@@ -1,0 +1,14 @@
+{
+  "http_status": 200,
+  "cache_control": "no-store",
+  "wall_seconds": 12.834,
+  "transport": "FastAPI TestClient with real subprocess and live local Ollama; no TCP server",
+  "model": "qwen3:4b-instruct",
+  "hybrid_status": "review_required",
+  "profile_schema": "1.1",
+  "checks": {
+    "available": true,
+    "Python": true,
+    "Docker": true
+  }
+}

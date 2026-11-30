@@ -1,0 +1,3155 @@
+{
+  "corpus": "semantic-revision-development-v1",
+  "metadata": {
+    "ollama": {
+      "version": "0.32.15"
+    },
+    "model": {
+      "name": "qwen3:4b-instruct",
+      "model": "qwen3:4b-instruct",
+      "modified_at": "2026-10-04T20:33:15.189328182Z",
+      "size": 2497293803,
+      "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+      "details": {
+        "parent_model": "",
+        "format": "gguf",
+        "family": "qwen3",
+        "families": [
+          "qwen3"
+        ],
+        "parameter_size": "4.0B",
+        "quantization_level": "Q4_K_M",
+        "context_length": 262144,
+        "embedding_length": 2560
+      },
+      "capabilities": [
+        "completion",
+        "tools"
+      ]
+    }
+  },
+  "implementation_sha256": "f781977b5e96730942b8b5e8fc6a7e90b256d9428ac7094223956e3753836a85",
+  "all_passed": false,
+  "cases": [
+    {
+      "case": "unknown_heading",
+      "checks": {
+        "llm_available": true,
+        "regions_proposed": true,
+        "project_titles": false,
+        "technology_ownership": false,
+        "one_projects_section": false,
+        "columns": true,
+        "revision_accepted": false
+      },
+      "passed": false,
+      "wall_seconds": 82.11,
+      "analysis": {
+        "document": {
+          "schema_version": "1.2",
+          "parser": "pymupdf/1.26.7",
+          "document_sha256": "943b413f752dbc1f884c9ab90bce6a94faf37b327c76fde8a0114befdbc9c9ef",
+          "page_count": 1,
+          "character_count": 85,
+          "pages": [
+            {
+              "number": 1,
+              "width": 595.0,
+              "height": 842.0,
+              "rotation": 0,
+              "text": "Skills\nPython\nEngineering portfolio\nAtlas\nDescription : API Rust\nTechnologies : Rust\n",
+              "blocks": [
+                {
+                  "id": "p1-b1",
+                  "bbox": [
+                    50.0,
+                    39.25,
+                    147.8099822998047,
+                    121.68994903564453
+                  ],
+                  "text": "Skills\nPython\nEngineering portfolio\nAtlas\nDescription : API Rust\nTechnologies : Rust\n",
+                  "lines": [
+                    {
+                      "start": 0,
+                      "end": 6,
+                      "bbox": [
+                        50.0,
+                        39.25,
+                        73.33000183105469,
+                        52.9900016784668
+                      ],
+                      "font_size": 10.0,
+                      "bold": false
+                    },
+                    {
+                      "start": 7,
+                      "end": 13,
+                      "bbox": [
+                        50.0,
+                        52.989990234375,
+                        81.12999725341797,
+                        66.72998809814453
+                      ],
+                      "font_size": 10.0,
+                      "bold": false
+                    },
+                    {
+                      "start": 14,
+                      "end": 35,
+                      "bbox": [
+                        50.0,
+                        66.72998046875,
+                        141.70999145507812,
+                        80.46997833251953
+                      ],
+                      "font_size": 10.0,
+                      "bold": false
+                    },
+                    {
+                      "start": 36,
+                      "end": 41,
+                      "bbox": [
+                        50.0,
+                        80.469970703125,
+                        72.2300033569336,
+                        94.20996856689453
+                      ],
+                      "font_size": 10.0,
+                      "bold": false
+                    },
+                    {
+                      "start": 42,
+                      "end": 64,
+                      "bbox": [
+                        50.0,
+                        94.2099609375,
+                        147.8099822998047,
+                        107.94995880126953
+                      ],
+                      "font_size": 10.0,
+                      "bold": false
+                    },
+                    {
+                      "start": 65,
+                      "end": 84,
+                      "bbox": [
+                        50.0,
+                        107.949951171875,
+                        138.36997985839844,
+                        121.68994903564453
+                      ],
+                      "font_size": 10.0,
+                      "bold": false
+                    }
+                  ]
+                }
+              ],
+              "warnings": [],
+              "links": []
+            }
+          ],
+          "warnings": []
+        },
+        "quality": {
+          "version": "rules-v1",
+          "status": "ready",
+          "policy": {
+            "min_alphanumeric_per_page": 40
+          },
+          "pages": [
+            {
+              "page": 1,
+              "characters": 85,
+              "alphanumeric": 71,
+              "replacement_characters": 0,
+              "control_characters": 0
+            }
+          ],
+          "issues": []
+        },
+        "structure": {
+          "schema_version": "2.0",
+          "extractor": "layout-hierarchy-v1",
+          "document_sha256": "943b413f752dbc1f884c9ab90bce6a94faf37b327c76fde8a0114befdbc9c9ef",
+          "parser": "pymupdf/1.26.7",
+          "passages": [
+            {
+              "section": "skills",
+              "evidence": {
+                "page": 1,
+                "block_id": "p1-b1",
+                "start": 7,
+                "end": 13,
+                "quote": "Python"
+              },
+              "heading": null,
+              "section_id": "skills",
+              "entry_id": null,
+              "is_header": false
+            },
+            {
+              "section": "skills",
+              "evidence": {
+                "page": 1,
+                "block_id": "p1-b1",
+                "start": 14,
+                "end": 35,
+                "quote": "Engineering portfolio"
+              },
+              "heading": null,
+              "section_id": "skills",
+              "entry_id": null,
+              "is_header": false
+            },
+            {
+              "section": "skills",
+              "evidence": {
+                "page": 1,
+                "block_id": "p1-b1",
+                "start": 36,
+                "end": 41,
+                "quote": "Atlas"
+              },
+              "heading": null,
+              "section_id": "skills",
+              "entry_id": null,
+              "is_header": false
+            },
+            {
+              "section": "skills",
+              "evidence": {
+                "page": 1,
+                "block_id": "p1-b1",
+                "start": 42,
+                "end": 64,
+                "quote": "Description : API Rust"
+              },
+              "heading": null,
+              "section_id": "skills",
+              "entry_id": null,
+              "is_header": false
+            },
+            {
+              "section": "skills",
+              "evidence": {
+                "page": 1,
+                "block_id": "p1-b1",
+                "start": 65,
+                "end": 84,
+                "quote": "Technologies : Rust"
+              },
+              "heading": null,
+              "section_id": "skills",
+              "entry_id": null,
+              "is_header": false
+            }
+          ],
+          "technology_mentions": [
+            {
+              "technology": "Python",
+              "section": "skills",
+              "evidence": {
+                "page": 1,
+                "block_id": "p1-b1",
+                "start": 7,
+                "end": 13,
+                "quote": "Python"
+              },
+              "context": {
+                "page": 1,
+                "block_id": "p1-b1",
+                "start": 7,
+                "end": 13,
+                "quote": "Python"
+              },
+              "interpretation": "mention_only"
+            }
+          ],
+          "warnings": [
+            "rule_based_partial_extraction",
+            "mentions_are_not_mastery",
+            "layout_and_entry_boundaries_require_review",
+            "semantic_hierarchy_revised_requires_review"
+          ],
+          "layout": {
+            "method": "geometry-rules-v1",
+            "pages": [
+              {
+                "page": 1,
+                "columns": 1,
+                "gutter_x": null,
+                "body_font_size": 10.0,
+                "lines": [
+                  {
+                    "start": 0,
+                    "end": 6,
+                    "bbox": [
+                      50.0,
+                      39.25,
+                      73.33000183105469,
+                      52.9900016784668
+                    ],
+                    "font_size": 10.0,
+                    "bold": false,
+                    "id": "p1-l1",
+                    "page": 1,
+                    "block_id": "p1-b1",
+                    "text": "Skills",
+                    "column": 0,
+                    "band": 0,
+                    "exact_geometry": true
+                  },
+                  {
+                    "start": 7,
+                    "end": 13,
+                    "bbox": [
+                      50.0,
+                      52.989990234375,
+                      81.12999725341797,
+                      66.72998809814453
+                    ],
+                    "font_size": 10.0,
+                    "bold": false,
+                    "id": "p1-l2",
+                    "page": 1,
+                    "block_id": "p1-b1",
+                    "text": "Python",
+                    "column": 0,
+                    "band": 0,
+                    "exact_geometry": true
+                  },
+                  {
+                    "start": 14,
+                    "end": 35,
+                    "bbox": [
+                      50.0,
+                      66.72998046875,
+                      141.70999145507812,
+                      80.46997833251953
+                    ],
+                    "font_size": 10.0,
+                    "bold": false,
+                    "id": "p1-l3",
+                    "page": 1,
+                    "block_id": "p1-b1",
+                    "text": "Engineering portfolio",
+                    "column": 0,
+                    "band": 0,
+                    "exact_geometry": true
+                  },
+                  {
+                    "start": 36,
+                    "end": 41,
+                    "bbox": [
+                      50.0,
+                      80.469970703125,
+                      72.2300033569336,
+                      94.20996856689453
+                    ],
+                    "font_size": 10.0,
+                    "bold": false,
+                    "id": "p1-l4",
+                    "page": 1,
+                    "block_id": "p1-b1",
+                    "text": "Atlas",
+                    "column": 0,
+                    "band": 0,
+                    "exact_geometry": true
+                  },
+                  {
+                    "start": 42,
+                    "end": 64,
+                    "bbox": [
+                      50.0,
+                      94.2099609375,
+                      147.8099822998047,
+                      107.94995880126953
+                    ],
+                    "font_size": 10.0,
+                    "bold": false,
+                    "id": "p1-l5",
+                    "page": 1,
+                    "block_id": "p1-b1",
+                    "text": "Description : API Rust",
+                    "column": 0,
+                    "band": 0,
+                    "exact_geometry": true
+                  },
+                  {
+                    "start": 65,
+                    "end": 84,
+                    "bbox": [
+                      50.0,
+                      107.949951171875,
+                      138.36997985839844,
+                      121.68994903564453
+                    ],
+                    "font_size": 10.0,
+                    "bold": false,
+                    "id": "p1-l6",
+                    "page": 1,
+                    "block_id": "p1-b1",
+                    "text": "Technologies : Rust",
+                    "column": 0,
+                    "band": 0,
+                    "exact_geometry": true
+                  }
+                ],
+                "ordered_text": "Skills\nPython\nEngineering portfolio\nAtlas\nDescription : API Rust\nTechnologies : Rust",
+                "warnings": []
+              }
+            ],
+            "review_required": true
+          },
+          "sections": [
+            {
+              "id": "skills",
+              "section": "skills",
+              "headings": [
+                {
+                  "page": 1,
+                  "block_id": "p1-b1",
+                  "start": 0,
+                  "end": 6,
+                  "quote": "Skills"
+                }
+              ],
+              "content": [
+                {
+                  "page": 1,
+                  "block_id": "p1-b1",
+                  "start": 7,
+                  "end": 13,
+                  "quote": "Python"
+                },
+                {
+                  "page": 1,
+                  "block_id": "p1-b1",
+                  "start": 14,
+                  "end": 35,
+                  "quote": "Engineering portfolio"
+                },
+                {
+                  "page": 1,
+                  "block_id": "p1-b1",
+                  "start": 36,
+                  "end": 41,
+                  "quote": "Atlas"
+                },
+                {
+                  "page": 1,
+                  "block_id": "p1-b1",
+                  "start": 42,
+                  "end": 64,
+                  "quote": "Description : API Rust"
+                },
+                {
+                  "page": 1,
+                  "block_id": "p1-b1",
+                  "start": 65,
+                  "end": 84,
+                  "quote": "Technologies : Rust"
+                }
+              ],
+              "entries": []
+            }
+          ]
+        },
+        "profile": {
+          "schema_version": "3.0",
+          "extractor": "hierarchical-profile-v1",
+          "document_sha256": "943b413f752dbc1f884c9ab90bce6a94faf37b327c76fde8a0114befdbc9c9ef",
+          "parser": "pymupdf/1.26.7",
+          "identity": {
+            "full_name": null,
+            "headline": null,
+            "location": null,
+            "presentation": [],
+            "study_level": [],
+            "academic_years": [],
+            "objectives": [],
+            "target_technologies": []
+          },
+          "contacts": [],
+          "education": [],
+          "experience": [],
+          "projects": [],
+          "associations": [],
+          "skills": [
+            {
+              "value": "Python",
+              "sources": [
+                {
+                  "kind": "text",
+                  "page": 1,
+                  "reference_id": "p1-b1",
+                  "quote": "Python",
+                  "start": 7,
+                  "end": 13
+                }
+              ],
+              "method": "section_context",
+              "review_required": true
+            },
+            {
+              "value": "Engineering portfolio",
+              "sources": [
+                {
+                  "kind": "text",
+                  "page": 1,
+                  "reference_id": "p1-b1",
+                  "quote": "Engineering portfolio",
+                  "start": 14,
+                  "end": 35
+                }
+              ],
+              "method": "section_context",
+              "review_required": true
+            },
+            {
+              "value": "Atlas",
+              "sources": [
+                {
+                  "kind": "text",
+                  "page": 1,
+                  "reference_id": "p1-b1",
+                  "quote": "Atlas",
+                  "start": 36,
+                  "end": 41
+                }
+              ],
+              "method": "section_context",
+              "review_required": true
+            },
+            {
+              "value": "Description : API Rust",
+              "sources": [
+                {
+                  "kind": "text",
+                  "page": 1,
+                  "reference_id": "p1-b1",
+                  "quote": "Description : API Rust",
+                  "start": 42,
+                  "end": 64
+                }
+              ],
+              "method": "section_context",
+              "review_required": true
+            },
+            {
+              "value": "Technologies : Rust",
+              "sources": [
+                {
+                  "kind": "text",
+                  "page": 1,
+                  "reference_id": "p1-b1",
+                  "quote": "Technologies : Rust",
+                  "start": 65,
+                  "end": 84
+                }
+              ],
+              "method": "section_context",
+              "review_required": true
+            }
+          ],
+          "languages": [],
+          "certifications": [],
+          "awards": [],
+          "publications": [],
+          "interests": [],
+          "references": [],
+          "unclassified": [],
+          "warnings": [
+            "heuristic_profile_requires_review",
+            "missing_values_are_not_absence_of_skill",
+            "technology_mentions_are_not_mastery",
+            "no_contacts_detected",
+            "semantic_facts_and_intentions_require_review"
+          ]
+        },
+        "hybrid": {
+          "schema_version": "3.0",
+          "status": "review_required",
+          "model": "qwen3:4b-instruct",
+          "ner_model": "fr_core_news_sm",
+          "prompt_version": "hybrid-v4",
+          "entities": [
+            {
+              "label": "PER",
+              "value": "Python\nEngineering",
+              "source": {
+                "kind": "text",
+                "page": 1,
+                "reference_id": "p1-b1",
+                "quote": "Python\nEngineering",
+                "start": 7,
+                "end": 25
+              }
+            },
+            {
+              "label": "ORG",
+              "value": "Atlas\nDescription : API Rust\nTechnologies",
+              "source": {
+                "kind": "text",
+                "page": 1,
+                "reference_id": "p1-b1",
+                "quote": "Atlas\nDescription : API Rust\nTechnologies",
+                "start": 36,
+                "end": 77
+              }
+            },
+            {
+              "label": "PER",
+              "value": "Rust",
+              "source": {
+                "kind": "text",
+                "page": 1,
+                "reference_id": "p1-b1",
+                "quote": "Rust",
+                "start": 80,
+                "end": 84
+              }
+            }
+          ],
+          "sections": [
+            {
+              "section": "skills",
+              "facts": [
+                {
+                  "field": "skill",
+                  "value": "Python",
+                  "block_id": "p1-b1",
+                  "quote": "Python",
+                  "assertion": "mentioned",
+                  "source": {
+                    "kind": "text",
+                    "page": 1,
+                    "reference_id": "p1-b1",
+                    "quote": "Python",
+                    "start": 7,
+                    "end": 13
+                  },
+                  "context": "Skills\nPython\nEngineering portfolio\nAtlas\nDescription : API Rust\nTechnologies : Rust\n",
+                  "review_required": true,
+                  "value_method": "literal"
+                },
+                {
+                  "field": "skill",
+                  "value": "Engineering portfolio",
+                  "block_id": "p1-b1",
+                  "quote": "Engineering portfolio",
+                  "assertion": "mentioned",
+                  "source": {
+                    "kind": "text",
+                    "page": 1,
+                    "reference_id": "p1-b1",
+                    "quote": "Engineering portfolio",
+                    "start": 14,
+                    "end": 35
+                  },
+                  "context": "Skills\nPython\nEngineering portfolio\nAtlas\nDescription : API Rust\nTechnologies : Rust\n",
+                  "review_required": true,
+                  "value_method": "literal"
+                },
+                {
+                  "field": "technology",
+                  "value": "API Rust",
+                  "block_id": "p1-b1",
+                  "quote": "Description : API Rust",
+                  "assertion": "mentioned",
+                  "source": {
+                    "kind": "text",
+                    "page": 1,
+                    "reference_id": "p1-b1",
+                    "quote": "Description : API Rust",
+                    "start": 42,
+                    "end": 64
+                  },
+                  "context": "Skills\nPython\nEngineering portfolio\nAtlas\nDescription : API Rust\nTechnologies : Rust\n",
+                  "review_required": true,
+                  "value_method": "literal"
+                },
+                {
+                  "field": "technology",
+                  "value": "Rust",
+                  "block_id": "p1-b1",
+                  "quote": "Technologies : Rust",
+                  "assertion": "mentioned",
+                  "source": {
+                    "kind": "text",
+                    "page": 1,
+                    "reference_id": "p1-b1",
+                    "quote": "Technologies : Rust",
+                    "start": 65,
+                    "end": 84
+                  },
+                  "context": "Skills\nPython\nEngineering portfolio\nAtlas\nDescription : API Rust\nTechnologies : Rust\n",
+                  "review_required": true,
+                  "value_method": "literal"
+                }
+              ],
+              "entries": [],
+              "relationship_status": "model_proposed_requires_review"
+            }
+          ],
+          "rejected_fact_count": 0,
+          "warnings": [
+            "partial_semantic_hierarchy_baseline_preserved_for_other_lines",
+            "evidence_verified_but_relationships_and_assertions_require_review"
+          ],
+          "duration_ms": 82049.302,
+          "proposed_regions": [
+            {
+              "section": "skills",
+              "line_ids": [
+                "p1-l2"
+              ],
+              "heading_line_ids": [],
+              "entry_key": null
+            },
+            {
+              "section": "skills",
+              "line_ids": [
+                "p1-l3"
+              ],
+              "heading_line_ids": [],
+              "entry_key": null
+            },
+            {
+              "section": "skills",
+              "line_ids": [
+                "p1-l4"
+              ],
+              "heading_line_ids": [],
+              "entry_key": null
+            },
+            {
+              "section": "skills",
+              "line_ids": [
+                "p1-l5"
+              ],
+              "heading_line_ids": [],
+              "entry_key": null
+            },
+            {
+              "section": "skills",
+              "line_ids": [
+                "p1-l6"
+              ],
+              "heading_line_ids": [],
+              "entry_key": null
+            }
+          ],
+          "decisions": [
+            {
+              "kind": "region",
+              "status": "accepted",
+              "reason": "source_order_and_boundaries_checked_semantics_require_review",
+              "line_ids": [
+                "p1-l2"
+              ],
+              "baseline": [
+                "skills"
+              ],
+              "proposed": "skills"
+            },
+            {
+              "kind": "region",
+              "status": "accepted",
+              "reason": "source_order_and_boundaries_checked_semantics_require_review",
+              "line_ids": [
+                "p1-l3"
+              ],
+              "baseline": [
+                "skills"
+              ],
+              "proposed": "skills"
+            },
+            {
+              "kind": "region",
+              "status": "accepted",
+              "reason": "source_order_and_boundaries_checked_semantics_require_review",
+              "line_ids": [
+                "p1-l4"
+              ],
+              "baseline": [
+                "skills"
+              ],
+              "proposed": "skills"
+            },
+            {
+              "kind": "region",
+              "status": "accepted",
+              "reason": "source_order_and_boundaries_checked_semantics_require_review",
+              "line_ids": [
+                "p1-l5"
+              ],
+              "baseline": [
+                "skills"
+              ],
+              "proposed": "skills"
+            },
+            {
+              "kind": "region",
+              "status": "accepted",
+              "reason": "source_order_and_boundaries_checked_semantics_require_review",
+              "line_ids": [
+                "p1-l6"
+              ],
+              "baseline": [
+                "skills"
+              ],
+              "proposed": "skills"
+            }
+          ],
+          "usage": {
+            "prompt_eval_count": 1843,
+            "eval_count": 422,
+            "total_duration": 58228674342,
+            "load_duration": 31845180910
+          }
+        },
+        "baseline_structure": {
+          "schema_version": "2.0",
+          "extractor": "layout-hierarchy-v1",
+          "document_sha256": "943b413f752dbc1f884c9ab90bce6a94faf37b327c76fde8a0114befdbc9c9ef",
+          "parser": "pymupdf/1.26.7",
+          "passages": [
+            {
+              "section": "skills",
+              "evidence": {
+                "page": 1,
+                "block_id": "p1-b1",
+                "start": 7,
+                "end": 13,
+                "quote": "Python"
+              },
+              "heading": "Skills",
+              "section_id": "skills",
+              "entry_id": null,
+              "is_header": false
+            },
+            {
+              "section": "skills",
+              "evidence": {
+                "page": 1,
+                "block_id": "p1-b1",
+                "start": 14,
+                "end": 35,
+                "quote": "Engineering portfolio"
+              },
+              "heading": null,
+              "section_id": "skills",
+              "entry_id": null,
+              "is_header": false
+            },
+            {
+              "section": "skills",
+              "evidence": {
+                "page": 1,
+                "block_id": "p1-b1",
+                "start": 36,
+                "end": 41,
+                "quote": "Atlas"
+              },
+              "heading": null,
+              "section_id": "skills",
+              "entry_id": null,
+              "is_header": false
+            },
+            {
+              "section": "skills",
+              "evidence": {
+                "page": 1,
+                "block_id": "p1-b1",
+                "start": 42,
+                "end": 64,
+                "quote": "Description : API Rust"
+              },
+              "heading": null,
+              "section_id": "skills",
+              "entry_id": null,
+              "is_header": false
+            },
+            {
+              "section": "skills",
+              "evidence": {
+                "page": 1,
+                "block_id": "p1-b1",
+                "start": 80,
+                "end": 84,
+                "quote": "Rust"
+              },
+              "heading": "Technologies ",
+              "section_id": "skills",
+              "entry_id": null,
+              "is_header": false
+            }
+          ],
+          "technology_mentions": [
+            {
+              "technology": "Python",
+              "section": "skills",
+              "evidence": {
+                "page": 1,
+                "block_id": "p1-b1",
+                "start": 7,
+                "end": 13,
+                "quote": "Python"
+              },
+              "context": {
+                "page": 1,
+                "block_id": "p1-b1",
+                "start": 7,
+                "end": 13,
+                "quote": "Python"
+              },
+              "interpretation": "mention_only"
+            }
+          ],
+          "warnings": [
+            "rule_based_partial_extraction",
+            "mentions_are_not_mastery",
+            "layout_and_entry_boundaries_require_review"
+          ],
+          "layout": {
+            "method": "geometry-rules-v1",
+            "pages": [
+              {
+                "page": 1,
+                "columns": 1,
+                "gutter_x": null,
+                "body_font_size": 10.0,
+                "lines": [
+                  {
+                    "start": 0,
+                    "end": 6,
+                    "bbox": [
+                      50.0,
+                      39.25,
+                      73.33000183105469,
+                      52.9900016784668
+                    ],
+                    "font_size": 10.0,
+                    "bold": false,
+                    "id": "p1-l1",
+                    "page": 1,
+                    "block_id": "p1-b1",
+                    "text": "Skills",
+                    "column": 0,
+                    "band": 0,
+                    "exact_geometry": true
+                  },
+                  {
+                    "start": 7,
+                    "end": 13,
+                    "bbox": [
+                      50.0,
+                      52.989990234375,
+                      81.12999725341797,
+                      66.72998809814453
+                    ],
+                    "font_size": 10.0,
+                    "bold": false,
+                    "id": "p1-l2",
+                    "page": 1,
+                    "block_id": "p1-b1",
+                    "text": "Python",
+                    "column": 0,
+                    "band": 0,
+                    "exact_geometry": true
+                  },
+                  {
+                    "start": 14,
+                    "end": 35,
+                    "bbox": [
+                      50.0,
+                      66.72998046875,
+                      141.70999145507812,
+                      80.46997833251953
+                    ],
+                    "font_size": 10.0,
+                    "bold": false,
+                    "id": "p1-l3",
+                    "page": 1,
+                    "block_id": "p1-b1",
+                    "text": "Engineering portfolio",
+                    "column": 0,
+                    "band": 0,
+                    "exact_geometry": true
+                  },
+                  {
+                    "start": 36,
+                    "end": 41,
+                    "bbox": [
+                      50.0,
+                      80.469970703125,
+                      72.2300033569336,
+                      94.20996856689453
+                    ],
+                    "font_size": 10.0,
+                    "bold": false,
+                    "id": "p1-l4",
+                    "page": 1,
+                    "block_id": "p1-b1",
+                    "text": "Atlas",
+                    "column": 0,
+                    "band": 0,
+                    "exact_geometry": true
+                  },
+                  {
+                    "start": 42,
+                    "end": 64,
+                    "bbox": [
+                      50.0,
+                      94.2099609375,
+                      147.8099822998047,
+                      107.94995880126953
+                    ],
+                    "font_size": 10.0,
+                    "bold": false,
+                    "id": "p1-l5",
+                    "page": 1,
+                    "block_id": "p1-b1",
+                    "text": "Description : API Rust",
+                    "column": 0,
+                    "band": 0,
+                    "exact_geometry": true
+                  },
+                  {
+                    "start": 65,
+                    "end": 84,
+                    "bbox": [
+                      50.0,
+                      107.949951171875,
+                      138.36997985839844,
+                      121.68994903564453
+                    ],
+                    "font_size": 10.0,
+                    "bold": false,
+                    "id": "p1-l6",
+                    "page": 1,
+                    "block_id": "p1-b1",
+                    "text": "Technologies : Rust",
+                    "column": 0,
+                    "band": 0,
+                    "exact_geometry": true
+                  }
+                ],
+                "ordered_text": "Skills\nPython\nEngineering portfolio\nAtlas\nDescription : API Rust\nTechnologies : Rust",
+                "warnings": []
+              }
+            ],
+            "review_required": true
+          },
+          "sections": [
+            {
+              "id": "skills",
+              "section": "skills",
+              "headings": [
+                {
+                  "page": 1,
+                  "block_id": "p1-b1",
+                  "start": 0,
+                  "end": 6,
+                  "quote": "Skills"
+                },
+                {
+                  "page": 1,
+                  "block_id": "p1-b1",
+                  "start": 65,
+                  "end": 84,
+                  "quote": "Technologies : Rust"
+                }
+              ],
+              "content": [
+                {
+                  "page": 1,
+                  "block_id": "p1-b1",
+                  "start": 7,
+                  "end": 13,
+                  "quote": "Python"
+                },
+                {
+                  "page": 1,
+                  "block_id": "p1-b1",
+                  "start": 14,
+                  "end": 35,
+                  "quote": "Engineering portfolio"
+                },
+                {
+                  "page": 1,
+                  "block_id": "p1-b1",
+                  "start": 36,
+                  "end": 41,
+                  "quote": "Atlas"
+                },
+                {
+                  "page": 1,
+                  "block_id": "p1-b1",
+                  "start": 42,
+                  "end": 64,
+                  "quote": "Description : API Rust"
+                },
+                {
+                  "page": 1,
+                  "block_id": "p1-b1",
+                  "start": 80,
+                  "end": 84,
+                  "quote": "Rust"
+                }
+              ],
+              "entries": []
+            }
+          ]
+        },
+        "baseline_profile": {
+          "schema_version": "3.0",
+          "extractor": "hierarchical-profile-v1",
+          "document_sha256": "943b413f752dbc1f884c9ab90bce6a94faf37b327c76fde8a0114befdbc9c9ef",
+          "parser": "pymupdf/1.26.7",
+          "identity": {
+            "full_name": null,
+            "headline": null,
+            "location": null,
+            "presentation": [],
+            "study_level": [],
+            "academic_years": [],
+            "objectives": [],
+            "target_technologies": []
+          },
+          "contacts": [],
+          "education": [],
+          "experience": [],
+          "projects": [],
+          "associations": [],
+          "skills": [
+            {
+              "value": "Python",
+              "sources": [
+                {
+                  "kind": "text",
+                  "page": 1,
+                  "reference_id": "p1-b1",
+                  "quote": "Python",
+                  "start": 7,
+                  "end": 13
+                }
+              ],
+              "method": "section_context",
+              "review_required": true
+            },
+            {
+              "value": "Engineering portfolio",
+              "sources": [
+                {
+                  "kind": "text",
+                  "page": 1,
+                  "reference_id": "p1-b1",
+                  "quote": "Engineering portfolio",
+                  "start": 14,
+                  "end": 35
+                }
+              ],
+              "method": "section_context",
+              "review_required": true
+            },
+            {
+              "value": "Atlas",
+              "sources": [
+                {
+                  "kind": "text",
+                  "page": 1,
+                  "reference_id": "p1-b1",
+                  "quote": "Atlas",
+                  "start": 36,
+                  "end": 41
+                }
+              ],
+              "method": "section_context",
+              "review_required": true
+            },
+            {
+              "value": "Description : API Rust",
+              "sources": [
+                {
+                  "kind": "text",
+                  "page": 1,
+                  "reference_id": "p1-b1",
+                  "quote": "Description : API Rust",
+                  "start": 42,
+                  "end": 64
+                }
+              ],
+              "method": "section_context",
+              "review_required": true
+            },
+            {
+              "value": "Rust",
+              "sources": [
+                {
+                  "kind": "text",
+                  "page": 1,
+                  "reference_id": "p1-b1",
+                  "quote": "Rust",
+                  "start": 80,
+                  "end": 84
+                }
+              ],
+              "method": "section_context",
+              "review_required": true
+            }
+          ],
+          "languages": [],
+          "certifications": [],
+          "awards": [],
+          "publications": [],
+          "interests": [],
+          "references": [],
+          "unclassified": [],
+          "warnings": [
+            "heuristic_profile_requires_review",
+            "missing_values_are_not_absence_of_skill",
+            "technology_mentions_are_not_mastery",
+            "no_contacts_detected"
+          ]
+        },
+        "extraction_status": "review_required"
+      }
+    },
+    {
+      "case": "two_columns",
+      "checks": {
+        "llm_available": true,
+        "regions_proposed": true,
+        "project_titles": false,
+        "technology_ownership": true,
+        "one_projects_section": true,
+        "columns": true
+      },
+      "passed": false,
+      "wall_seconds": 32.591,
+      "analysis": {
+        "document": {
+          "schema_version": "1.2",
+          "parser": "pymupdf/1.26.7",
+          "document_sha256": "539365df53b611d38676e5081c13021a169feadd097322f055892844d5b97954",
+          "page_count": 1,
+          "character_count": 113,
+          "pages": [
+            {
+              "number": 1,
+              "width": 595.0,
+              "height": 842.0,
+              "rotation": 0,
+              "text": "Skills\nSQL\nDocker\nProjects\nProjet : Atlas\nDescription : API Python\nProjet : Boreal\nDescription : Interface React\n",
+              "blocks": [
+                {
+                  "id": "p1-b1",
+                  "bbox": [
+                    50.0,
+                    39.25,
+                    81.66999816894531,
+                    80.46997833251953
+                  ],
+                  "text": "Skills\nSQL\nDocker\n",
+                  "lines": [
+                    {
+                      "start": 0,
+                      "end": 6,
+                      "bbox": [
+                        50.0,
+                        39.25,
+                        73.33000183105469,
+                        52.9900016784668
+                      ],
+                      "font_size": 10.0,
+                      "bold": false
+                    },
+                    {
+                      "start": 7,
+                      "end": 10,
+                      "bbox": [
+                        50.0,
+                        52.989990234375,
+                        70.01000213623047,
+                        66.72998809814453
+                      ],
+                      "font_size": 10.0,
+                      "bold": false
+                    },
+                    {
+                      "start": 11,
+                      "end": 17,
+                      "bbox": [
+                        50.0,
+                        66.72998046875,
+                        81.66999816894531,
+                        80.46997833251953
+                      ],
+                      "font_size": 10.0,
+                      "bold": false
+                    }
+                  ]
+                },
+                {
+                  "id": "p1-b2",
+                  "bbox": [
+                    310.0,
+                    39.25,
+                    436.1599426269531,
+                    107.94995880126953
+                  ],
+                  "text": "Projects\nProjet : Atlas\nDescription : API Python\nProjet : Boreal\nDescription : Interface React\n",
+                  "lines": [
+                    {
+                      "start": 0,
+                      "end": 8,
+                      "bbox": [
+                        310.0,
+                        39.25,
+                        346.1199951171875,
+                        52.9900016784668
+                      ],
+                      "font_size": 10.0,
+                      "bold": false
+                    },
+                    {
+                      "start": 9,
+                      "end": 23,
+                      "bbox": [
+                        310.0,
+                        52.989990234375,
+                        366.69000244140625,
+                        66.72998809814453
+                      ],
+                      "font_size": 10.0,
+                      "bold": false
+                    },
+                    {
+                      "start": 24,
+                      "end": 48,
+                      "bbox": [
+                        310.0,
+                        66.72998046875,
+                        418.3800048828125,
+                        80.46997833251953
+                      ],
+                      "font_size": 10.0,
+                      "bold": false
+                    },
+                    {
+                      "start": 49,
+                      "end": 64,
+                      "bbox": [
+                        310.0,
+                        80.469970703125,
+                        373.3599853515625,
+                        94.20996856689453
+                      ],
+                      "font_size": 10.0,
+                      "bold": false
+                    },
+                    {
+                      "start": 65,
+                      "end": 94,
+                      "bbox": [
+                        310.0,
+                        94.2099609375,
+                        436.1599426269531,
+                        107.94995880126953
+                      ],
+                      "font_size": 10.0,
+                      "bold": false
+                    }
+                  ]
+                }
+              ],
+              "warnings": [],
+              "links": []
+            }
+          ],
+          "warnings": []
+        },
+        "quality": {
+          "version": "rules-v1",
+          "status": "ready",
+          "policy": {
+            "min_alphanumeric_per_page": 40
+          },
+          "pages": [
+            {
+              "page": 1,
+              "characters": 113,
+              "alphanumeric": 91,
+              "replacement_characters": 0,
+              "control_characters": 0
+            }
+          ],
+          "issues": []
+        },
+        "structure": {
+          "schema_version": "2.0",
+          "extractor": "layout-hierarchy-v1",
+          "document_sha256": "539365df53b611d38676e5081c13021a169feadd097322f055892844d5b97954",
+          "parser": "pymupdf/1.26.7",
+          "passages": [
+            {
+              "section": "skills",
+              "evidence": {
+                "page": 1,
+                "block_id": "p1-b1",
+                "start": 7,
+                "end": 10,
+                "quote": "SQL"
+              },
+              "heading": null,
+              "section_id": "skills",
+              "entry_id": null,
+              "is_header": false
+            },
+            {
+              "section": "skills",
+              "evidence": {
+                "page": 1,
+                "block_id": "p1-b1",
+                "start": 11,
+                "end": 17,
+                "quote": "Docker"
+              },
+              "heading": null,
+              "section_id": "skills",
+              "entry_id": null,
+              "is_header": false
+            },
+            {
+              "section": "projects",
+              "evidence": {
+                "page": 1,
+                "block_id": "p1-b2",
+                "start": 9,
+                "end": 23,
+                "quote": "Projet : Atlas"
+              },
+              "heading": null,
+              "section_id": "projects",
+              "entry_id": "semantic-projects-2",
+              "is_header": false
+            },
+            {
+              "section": "projects",
+              "evidence": {
+                "page": 1,
+                "block_id": "p1-b2",
+                "start": 24,
+                "end": 48,
+                "quote": "Description : API Python"
+              },
+              "heading": null,
+              "section_id": "projects",
+              "entry_id": "semantic-projects-2",
+              "is_header": false
+            },
+            {
+              "section": "projects",
+              "evidence": {
+                "page": 1,
+                "block_id": "p1-b2",
+                "start": 49,
+                "end": 64,
+                "quote": "Projet : Boreal"
+              },
+              "heading": null,
+              "section_id": "projects",
+              "entry_id": "semantic-projects-3",
+              "is_header": false
+            },
+            {
+              "section": "projects",
+              "evidence": {
+                "page": 1,
+                "block_id": "p1-b2",
+                "start": 65,
+                "end": 94,
+                "quote": "Description : Interface React"
+              },
+              "heading": null,
+              "section_id": "projects",
+              "entry_id": "semantic-projects-3",
+              "is_header": false
+            }
+          ],
+          "technology_mentions": [
+            {
+              "technology": "SQL",
+              "section": "skills",
+              "evidence": {
+                "page": 1,
+                "block_id": "p1-b1",
+                "start": 7,
+                "end": 10,
+                "quote": "SQL"
+              },
+              "context": {
+                "page": 1,
+                "block_id": "p1-b1",
+                "start": 7,
+                "end": 10,
+                "quote": "SQL"
+              },
+              "interpretation": "mention_only"
+            },
+            {
+              "technology": "Docker",
+              "section": "skills",
+              "evidence": {
+                "page": 1,
+                "block_id": "p1-b1",
+                "start": 11,
+                "end": 17,
+                "quote": "Docker"
+              },
+              "context": {
+                "page": 1,
+                "block_id": "p1-b1",
+                "start": 11,
+                "end": 17,
+                "quote": "Docker"
+              },
+              "interpretation": "mention_only"
+            },
+            {
+              "technology": "Python",
+              "section": "projects",
+              "evidence": {
+                "page": 1,
+                "block_id": "p1-b2",
+                "start": 42,
+                "end": 48,
+                "quote": "Python"
+              },
+              "context": {
+                "page": 1,
+                "block_id": "p1-b2",
+                "start": 24,
+                "end": 48,
+                "quote": "Description : API Python"
+              },
+              "interpretation": "mention_only"
+            },
+            {
+              "technology": "React",
+              "section": "projects",
+              "evidence": {
+                "page": 1,
+                "block_id": "p1-b2",
+                "start": 89,
+                "end": 94,
+                "quote": "React"
+              },
+              "context": {
+                "page": 1,
+                "block_id": "p1-b2",
+                "start": 65,
+                "end": 94,
+                "quote": "Description : Interface React"
+              },
+              "interpretation": "mention_only"
+            }
+          ],
+          "warnings": [
+            "rule_based_partial_extraction",
+            "mentions_are_not_mastery",
+            "layout_and_entry_boundaries_require_review",
+            "semantic_hierarchy_revised_requires_review"
+          ],
+          "layout": {
+            "method": "geometry-rules-v1",
+            "pages": [
+              {
+                "page": 1,
+                "columns": 2,
+                "gutter_x": 195.83499908447266,
+                "body_font_size": 10.0,
+                "lines": [
+                  {
+                    "start": 0,
+                    "end": 6,
+                    "bbox": [
+                      50.0,
+                      39.25,
+                      73.33000183105469,
+                      52.9900016784668
+                    ],
+                    "font_size": 10.0,
+                    "bold": false,
+                    "id": "p1-l1",
+                    "page": 1,
+                    "block_id": "p1-b1",
+                    "text": "Skills",
+                    "column": 0,
+                    "band": 0,
+                    "exact_geometry": true
+                  },
+                  {
+                    "start": 7,
+                    "end": 10,
+                    "bbox": [
+                      50.0,
+                      52.989990234375,
+                      70.01000213623047,
+                      66.72998809814453
+                    ],
+                    "font_size": 10.0,
+                    "bold": false,
+                    "id": "p1-l2",
+                    "page": 1,
+                    "block_id": "p1-b1",
+                    "text": "SQL",
+                    "column": 0,
+                    "band": 0,
+                    "exact_geometry": true
+                  },
+                  {
+                    "start": 11,
+                    "end": 17,
+                    "bbox": [
+                      50.0,
+                      66.72998046875,
+                      81.66999816894531,
+                      80.46997833251953
+                    ],
+                    "font_size": 10.0,
+                    "bold": false,
+                    "id": "p1-l3",
+                    "page": 1,
+                    "block_id": "p1-b1",
+                    "text": "Docker",
+                    "column": 0,
+                    "band": 0,
+                    "exact_geometry": true
+                  },
+                  {
+                    "start": 0,
+                    "end": 8,
+                    "bbox": [
+                      310.0,
+                      39.25,
+                      346.1199951171875,
+                      52.9900016784668
+                    ],
+                    "font_size": 10.0,
+                    "bold": false,
+                    "id": "p1-l4",
+                    "page": 1,
+                    "block_id": "p1-b2",
+                    "text": "Projects",
+                    "column": 1,
+                    "band": 0,
+                    "exact_geometry": true
+                  },
+                  {
+                    "start": 9,
+                    "end": 23,
+                    "bbox": [
+                      310.0,
+                      52.989990234375,
+                      366.69000244140625,
+                      66.72998809814453
+                    ],
+                    "font_size": 10.0,
+                    "bold": false,
+                    "id": "p1-l5",
+                    "page": 1,
+                    "block_id": "p1-b2",
+                    "text": "Projet : Atlas",
+                    "column": 1,
+                    "band": 0,
+                    "exact_geometry": true
+                  },
+                  {
+                    "start": 24,
+                    "end": 48,
+                    "bbox": [
+                      310.0,
+                      66.72998046875,
+                      418.3800048828125,
+                      80.46997833251953
+                    ],
+                    "font_size": 10.0,
+                    "bold": false,
+                    "id": "p1-l6",
+                    "page": 1,
+                    "block_id": "p1-b2",
+                    "text": "Description : API Python",
+                    "column": 1,
+                    "band": 0,
+                    "exact_geometry": true
+                  },
+                  {
+                    "start": 49,
+                    "end": 64,
+                    "bbox": [
+                      310.0,
+                      80.469970703125,
+                      373.3599853515625,
+                      94.20996856689453
+                    ],
+                    "font_size": 10.0,
+                    "bold": false,
+                    "id": "p1-l7",
+                    "page": 1,
+                    "block_id": "p1-b2",
+                    "text": "Projet : Boreal",
+                    "column": 1,
+                    "band": 0,
+                    "exact_geometry": true
+                  },
+                  {
+                    "start": 65,
+                    "end": 94,
+                    "bbox": [
+                      310.0,
+                      94.2099609375,
+                      436.1599426269531,
+                      107.94995880126953
+                    ],
+                    "font_size": 10.0,
+                    "bold": false,
+                    "id": "p1-l8",
+                    "page": 1,
+                    "block_id": "p1-b2",
+                    "text": "Description : Interface React",
+                    "column": 1,
+                    "band": 0,
+                    "exact_geometry": true
+                  }
+                ],
+                "ordered_text": "Skills\nSQL\nDocker\nProjects\nProjet : Atlas\nDescription : API Python\nProjet : Boreal\nDescription : Interface React",
+                "warnings": [
+                  "two_column_order_inferred"
+                ]
+              }
+            ],
+            "review_required": true
+          },
+          "sections": [
+            {
+              "id": "skills",
+              "section": "skills",
+              "headings": [
+                {
+                  "page": 1,
+                  "block_id": "p1-b1",
+                  "start": 0,
+                  "end": 6,
+                  "quote": "Skills"
+                }
+              ],
+              "content": [
+                {
+                  "page": 1,
+                  "block_id": "p1-b1",
+                  "start": 7,
+                  "end": 10,
+                  "quote": "SQL"
+                },
+                {
+                  "page": 1,
+                  "block_id": "p1-b1",
+                  "start": 11,
+                  "end": 17,
+                  "quote": "Docker"
+                }
+              ],
+              "entries": []
+            },
+            {
+              "id": "projects",
+              "section": "projects",
+              "headings": [
+                {
+                  "page": 1,
+                  "block_id": "p1-b2",
+                  "start": 0,
+                  "end": 8,
+                  "quote": "Projects"
+                }
+              ],
+              "content": [],
+              "entries": [
+                {
+                  "id": "semantic-projects-2",
+                  "content": [
+                    {
+                      "page": 1,
+                      "block_id": "p1-b2",
+                      "start": 9,
+                      "end": 23,
+                      "quote": "Projet : Atlas"
+                    },
+                    {
+                      "page": 1,
+                      "block_id": "p1-b2",
+                      "start": 24,
+                      "end": 48,
+                      "quote": "Description : API Python"
+                    }
+                  ],
+                  "boundary_method": "semantic_proposal"
+                },
+                {
+                  "id": "semantic-projects-3",
+                  "content": [
+                    {
+                      "page": 1,
+                      "block_id": "p1-b2",
+                      "start": 49,
+                      "end": 64,
+                      "quote": "Projet : Boreal"
+                    },
+                    {
+                      "page": 1,
+                      "block_id": "p1-b2",
+                      "start": 65,
+                      "end": 94,
+                      "quote": "Description : Interface React"
+                    }
+                  ],
+                  "boundary_method": "semantic_proposal"
+                }
+              ]
+            }
+          ]
+        },
+        "profile": {
+          "schema_version": "3.0",
+          "extractor": "hierarchical-profile-v1",
+          "document_sha256": "539365df53b611d38676e5081c13021a169feadd097322f055892844d5b97954",
+          "parser": "pymupdf/1.26.7",
+          "identity": {
+            "full_name": null,
+            "headline": null,
+            "location": null,
+            "presentation": [],
+            "study_level": [],
+            "academic_years": [],
+            "objectives": [],
+            "target_technologies": []
+          },
+          "contacts": [],
+          "education": [],
+          "experience": [],
+          "projects": [
+            {
+              "id": "semantic-projects-2",
+              "title": {
+                "value": "Projet : Atlas",
+                "sources": [
+                  {
+                    "kind": "text",
+                    "page": 1,
+                    "reference_id": "p1-b2",
+                    "quote": "Projet : Atlas",
+                    "start": 9,
+                    "end": 23
+                  }
+                ],
+                "method": "heuristic",
+                "review_required": true
+              },
+              "organization": null,
+              "location": null,
+              "dates": [],
+              "description": [
+                {
+                  "value": "Description : API Python",
+                  "sources": [
+                    {
+                      "kind": "text",
+                      "page": 1,
+                      "reference_id": "p1-b2",
+                      "quote": "Description : API Python",
+                      "start": 24,
+                      "end": 48
+                    }
+                  ],
+                  "method": "section_context",
+                  "review_required": true
+                }
+              ],
+              "technologies": [
+                {
+                  "value": "Python",
+                  "sources": [
+                    {
+                      "kind": "text",
+                      "page": 1,
+                      "reference_id": "p1-b2",
+                      "quote": "Python",
+                      "start": 42,
+                      "end": 48
+                    }
+                  ],
+                  "method": "pattern",
+                  "review_required": true,
+                  "interpretation": "mention_only",
+                  "context": {
+                    "kind": "text",
+                    "page": 1,
+                    "reference_id": "p1-b2",
+                    "quote": "Description : API Python",
+                    "start": 24,
+                    "end": 48
+                  },
+                  "assertion": "mentioned",
+                  "assertion_method": "not_interpreted"
+                }
+              ],
+              "links": [],
+              "sources": [
+                {
+                  "kind": "text",
+                  "page": 1,
+                  "reference_id": "p1-b2",
+                  "quote": "Projet : Atlas",
+                  "start": 9,
+                  "end": 23
+                },
+                {
+                  "kind": "text",
+                  "page": 1,
+                  "reference_id": "p1-b2",
+                  "quote": "Description : API Python",
+                  "start": 24,
+                  "end": 48
+                }
+              ],
+              "grouping_method": "document_hierarchy",
+              "review_required": true
+            },
+            {
+              "id": "semantic-projects-3",
+              "title": {
+                "value": "Projet : Boreal",
+                "sources": [
+                  {
+                    "kind": "text",
+                    "page": 1,
+                    "reference_id": "p1-b2",
+                    "quote": "Projet : Boreal",
+                    "start": 49,
+                    "end": 64
+                  }
+                ],
+                "method": "heuristic",
+                "review_required": true
+              },
+              "organization": null,
+              "location": null,
+              "dates": [],
+              "description": [
+                {
+                  "value": "Description : Interface React",
+                  "sources": [
+                    {
+                      "kind": "text",
+                      "page": 1,
+                      "reference_id": "p1-b2",
+                      "quote": "Description : Interface React",
+                      "start": 65,
+                      "end": 94
+                    }
+                  ],
+                  "method": "section_context",
+                  "review_required": true
+                }
+              ],
+              "technologies": [
+                {
+                  "value": "React",
+                  "sources": [
+                    {
+                      "kind": "text",
+                      "page": 1,
+                      "reference_id": "p1-b2",
+                      "quote": "React",
+                      "start": 89,
+                      "end": 94
+                    }
+                  ],
+                  "method": "pattern",
+                  "review_required": true,
+                  "interpretation": "mention_only",
+                  "context": {
+                    "kind": "text",
+                    "page": 1,
+                    "reference_id": "p1-b2",
+                    "quote": "Description : Interface React",
+                    "start": 65,
+                    "end": 94
+                  },
+                  "assertion": "mentioned",
+                  "assertion_method": "not_interpreted"
+                }
+              ],
+              "links": [],
+              "sources": [
+                {
+                  "kind": "text",
+                  "page": 1,
+                  "reference_id": "p1-b2",
+                  "quote": "Projet : Boreal",
+                  "start": 49,
+                  "end": 64
+                },
+                {
+                  "kind": "text",
+                  "page": 1,
+                  "reference_id": "p1-b2",
+                  "quote": "Description : Interface React",
+                  "start": 65,
+                  "end": 94
+                }
+              ],
+              "grouping_method": "document_hierarchy",
+              "review_required": true
+            }
+          ],
+          "associations": [],
+          "skills": [
+            {
+              "value": "SQL",
+              "sources": [
+                {
+                  "kind": "text",
+                  "page": 1,
+                  "reference_id": "p1-b1",
+                  "quote": "SQL",
+                  "start": 7,
+                  "end": 10
+                }
+              ],
+              "method": "section_context",
+              "review_required": true
+            },
+            {
+              "value": "Docker",
+              "sources": [
+                {
+                  "kind": "text",
+                  "page": 1,
+                  "reference_id": "p1-b1",
+                  "quote": "Docker",
+                  "start": 11,
+                  "end": 17
+                }
+              ],
+              "method": "section_context",
+              "review_required": true
+            }
+          ],
+          "languages": [],
+          "certifications": [],
+          "awards": [],
+          "publications": [],
+          "interests": [],
+          "references": [],
+          "unclassified": [],
+          "warnings": [
+            "heuristic_profile_requires_review",
+            "missing_values_are_not_absence_of_skill",
+            "technology_mentions_are_not_mastery",
+            "no_contacts_detected",
+            "semantic_facts_and_intentions_require_review"
+          ]
+        },
+        "hybrid": {
+          "schema_version": "3.0",
+          "status": "review_required",
+          "model": "qwen3:4b-instruct",
+          "ner_model": "fr_core_news_sm",
+          "prompt_version": "hybrid-v4",
+          "entities": [
+            {
+              "label": "MISC",
+              "value": "SQL",
+              "source": {
+                "kind": "text",
+                "page": 1,
+                "reference_id": "p1-b1",
+                "quote": "SQL",
+                "start": 7,
+                "end": 10
+              }
+            },
+            {
+              "label": "LOC",
+              "value": "Docker",
+              "source": {
+                "kind": "text",
+                "page": 1,
+                "reference_id": "p1-b1",
+                "quote": "Docker",
+                "start": 11,
+                "end": 17
+              }
+            },
+            {
+              "label": "PER",
+              "value": "Projects\nProjet",
+              "source": {
+                "kind": "text",
+                "page": 1,
+                "reference_id": "p1-b2",
+                "quote": "Projects\nProjet",
+                "start": 0,
+                "end": 15
+              }
+            },
+            {
+              "label": "ORG",
+              "value": "Atlas\nDescription",
+              "source": {
+                "kind": "text",
+                "page": 1,
+                "reference_id": "p1-b2",
+                "quote": "Atlas\nDescription",
+                "start": 18,
+                "end": 35
+              }
+            },
+            {
+              "label": "MISC",
+              "value": "Python\nProjet",
+              "source": {
+                "kind": "text",
+                "page": 1,
+                "reference_id": "p1-b2",
+                "quote": "Python\nProjet",
+                "start": 42,
+                "end": 55
+              }
+            },
+            {
+              "label": "ORG",
+              "value": "Boreal\nDescription : Interface React",
+              "source": {
+                "kind": "text",
+                "page": 1,
+                "reference_id": "p1-b2",
+                "quote": "Boreal\nDescription : Interface React",
+                "start": 58,
+                "end": 94
+              }
+            }
+          ],
+          "sections": [
+            {
+              "section": "skills",
+              "facts": [
+                {
+                  "field": "skill",
+                  "value": "SQL",
+                  "block_id": "p1-b1",
+                  "quote": "SQL",
+                  "assertion": "mentioned",
+                  "source": {
+                    "kind": "text",
+                    "page": 1,
+                    "reference_id": "p1-b1",
+                    "quote": "SQL",
+                    "start": 7,
+                    "end": 10
+                  },
+                  "context": "Skills\nSQL\nDocker\n",
+                  "review_required": true,
+                  "value_method": "literal"
+                },
+                {
+                  "field": "skill",
+                  "value": "Docker",
+                  "block_id": "p1-b1",
+                  "quote": "Docker",
+                  "assertion": "mentioned",
+                  "source": {
+                    "kind": "text",
+                    "page": 1,
+                    "reference_id": "p1-b1",
+                    "quote": "Docker",
+                    "start": 11,
+                    "end": 17
+                  },
+                  "context": "Skills\nSQL\nDocker\n",
+                  "review_required": true,
+                  "value_method": "literal"
+                }
+              ],
+              "entries": [],
+              "relationship_status": "model_proposed_requires_review"
+            },
+            {
+              "section": "projects",
+              "facts": [
+                {
+                  "field": "title",
+                  "value": "Atlas",
+                  "block_id": "p1-b2",
+                  "quote": "Projet : Atlas",
+                  "assertion": "mentioned",
+                  "source": {
+                    "kind": "text",
+                    "page": 1,
+                    "reference_id": "p1-b2",
+                    "quote": "Projet : Atlas",
+                    "start": 9,
+                    "end": 23
+                  },
+                  "context": "Projects\nProjet : Atlas\nDescription : API Python\nProjet : Boreal\nDescription : Interface React\n",
+                  "review_required": true,
+                  "value_method": "explicit_label_removed"
+                },
+                {
+                  "field": "description",
+                  "value": "Description : API Python",
+                  "block_id": "p1-b2",
+                  "quote": "Description : API Python",
+                  "assertion": "mentioned",
+                  "source": {
+                    "kind": "text",
+                    "page": 1,
+                    "reference_id": "p1-b2",
+                    "quote": "Description : API Python",
+                    "start": 24,
+                    "end": 48
+                  },
+                  "context": "Projects\nProjet : Atlas\nDescription : API Python\nProjet : Boreal\nDescription : Interface React\n",
+                  "review_required": true,
+                  "value_method": "literal"
+                },
+                {
+                  "field": "title",
+                  "value": "Boreal",
+                  "block_id": "p1-b2",
+                  "quote": "Projet : Boreal",
+                  "assertion": "mentioned",
+                  "source": {
+                    "kind": "text",
+                    "page": 1,
+                    "reference_id": "p1-b2",
+                    "quote": "Projet : Boreal",
+                    "start": 49,
+                    "end": 64
+                  },
+                  "context": "Projects\nProjet : Atlas\nDescription : API Python\nProjet : Boreal\nDescription : Interface React\n",
+                  "review_required": true,
+                  "value_method": "explicit_label_removed"
+                },
+                {
+                  "field": "description",
+                  "value": "Description : Interface React",
+                  "block_id": "p1-b2",
+                  "quote": "Description : Interface React",
+                  "assertion": "mentioned",
+                  "source": {
+                    "kind": "text",
+                    "page": 1,
+                    "reference_id": "p1-b2",
+                    "quote": "Description : Interface React",
+                    "start": 65,
+                    "end": 94
+                  },
+                  "context": "Projects\nProjet : Atlas\nDescription : API Python\nProjet : Boreal\nDescription : Interface React\n",
+                  "review_required": true,
+                  "value_method": "literal"
+                }
+              ],
+              "entries": [
+                {
+                  "id": "semantic-projects-2",
+                  "facts": [
+                    {
+                      "field": "title",
+                      "value": "Atlas",
+                      "block_id": "p1-b2",
+                      "quote": "Projet : Atlas",
+                      "assertion": "mentioned",
+                      "source": {
+                        "kind": "text",
+                        "page": 1,
+                        "reference_id": "p1-b2",
+                        "quote": "Projet : Atlas",
+                        "start": 9,
+                        "end": 23
+                      },
+                      "context": "Projects\nProjet : Atlas\nDescription : API Python\nProjet : Boreal\nDescription : Interface React\n",
+                      "review_required": true,
+                      "value_method": "explicit_label_removed"
+                    },
+                    {
+                      "field": "description",
+                      "value": "Description : API Python",
+                      "block_id": "p1-b2",
+                      "quote": "Description : API Python",
+                      "assertion": "mentioned",
+                      "source": {
+                        "kind": "text",
+                        "page": 1,
+                        "reference_id": "p1-b2",
+                        "quote": "Description : API Python",
+                        "start": 24,
+                        "end": 48
+                      },
+                      "context": "Projects\nProjet : Atlas\nDescription : API Python\nProjet : Boreal\nDescription : Interface React\n",
+                      "review_required": true,
+                      "value_method": "literal"
+                    }
+                  ],
+                  "grouping_method": "document_hierarchy"
+                },
+                {
+                  "id": "semantic-projects-3",
+                  "facts": [
+                    {
+                      "field": "title",
+                      "value": "Boreal",
+                      "block_id": "p1-b2",
+                      "quote": "Projet : Boreal",
+                      "assertion": "mentioned",
+                      "source": {
+                        "kind": "text",
+                        "page": 1,
+                        "reference_id": "p1-b2",
+                        "quote": "Projet : Boreal",
+                        "start": 49,
+                        "end": 64
+                      },
+                      "context": "Projects\nProjet : Atlas\nDescription : API Python\nProjet : Boreal\nDescription : Interface React\n",
+                      "review_required": true,
+                      "value_method": "explicit_label_removed"
+                    },
+                    {
+                      "field": "description",
+                      "value": "Description : Interface React",
+                      "block_id": "p1-b2",
+                      "quote": "Description : Interface React",
+                      "assertion": "mentioned",
+                      "source": {
+                        "kind": "text",
+                        "page": 1,
+                        "reference_id": "p1-b2",
+                        "quote": "Description : Interface React",
+                        "start": 65,
+                        "end": 94
+                      },
+                      "context": "Projects\nProjet : Atlas\nDescription : API Python\nProjet : Boreal\nDescription : Interface React\n",
+                      "review_required": true,
+                      "value_method": "literal"
+                    }
+                  ],
+                  "grouping_method": "document_hierarchy"
+                }
+              ],
+              "relationship_status": "model_proposed_requires_review"
+            }
+          ],
+          "rejected_fact_count": 0,
+          "warnings": [
+            "partial_semantic_hierarchy_baseline_preserved_for_other_lines",
+            "evidence_verified_but_relationships_and_assertions_require_review"
+          ],
+          "duration_ms": 32539.401,
+          "proposed_regions": [
+            {
+              "section": "skills",
+              "line_ids": [
+                "p1-l2",
+                "p1-l3"
+              ],
+              "heading_line_ids": [],
+              "entry_key": null
+            },
+            {
+              "section": "projects",
+              "line_ids": [
+                "p1-l5",
+                "p1-l6"
+              ],
+              "heading_line_ids": [],
+              "entry_key": "projects-1"
+            },
+            {
+              "section": "projects",
+              "line_ids": [
+                "p1-l7",
+                "p1-l8"
+              ],
+              "heading_line_ids": [],
+              "entry_key": "projects-2"
+            }
+          ],
+          "decisions": [
+            {
+              "kind": "region",
+              "status": "accepted",
+              "reason": "source_order_and_boundaries_checked_semantics_require_review",
+              "line_ids": [
+                "p1-l2",
+                "p1-l3"
+              ],
+              "baseline": [
+                "skills"
+              ],
+              "proposed": "skills"
+            },
+            {
+              "kind": "region",
+              "status": "accepted",
+              "reason": "source_order_and_boundaries_checked_semantics_require_review",
+              "line_ids": [
+                "p1-l5",
+                "p1-l6"
+              ],
+              "baseline": [
+                "projects"
+              ],
+              "proposed": "projects"
+            },
+            {
+              "kind": "region",
+              "status": "accepted",
+              "reason": "source_order_and_boundaries_checked_semantics_require_review",
+              "line_ids": [
+                "p1-l7",
+                "p1-l8"
+              ],
+              "baseline": [
+                "projects"
+              ],
+              "proposed": "projects"
+            },
+            {
+              "kind": "value",
+              "status": "unresolved",
+              "reason": "field_value_disagreement_baseline_retained",
+              "line_ids": [],
+              "baseline": [
+                "Projet : Atlas"
+              ],
+              "proposed": "Atlas"
+            },
+            {
+              "kind": "value",
+              "status": "unresolved",
+              "reason": "field_value_disagreement_baseline_retained",
+              "line_ids": [],
+              "baseline": [
+                "Projet : Boreal"
+              ],
+              "proposed": "Boreal"
+            }
+          ],
+          "usage": {
+            "prompt_eval_count": 2201,
+            "eval_count": 493,
+            "total_duration": 29212024007,
+            "load_duration": 44913917
+          }
+        },
+        "baseline_structure": {
+          "schema_version": "2.0",
+          "extractor": "layout-hierarchy-v1",
+          "document_sha256": "539365df53b611d38676e5081c13021a169feadd097322f055892844d5b97954",
+          "parser": "pymupdf/1.26.7",
+          "passages": [
+            {
+              "section": "skills",
+              "evidence": {
+                "page": 1,
+                "block_id": "p1-b1",
+                "start": 7,
+                "end": 10,
+                "quote": "SQL"
+              },
+              "heading": "Skills",
+              "section_id": "skills",
+              "entry_id": null,
+              "is_header": false
+            },
+            {
+              "section": "skills",
+              "evidence": {
+                "page": 1,
+                "block_id": "p1-b1",
+                "start": 11,
+                "end": 17,
+                "quote": "Docker"
+              },
+              "heading": null,
+              "section_id": "skills",
+              "entry_id": null,
+              "is_header": false
+            },
+            {
+              "section": "projects",
+              "evidence": {
+                "page": 1,
+                "block_id": "p1-b2",
+                "start": 18,
+                "end": 23,
+                "quote": "Atlas"
+              },
+              "heading": "Projet ",
+              "section_id": "projects",
+              "entry_id": "projects-1",
+              "is_header": false
+            },
+            {
+              "section": "projects",
+              "evidence": {
+                "page": 1,
+                "block_id": "p1-b2",
+                "start": 24,
+                "end": 48,
+                "quote": "Description : API Python"
+              },
+              "heading": null,
+              "section_id": "projects",
+              "entry_id": "projects-1",
+              "is_header": false
+            },
+            {
+              "section": "projects",
+              "evidence": {
+                "page": 1,
+                "block_id": "p1-b2",
+                "start": 58,
+                "end": 64,
+                "quote": "Boreal"
+              },
+              "heading": "Projet ",
+              "section_id": "projects",
+              "entry_id": "projects-2",
+              "is_header": false
+            },
+            {
+              "section": "projects",
+              "evidence": {
+                "page": 1,
+                "block_id": "p1-b2",
+                "start": 65,
+                "end": 94,
+                "quote": "Description : Interface React"
+              },
+              "heading": null,
+              "section_id": "projects",
+              "entry_id": "projects-2",
+              "is_header": false
+            }
+          ],
+          "technology_mentions": [
+            {
+              "technology": "SQL",
+              "section": "skills",
+              "evidence": {
+                "page": 1,
+                "block_id": "p1-b1",
+                "start": 7,
+                "end": 10,
+                "quote": "SQL"
+              },
+              "context": {
+                "page": 1,
+                "block_id": "p1-b1",
+                "start": 7,
+                "end": 10,
+                "quote": "SQL"
+              },
+              "interpretation": "mention_only"
+            },
+            {
+              "technology": "Docker",
+              "section": "skills",
+              "evidence": {
+                "page": 1,
+                "block_id": "p1-b1",
+                "start": 11,
+                "end": 17,
+                "quote": "Docker"
+              },
+              "context": {
+                "page": 1,
+                "block_id": "p1-b1",
+                "start": 11,
+                "end": 17,
+                "quote": "Docker"
+              },
+              "interpretation": "mention_only"
+            },
+            {
+              "technology": "Python",
+              "section": "projects",
+              "evidence": {
+                "page": 1,
+                "block_id": "p1-b2",
+                "start": 42,
+                "end": 48,
+                "quote": "Python"
+              },
+              "context": {
+                "page": 1,
+                "block_id": "p1-b2",
+                "start": 24,
+                "end": 48,
+                "quote": "Description : API Python"
+              },
+              "interpretation": "mention_only"
+            },
+            {
+              "technology": "React",
+              "section": "projects",
+              "evidence": {
+                "page": 1,
+                "block_id": "p1-b2",
+                "start": 89,
+                "end": 94,
+                "quote": "React"
+              },
+              "context": {
+                "page": 1,
+                "block_id": "p1-b2",
+                "start": 65,
+                "end": 94,
+                "quote": "Description : Interface React"
+              },
+              "interpretation": "mention_only"
+            }
+          ],
+          "warnings": [
+            "rule_based_partial_extraction",
+            "mentions_are_not_mastery",
+            "layout_and_entry_boundaries_require_review"
+          ],
+          "layout": {
+            "method": "geometry-rules-v1",
+            "pages": [
+              {
+                "page": 1,
+                "columns": 2,
+                "gutter_x": 195.83499908447266,
+                "body_font_size": 10.0,
+                "lines": [
+                  {
+                    "start": 0,
+                    "end": 6,
+                    "bbox": [
+                      50.0,
+                      39.25,
+                      73.33000183105469,
+                      52.9900016784668
+                    ],
+                    "font_size": 10.0,
+                    "bold": false,
+                    "id": "p1-l1",
+                    "page": 1,
+                    "block_id": "p1-b1",
+                    "text": "Skills",
+                    "column": 0,
+                    "band": 0,
+                    "exact_geometry": true
+                  },
+                  {
+                    "start": 7,
+                    "end": 10,
+                    "bbox": [
+                      50.0,
+                      52.989990234375,
+                      70.01000213623047,
+                      66.72998809814453
+                    ],
+                    "font_size": 10.0,
+                    "bold": false,
+                    "id": "p1-l2",
+                    "page": 1,
+                    "block_id": "p1-b1",
+                    "text": "SQL",
+                    "column": 0,
+                    "band": 0,
+                    "exact_geometry": true
+                  },
+                  {
+                    "start": 11,
+                    "end": 17,
+                    "bbox": [
+                      50.0,
+                      66.72998046875,
+                      81.66999816894531,
+                      80.46997833251953
+                    ],
+                    "font_size": 10.0,
+                    "bold": false,
+                    "id": "p1-l3",
+                    "page": 1,
+                    "block_id": "p1-b1",
+                    "text": "Docker",
+                    "column": 0,
+                    "band": 0,
+                    "exact_geometry": true
+                  },
+                  {
+                    "start": 0,
+                    "end": 8,
+                    "bbox": [
+                      310.0,
+                      39.25,
+                      346.1199951171875,
+                      52.9900016784668
+                    ],
+                    "font_size": 10.0,
+                    "bold": false,
+                    "id": "p1-l4",
+                    "page": 1,
+                    "block_id": "p1-b2",
+                    "text": "Projects",
+                    "column": 1,
+                    "band": 0,
+                    "exact_geometry": true
+                  },
+                  {
+                    "start": 9,
+                    "end": 23,
+                    "bbox": [
+                      310.0,
+                      52.989990234375,
+                      366.69000244140625,
+                      66.72998809814453
+                    ],
+                    "font_size": 10.0,
+                    "bold": false,
+                    "id": "p1-l5",
+                    "page": 1,
+                    "block_id": "p1-b2",
+                    "text": "Projet : Atlas",
+                    "column": 1,
+                    "band": 0,
+                    "exact_geometry": true
+                  },
+                  {
+                    "start": 24,
+                    "end": 48,
+                    "bbox": [
+                      310.0,
+                      66.72998046875,
+                      418.3800048828125,
+                      80.46997833251953
+                    ],
+                    "font_size": 10.0,
+                    "bold": false,
+                    "id": "p1-l6",
+                    "page": 1,
+                    "block_id": "p1-b2",
+                    "text": "Description : API Python",
+                    "column": 1,
+                    "band": 0,
+                    "exact_geometry": true
+                  },
+                  {
+                    "start": 49,
+                    "end": 64,
+                    "bbox": [
+                      310.0,
+                      80.469970703125,
+                      373.3599853515625,
+                      94.20996856689453
+                    ],
+                    "font_size": 10.0,
+                    "bold": false,
+                    "id": "p1-l7",
+                    "page": 1,
+                    "block_id": "p1-b2",
+                    "text": "Projet : Boreal",
+                    "column": 1,
+                    "band": 0,
+                    "exact_geometry": true
+                  },
+                  {
+                    "start": 65,
+                    "end": 94,
+                    "bbox": [
+                      310.0,
+                      94.2099609375,
+                      436.1599426269531,
+                      107.94995880126953
+                    ],
+                    "font_size": 10.0,
+                    "bold": false,
+                    "id": "p1-l8",
+                    "page": 1,
+                    "block_id": "p1-b2",
+                    "text": "Description : Interface React",
+                    "column": 1,
+                    "band": 0,
+                    "exact_geometry": true
+                  }
+                ],
+                "ordered_text": "Skills\nSQL\nDocker\nProjects\nProjet : Atlas\nDescription : API Python\nProjet : Boreal\nDescription : Interface React",
+                "warnings": [
+                  "two_column_order_inferred"
+                ]
+              }
+            ],
+            "review_required": true
+          },
+          "sections": [
+            {
+              "id": "skills",
+              "section": "skills",
+              "headings": [
+                {
+                  "page": 1,
+                  "block_id": "p1-b1",
+                  "start": 0,
+                  "end": 6,
+                  "quote": "Skills"
+                }
+              ],
+              "content": [
+                {
+                  "page": 1,
+                  "block_id": "p1-b1",
+                  "start": 7,
+                  "end": 10,
+                  "quote": "SQL"
+                },
+                {
+                  "page": 1,
+                  "block_id": "p1-b1",
+                  "start": 11,
+                  "end": 17,
+                  "quote": "Docker"
+                }
+              ],
+              "entries": []
+            },
+            {
+              "id": "projects",
+              "section": "projects",
+              "headings": [
+                {
+                  "page": 1,
+                  "block_id": "p1-b2",
+                  "start": 0,
+                  "end": 8,
+                  "quote": "Projects"
+                },
+                {
+                  "page": 1,
+                  "block_id": "p1-b2",
+                  "start": 9,
+                  "end": 23,
+                  "quote": "Projet : Atlas"
+                },
+                {
+                  "page": 1,
+                  "block_id": "p1-b2",
+                  "start": 49,
+                  "end": 64,
+                  "quote": "Projet : Boreal"
+                }
+              ],
+              "content": [],
+              "entries": [
+                {
+                  "id": "projects-1",
+                  "content": [
+                    {
+                      "page": 1,
+                      "block_id": "p1-b2",
+                      "start": 18,
+                      "end": 23,
+                      "quote": "Atlas"
+                    },
+                    {
+                      "page": 1,
+                      "block_id": "p1-b2",
+                      "start": 24,
+                      "end": 48,
+                      "quote": "Description : API Python"
+                    }
+                  ],
+                  "boundary_method": "inline_entry_heading"
+                },
+                {
+                  "id": "projects-2",
+                  "content": [
+                    {
+                      "page": 1,
+                      "block_id": "p1-b2",
+                      "start": 58,
+                      "end": 64,
+                      "quote": "Boreal"
+                    },
+                    {
+                      "page": 1,
+                      "block_id": "p1-b2",
+                      "start": 65,
+                      "end": 94,
+                      "quote": "Description : Interface React"
+                    }
+                  ],
+                  "boundary_method": "inline_entry_heading"
+                }
+              ]
+            }
+          ]
+        },
+        "baseline_profile": {
+          "schema_version": "3.0",
+          "extractor": "hierarchical-profile-v1",
+          "document_sha256": "539365df53b611d38676e5081c13021a169feadd097322f055892844d5b97954",
+          "parser": "pymupdf/1.26.7",
+          "identity": {
+            "full_name": null,
+            "headline": null,
+            "location": null,
+            "presentation": [],
+            "study_level": [],
+            "academic_years": [],
+            "objectives": [],
+            "target_technologies": []
+          },
+          "contacts": [],
+          "education": [],
+          "experience": [],
+          "projects": [
+            {
+              "id": "projects-1",
+              "title": {
+                "value": "Atlas",
+                "sources": [
+                  {
+                    "kind": "text",
+                    "page": 1,
+                    "reference_id": "p1-b2",
+                    "quote": "Atlas",
+                    "start": 18,
+                    "end": 23
+                  }
+                ],
+                "method": "heuristic",
+                "review_required": true
+              },
+              "organization": null,
+              "location": null,
+              "dates": [],
+              "description": [
+                {
+                  "value": "Description : API Python",
+                  "sources": [
+                    {
+                      "kind": "text",
+                      "page": 1,
+                      "reference_id": "p1-b2",
+                      "quote": "Description : API Python",
+                      "start": 24,
+                      "end": 48
+                    }
+                  ],
+                  "method": "section_context",
+                  "review_required": true
+                }
+              ],
+              "technologies": [
+                {
+                  "value": "Python",
+                  "sources": [
+                    {
+                      "kind": "text",
+                      "page": 1,
+                      "reference_id": "p1-b2",
+                      "quote": "Python",
+                      "start": 42,
+                      "end": 48
+                    }
+                  ],
+                  "method": "pattern",
+                  "review_required": true,
+                  "interpretation": "mention_only",
+                  "context": {
+                    "kind": "text",
+                    "page": 1,
+                    "reference_id": "p1-b2",
+                    "quote": "Description : API Python",
+                    "start": 24,
+                    "end": 48
+                  },
+                  "assertion": "mentioned",
+                  "assertion_method": "not_interpreted"
+                }
+              ],
+              "links": [],
+              "sources": [
+                {
+                  "kind": "text",
+                  "page": 1,
+                  "reference_id": "p1-b2",
+                  "quote": "Atlas",
+                  "start": 18,
+                  "end": 23
+                },
+                {
+                  "kind": "text",
+                  "page": 1,
+                  "reference_id": "p1-b2",
+                  "quote": "Description : API Python",
+                  "start": 24,
+                  "end": 48
+                }
+              ],
+              "grouping_method": "document_hierarchy",
+              "review_required": true
+            },
+            {
+              "id": "projects-2",
+              "title": {
+                "value": "Boreal",
+                "sources": [
+                  {
+                    "kind": "text",
+                    "page": 1,
+                    "reference_id": "p1-b2",
+                    "quote": "Boreal",
+                    "start": 58,
+                    "end": 64
+                  }
+                ],
+                "method": "heuristic",
+                "review_required": true
+              },
+              "organization": null,
+              "location": null,
+              "dates": [],
+              "description": [
+                {
+                  "value": "Description : Interface React",
+                  "sources": [
+                    {
+                      "kind": "text",
+                      "page": 1,
+                      "reference_id": "p1-b2",
+                      "quote": "Description : Interface React",
+                      "start": 65,
+                      "end": 94
+                    }
+                  ],
+                  "method": "section_context",
+                  "review_required": true
+                }
+              ],
+              "technologies": [
+                {
+                  "value": "React",
+                  "sources": [
+                    {
+                      "kind": "text",
+                      "page": 1,
+                      "reference_id": "p1-b2",
+                      "quote": "React",
+                      "start": 89,
+                      "end": 94
+                    }
+                  ],
+                  "method": "pattern",
+                  "review_required": true,
+                  "interpretation": "mention_only",
+                  "context": {
+                    "kind": "text",
+                    "page": 1,
+                    "reference_id": "p1-b2",
+                    "quote": "Description : Interface React",
+                    "start": 65,
+                    "end": 94
+                  },
+                  "assertion": "mentioned",
+                  "assertion_method": "not_interpreted"
+                }
+              ],
+              "links": [],
+              "sources": [
+                {
+                  "kind": "text",
+                  "page": 1,
+                  "reference_id": "p1-b2",
+                  "quote": "Boreal",
+                  "start": 58,
+                  "end": 64
+                },
+                {
+                  "kind": "text",
+                  "page": 1,
+                  "reference_id": "p1-b2",
+                  "quote": "Description : Interface React",
+                  "start": 65,
+                  "end": 94
+                }
+              ],
+              "grouping_method": "document_hierarchy",
+              "review_required": true
+            }
+          ],
+          "associations": [],
+          "skills": [
+            {
+              "value": "SQL",
+              "sources": [
+                {
+                  "kind": "text",
+                  "page": 1,
+                  "reference_id": "p1-b1",
+                  "quote": "SQL",
+                  "start": 7,
+                  "end": 10
+                }
+              ],
+              "method": "section_context",
+              "review_required": true
+            },
+            {
+              "value": "Docker",
+              "sources": [
+                {
+                  "kind": "text",
+                  "page": 1,
+                  "reference_id": "p1-b1",
+                  "quote": "Docker",
+                  "start": 11,
+                  "end": 17
+                }
+              ],
+              "method": "section_context",
+              "review_required": true
+            }
+          ],
+          "languages": [],
+          "certifications": [],
+          "awards": [],
+          "publications": [],
+          "interests": [],
+          "references": [],
+          "unclassified": [],
+          "warnings": [
+            "heuristic_profile_requires_review",
+            "missing_values_are_not_absence_of_skill",
+            "technology_mentions_are_not_mastery",
+            "no_contacts_detected"
+          ]
+        },
+        "extraction_status": "review_required"
+      }
+    }
+  ],
+  "limitations": [
+    "Two synthetic development cases, not an independent benchmark",
+    "Single executions, no controlled cold/warm latency comparison"
+  ]
+}

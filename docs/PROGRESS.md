@@ -1,4 +1,234 @@
-# État réel — mise à jour du 25 novembre 2026
+# État réel — mise à jour du 1er décembre 2026
+
+## Ollama regroupé dans CareerMatch — 30 novembre 2026
+
+Service `careermatch-ollama-1` créé dans le projet Compose existant, état `healthy`.
+Ancien conteneur de validation arrêté et conservé. Les quatre autres services
+restent démarrés. Image Ollama 0.32.15 fixée par digest ; override local explicite
+pour réutiliser `deploy_ollama_storage` en lecture seule et override GPU conservé.
+Aucun modèle téléchargé, aucun poids déplacé. Configuration Compose validée ;
+accès `/api/tags` depuis le backend confirmé avec les quatre modèles existants.
+GPU RTX 4050 visible dans le conteneur ; premier chargement/préchauffage lent.
+Les deux sondes de génération synthétiques depuis le backend ont dépassé leurs
+délais (180 s puis 60 s avec contexte 2048). Le regroupement et la connectivité
+sont validés ; la génération dans ce nouveau conteneur n'est pas validée.
+Commandes de lancement documentées dans `docs/HYBRID_EXTRACTION.md`.
+Modifications limitées à Compose et à la documentation ; pas de commit/push.
+
+## Choix du modèle mesuré et entrées regroupées — 1er décembre 2026
+
+Ce qui est livré :
+
+- Entrées regroupées en une seule unité : titre, organisation, lieu et dates, puis description
+  (puces recollées) et technologies (y compris la ligne « Technologies : »).
+- Vérifications déterministes contre la variance du modèle (voir MODEL_SELECTION.md §6).
+- Test sur une réplique synthétique dans `tests/test_entry_details.py`.
+
+Mesures sur `datasets/cv-eval-v1`, 10 CV synthétiques :
+
+- Comparaison des modèles (`experiments/extraction-eval-v1-models.json`) :
+  - qwen3:4b-instruct : F1 0,977, 17,9 s par CV ;
+  - qwen2.5-coder:7b : F1 0,967, 45,3 s ;
+  - qwen3:8b : F1 0,957, 80,9 s ;
+  - cascade 4b → 8b : F1 0,877. Les deux modèles ne tiennent pas ensemble dans 6 Go de VRAM,
+    ce qui provoque rechargements et dépassements de délai. Ce n'est pas un échec de qualité.
+- Avec les nouvelles vérifications (`experiments/extraction-eval-v1-4b-entries-fix2.json`) :
+  F1 0,990 (P 0,992, R 0,989). Il reste 5 faux positifs et 7 technologies oubliées.
+
+Décision : qwen3:4b-instruct par défaut, `LLM_FALLBACK_MODEL` vide sur 6 Go.
+
+Limite : ces règles ont été mises au point sur ce corpus de développement. Un corpus de test
+séparé est nécessaire avant d'annoncer une précision généralisable.
+
+Validation : 157 tests réussis, Ruff et mypy strict sur 67 fichiers. Aucun commit ni push.
+
+## Extraction sémantique révisable — 30 novembre 2026
+
+Demande exécutée : lecture ligne par ligne, première colonne puis seconde dans
+chaque bande de page, proposition de regroupements par LLM, résolution explicite
+des désaccords et profil consolidé. Les lignes possèdent des identifiants stables
+dans le résultat, et `ordered_text` expose leur ordre. Le LLM reçoit ces lignes et
+la géométrie, sans les catégories de la baseline depuis le prompt v5 ; le prompt
+v6 ajoute un exemple générique de séparation de rubriques.
+
+Nouveaux modules : `reconciliation.py` et `semantic_profile.py`. Les régions faibles
+peuvent être révisées ; références inexistantes, lignes concurrentes, ordre inversé,
+mélange de colonnes et fusion d'entrées explicitement distinctes sont rejetés ou
+signalés non résolus. Le profil principal est extrait de la hiérarchie retenue et
+peut recevoir des champs et technologies cités par le LLM. Les valeurs existantes
+contradictoires restent conservées avec décision explicite. Une citation couvrant
+plusieurs entrées n'est pas attribuée arbitrairement. Les intentions contradictoires
+sont conservées pour revue, pas masquées par la déduplication.
+
+Contrats profil/hybride 3.0, schémas antérieurs conservés. `profile`/`structure`
+constituent le résultat ; `baseline_profile`/`baseline_structure` conservent l'état
+initial ; `hybrid.proposed_regions`/`decisions` donnent la trace. `accepted` signifie
+contrôles structurels réussis, sans garantie de justesse sémantique. Usage/tokens et
+durées Ollama disponibles conservés. CLI `--model` ajouté pour un modèle local
+explicite en une commande `--hybrid`, sans téléchargement automatique.
+
+Validation du code : **125 tests réussis en 10,17 s**, Ruff/format et mypy strict
+sur 45 fichiers. Premier passage : 115 tests réussis et quatre erreurs de permissions
+temporaires Windows ; réexécution complète autorisée ensuite. Un avertissement
+Starlette/AnyIO demeure. Aucun paquet ou modèle nouveau installé.
+
+Essais réels 4B : 0/2 sondes avec v4, 1/2 avec v5 après correction d'un préfixe de
+titre réintroduit lors de la reconstruction, et 1/2 avec v6. Les versions intermédiaires
+restent dans `experiments/semantic-revision-validation.json`,
+`semantic-revision-validation-final.json` et `semantic-revision-fewshot-validation.json`.
+Le CV à deux colonnes passe, technologies correctement rattachées ; le modèle classe
+encore `Engineering portfolio` dans les compétences. La révision de ce cas fonctionne
+avec une proposition correcte dans les tests simulés, mais n'est pas démontrée avec
+ce modèle sur cette entrée. La phase n'est donc pas déclarée entièrement validée.
+
+Fine-tuning HF seulement étudié/documenté : corpus annoté et comparaison des modèles
+avant entraînement éventuel. Aucun entraînement ni transfert de CV. Aucun commit,
+push, déploiement ou démarrage de phase ESCO/retrieval/scoring.
+
+## Disposition → hiérarchie → extraction — 29 novembre 2026
+
+Demande utilisateur : étudier le CV avant d'extraire, regrouper les rubriques malgré
+les retours à la ligne, préserver projet → technologies et distinguer l'en-tête.
+Implémenté sans nouvelle dépendance : géométrie et typographie par ligne via
+PyMuPDF, `layout.py`, ordre de lecture une/deux colonnes avec bandes pleine largeur,
+plan unique dans `structure.sections` (rubrique → entrées → preuves). Le profil
+consomme les identifiants du plan ; il ne reclassifie plus chaque bloc en entrée.
+Les lignes restent des preuves, pas des rubriques indépendantes. Titres repliés,
+titres répétés et continuation monopage/multipage ciblée sont couverts.
+
+L'en-tête distingue nom, titre, contacts/liens, présentation et objectifs.
+`identity.target_technologies` reste séparé des compétences et des technologies
+de projets ; objectifs repliés conservés avec plusieurs preuves. Association des
+liens PDF par ligne pour distinguer candidat et référent dans un même bloc.
+
+Versions nouvelles : document 1.2, structure/profil/hybride 2.0, prompt hybride v3.
+Schémas antérieurs conservés ; nouvelles sorties `resume-profile-v2.schema.json`
+et `hybrid-report-v2.schema.json`. Les propositions LLM utilisent le plan, sont
+regroupées une fois par catégorie et disposent d'entrées sourcées. Les libellés
+explicites sont retirés des valeurs titre/nom/organisation sans changer les citations.
+`hybrid.sections[].facts` est un index plat de compatibilité, les relations se lisent
+dans `entries`. Les regroupements restent des heuristiques à relire.
+
+Validation réelle : **108 tests réussis en 11,12 s**, Ruff/format et mypy strict
+sur 41 fichiers réussis. Un avertissement Starlette/AnyIO demeure. Tests complets
+hors sandbox après refus des temporaires Windows au test ciblé initial.
+Corpus précédent inchangé : **12/13 cas**, contre 11/13. Reste la rubrique inconnue
+sans indice typographique (`Engineering portfolio`). Une rubrique inconnue en gras
+est isolée comme non classée ; elle n'est pas arbitrairement déclarée projet.
+Résultat : `experiments/extraction-hierarchy-validation.json`.
+
+Ollama réel, même modèle disponible `qwen3:4b-instruct` : essai intermédiaire 1/3
+(labels de titres et catégorie identité incorrects), puis **3/3 sondes conformes**
+après rattachement au plan et suppression des libellés explicites. Résultats conservés
+dans `hybrid-hierarchy-validation.json` et `hybrid-hierarchy-validation-final.json`.
+Ce jeu est connu du développement : aucun taux de précision générale revendiqué.
+Le modèle/tag Compose par défaut reste non validé ; aucun téléchargement nouveau.
+
+Commande CLI complète exécutée sur un nouveau PDF synthétique à deux colonnes :
+`.runtime/cv-hierarchie-synthetique.pdf --analyze --output .runtime/analyse-hierarchique.json`
+(chemins adaptés depuis backend). JSON créé, durée unique 34,454 ms hors démarrage
+Python ; pas un benchmark. Frontend inchangé ; pas de commit, push ou déploiement.
+La phase demeure partiellement validée, notamment pour les mises en page complexes.
+
+Upload de ce PDF à deux colonnes via TestClient et worker réel : HTTP 200,
+`no-store`, profil 2.0, une rubrique projets, deux entrées (Python/FastAPI et React),
+rapport `experiments/hierarchy-api-validation.json`. Le conteneur Ollama temporaire
+est arrêté après validation ; les modèles existants restent inchangés en lecture seule.
+
+## Validation demandée — 29 novembre 2026
+
+**Verdict : validation partielle de l'extraction ; phase non déclarée terminée.**
+Treize PDF synthétiques avec attentes explicites exécutés avant/après corrections :
+8/13 puis 11/13 cas conformes. Artefacts `experiments/extraction-validation-{before,after}.json`.
+Corrections : `Selected work`, séparation d'emplois compacts `rôle - entreprise`
+dans un bloc, numéro groupé isolé sous Contact. Restent en échec la continuation
+sur une autre page sans rubrique répétée et une rubrique inconnue. Aucun test
+indépendant représentatif et aucune précision globale annoncée.
+
+Profil version 1.1 : contexte et `mention_only` sur les technologies d'entrées,
+schéma 1.0 préservé et exporteur de schéma ajouté. Les négations et souhaits ne
+deviennent pas des preuves d'usage. Corrections testées : **96 tests réussis en
+9,37 s**, Ruff/format et mypy strict sur 39 fichiers réussis. Quatre erreurs de
+permissions temporaires Windows au premier passage, résolues par réexécution
+autorisée hors sandbox. Avertissement Starlette/AnyIO toujours présent.
+
+Validation Ollama réelle sur trois sondes synthétiques : premier essai 0/3,
+grammaire refusée à cause des bornes imbriquées du schéma. Correction du schéma
+de génération seulement (les bornes Pydantic restent obligatoires), prompt v2.
+Second essai : **2/3 cas conformes**, négation/souhait et candidat/référent corrects,
+mais deux projets fusionnés par le modèle et titres contenant leur libellé.
+Artefacts `experiments/hybrid-validation.json` et `hybrid-validation-after.json`.
+
+Environnement observé : services Compose arrêtés ; image Ollama existante
+0.32.15, modèle `qwen3:4b-instruct` Q4_K_M disponible, digest enregistré dans les
+résultats. Un conteneur temporaire loopback avec GPU réutilise les poids existants
+en lecture seule. Ce n'est pas une validation du couple Compose Ollama 0.13.0 /
+`qwen3:4b`, absent localement. Aucun téléchargement ni changement du modèle par
+défaut. Pas de benchmark tokens/coût/mémoire ni gain de latence revendiqué.
+
+Route d'upload également exercée par FastAPI TestClient, sans serveur TCP, avec
+le vrai subprocess et Ollama : HTTP 200, `Cache-Control: no-store`, profil 1.1,
+`hybrid.status=review_required`, contrôles négation/souhait réussis en 12,834 s.
+Résultat dans `experiments/hybrid-api-validation.json`. Aucun mock du modèle ou
+du worker sur ce contrôle ; aucune validation visuelle de Swagger. Le conteneur
+Ollama de validation est arrêté après les essais ; les services Compose existants
+n'ont pas été redémarrés.
+
+Le dépôt possédait déjà de nombreux fichiers modifiés/non suivis ; ils ont été
+préservés. Aucun commit, push, déploiement, ESCO, retrieval ou scoring.
+Voir EVALUATION.md, RESUME_PROFILE.md et DECISIONS.md pour le protocole et les décisions.
+
+## Extraction hybride locale — 27 novembre 2026
+
+Choix utilisateur explicite : Ollama local. Ajout du mode API `mode=hybrid` et CLI
+`--hybrid`, NER spaCy 3.8.11 avec modèle français 3.8.0 verrouillé, Qwen3 4B via
+Ollama, contrat Pydantic strict, vérification des citations/valeurs/blocs et maintien
+de la baseline. Les relations et intentions restent des propositions à relire.
+Guide : HYBRID_EXTRACTION.md. Aucun OpenAI, ESCO, scoring, commit ou push ajouté.
+
+Validation du code : **77 tests réussis en 11,92 s**, dont le vrai NER local ; Ruff
+et mypy strict réussis sur 35 fichiers. Configuration Compose GPU et différences
+Git vérifiées. Les tests LLM utilisent un fournisseur simulé : ils ne mesurent pas
+la précision de Qwen. Image backend finale reconstruite et healthy.
+
+Upload HTTP réel du CV synthétique : NER = 31 entités, baseline conservée,
+`hybrid.status=unavailable`, durée 16,938 s. Ce test valide le comportement de
+repli, pas la compréhension sémantique. Le téléchargement de l’image Ollama a été
+lancé mais n’est pas terminé (progression figée autour de 937 Mo au dernier
+contrôle). Les poids Qwen ne sont pas encore téléchargés ; aucun résultat réel
+du LLM n’a été validé. Reprise : commandes Docker et test
+`python -m scripts.check_hybrid_api` dans HYBRID_EXTRACTION.md. Aucun gain de
+précision ou de latence n’est annoncé.
+
+## Enregistrement automatique VS Code — 27 novembre 2026
+À la demande explicite de l'utilisateur, `.vscode/settings.json` configure `files.autoSave: afterDelay` et un délai de 1 000 ms pour ce workspace. Fichier JSON vérifié ; activation visuelle de l'éditeur non pilotée. Il s'agit d'enregistrer les fichiers modifiés, pas d'une sauvegarde historique ni d'un commit/push automatique.
+
+## Profil CV enrichi et export JSON
+Nouvelle demande : identifier et structurer identité, contacts, présentation, année scolaire, parcours académique, projets, expériences, compétences et vie associative. Ajout de `profile_models.py` et `profile.py`, schéma versionné `docs/schemas/resume-profile-v1.schema.json`, extraction des annotations URI du PDF, rubriques supplémentaires et mode CLI `--output` explicite avec protection contre l'écrasement. Les champs ont une source et une méthode ; inconnus null, heuristiques à revoir. La réponse API ajoute `profile` et conserve les champs précédents. Source documentaire schema 1.1, règles de rubriques v2, profil schema 1.0. Aucune dépendance NLP statistique ou LLM ajoutée, aucune donnée envoyée à un fournisseur.
+
+Validation réelle : **63 tests réussis en 3,92 s**, Ruff et formatage réussis, mypy strict sur 30 fichiers réussi ; avertissement Starlette/AnyIO connu conservé. Cas ajoutés : coordonnées/identité, dates distinctes des téléphones, liens cachés et domaines trompeurs, rubriques complémentaires, références distinctes des contacts candidat, projets séparés, technologies dans leur projet, preuves et export sans écrasement. Le CV synthétique complet créé par `scripts/create_profile_sample.py` a été analysé et exporté dans `.runtime/profil-exemple.json`.
+
+Backend Docker reconstruit, démarré healthy ; vrai upload HTTP du PDF synthétique → 5 contacts (dont LinkedIn caché), 1 formation, 1 expérience, 1 projet, 1 activité associative et nom explicite attendu. Interface Swagger rend le profil disponible ; aucune modification du frontend React. Schéma JSON généré depuis Pydantic. Aucun commit ou push.
+
+Microbenchmark réexécuté avec le profil dans le pipeline : 7 documents synthétiques, 140 répétitions chronométrées, P50/P95 total **1,327/1,859 ms** en mémoire ; résultats dans `experiments/profile-pipeline-baseline.json`. Les scores existants évaluent mentions/rubriques, pas l'exactitude de tous les nouveaux champs du profil. Les nouveaux champs sont couverts par tests ciblés, sans corpus indépendant représentatif. Aucun gain d'optimisation revendiqué.
+
+Limites : regroupements et nom en en-tête heuristiques, rubriques inconnues/multicolonnes potentiellement mal classées, pas de normalisation complète des dates, pas d'interprétation générale des négations ni de vérification factuelle. Guide RESUME_PROFILE.md : approche hybride recommandée et choix futur d'un modèle local ou fournisseur explicite pour les passages ambigus. Cette livraison ne prétend pas posséder une compréhension sémantique générale.
+
+## Upload PDF FastAPI disponible et vérifié
+Demande utilisateur : insérer un PDF pour vérifier réellement l'extraction. Route `POST /api/v1/documents/analyze` ajoutée avec champ multipart Swagger et réponse ResumeAnalysis. Python-multipart 0.0.34 installé et verrouillé. Corps borné avant décodage, contrôle MIME et signature via parser, fermeture de l'upload, limites taille/pages/caractères, réception 30 s, parsing isolé 15 s, deux requêtes simultanées par processus serveur. Pas de persistance durable ni journalisation du contenu ; réponse no-store. Pas d'OCR ni d'extraction dédiée des images/annotations/formulaires.
+
+Tests réellement exécutés : **51 réussis en 3,76 s**, Ruff et mypy strict sur 26 fichiers réussis ; avertissement Starlette/AnyIO connu toujours présent. Les neuf tests ajoutés couvrent aussi un vrai subprocess, son timeout, la concurrence, les limites sans Content-Length et la confidentialité des erreurs. Configuration Compose validée et backend Docker reconstruit/redémarré avec succès, healthy. Requête HTTP multipart réelle depuis Windows : PDF synthétique → 2 pages, 150 caractères, 4 mentions, qualité ready, extraction review_required. Schéma OpenAPI contenant la route et `/docs` HTTP 200 vérifiés ; formulaire navigateur non piloté automatiquement.
+
+Guide utilisateur et explication du flux : TEST_PDF_API.md. Le backend reste lancé sur 127.0.0.1:8000. Aucune modification du frontend React. La limite mémoire native stricte et l'authentification restent à développer avant exposition publique ; le subprocess est une isolation d'exécution, pas un sandbox complet. Aucun commit ou push effectué. Cette section remplace les mentions historiques « pas de route HTTP / image non reconstruite » ci-dessous.
+
+## Livraison actuelle — texte, qualité, structure et mesures
+La nouvelle demande autorise ces quatre sous-étapes ; elle remplace la restriction historique au parsing seul ci-dessous. Progression implémentée et expliquée dans DOCUMENT_PIPELINE.md : tests supplémentaires des preuves paginées, contrôle qualité par signaux observables, passages de rubriques FR/EN et mentions de technologies par règles, vérification stricte des citations. Mode `--analyze` ajouté sans changer le JSON du mode parsing seul. Texte inexploitable → structure bloquée ; toute structure produite exige une revue. Profil complet (employeurs, dates, diplômes, maîtrise) non implémenté : cette livraison est une baseline de structuration, pas une compréhension universelle du CV.
+
+Validation exécutée : Ruff et formatage réussis, mypy strict réussi sur 21 fichiers, **42 tests réussis en 0,98 s** (contre 21 auparavant). Un avertissement de dépréciation Starlette/AnyIO demeure. Exécution Pytest hors sandbox pour les fichiers temporaires Windows. Aucun paquet ajouté. Tests de métriques : faux positifs/faux négatifs et percentiles vérifiés.
+
+Benchmark exécuté : 7 documents synthétiques annotés, une chauffe par document puis 20 répétitions, 140 mesures par étape ; données brutes dans `experiments/document-baseline.json`. P50/P95 total en mémoire : **1,168/1,544 ms** ; F1 mentions **96,30 %**, F1 passages/rubriques **88 %**, fidélité des citations **100 % sur ce corpus**. La technologie Rust et le titre « Selected work » ne sont pas reconnus par la baseline. Ce corpus de développement est connu des règles, n'est pas un test indépendant et ne prouve pas une performance sur de vrais CV. Pas de gain relatif annoncé, pas de mesure mémoire native.
+
+CLI `--analyze` vérifiée sur le PDF synthétique existant. Frontend/API/Docker inchangés ; aucune reconstruction du conteneur en cours, ni test navigateur nécessaire pour cette livraison locale. Pas de commit ou push. Les prochaines phases (OCR, ESCO, recherche, scoring, LLM, persistance) restent hors périmètre.
 
 ## Présentation GitHub
 README réorganisé pour les visiteurs : objectif, état actuel, fonctionnalités prévues, stack, principes et démarrage rapide. Les instructions détaillées de l'ancien README sont conservées dans DEVELOPMENT.md. Liens locaux du nouveau README vérifiés ; modification documentaire uniquement, sans changement applicatif ni nouvelle exécution des tests.

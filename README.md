@@ -4,8 +4,20 @@ Comprendre les exigences d’un poste, identifier ses compétences à renforcer 
 
 CareerMatch AI est une application en développement qui vise à rapprocher le profil d’un candidat des besoins du marché de l’emploi. À partir d’un CV et d’une offre, elle proposera une analyse explicable des correspondances, des lacunes et des prochaines étapes d’apprentissage.
 
-> **Étape actuelle : phase 1 — parsing des CV au format PDF.**
-> Le socle technique est opérationnel. L’extraction locale du texte des PDF est implémentée ; l’analyse des compétences et le matching sont à venir.
+> **Étape actuelle : phase 1 — profil CV structuré avec preuves.**
+> Parsing, contrôle qualité et profil avec preuves sont disponibles via CLI et FastAPI. Un mode hybride ajoute le NER spaCy et l’interprétation locale par Ollama ; sa précision sémantique reste à évaluer sur un corpus annoté.
+>
+> **Validation du 29 novembre : partielle.** Le pipeline étudie désormais la disposition,
+> construit une hiérarchie rubrique → entrée → détails, puis extrait le profil.
+> 12/13 cas synthétiques par règles et 3/3 sondes sémantiques avec le modèle local
+> disponible passent après corrections.
+> Ces petits jeux de développement ne mesurent pas la précision sur des CV réels.
+> Voir les [résultats et limites](docs/EVALUATION.md) avant de passer au matching.
+
+> **30 novembre : hiérarchie sémantique révisable implémentée.** Le mode hybride
+> expose un profil consolidé, le profil initial et les décisions de résolution.
+> Le modèle peut réviser les regroupements faibles ; les conflits non résolus
+> restent visibles. Les nouvelles sondes et leurs limites sont dans EVALUATION.md.
 
 ## Objectif
 
@@ -22,16 +34,39 @@ Le projet est conçu pour accompagner le candidat dans son développement profes
 | Étape | État |
 | --- | --- |
 | Initialisation du monorepo et de l’environnement Docker | Réalisée |
-| Extraction du texte des PDF, par page et par bloc | Implémentée en ligne de commande |
-| Extraction structurée des compétences, expériences et formations | À développer |
+| Extraction du texte des PDF, par page et par bloc | CLI et upload FastAPI/Swagger |
+| Contrôle qualité et extraction structurée | Baseline par règles : passages de rubriques et mentions, revue requise |
+| Profil JSON : identité, contacts, formation, expérience, projets et associations | Extraction locale heuristique avec sources ; champs ambigus à revoir |
 | Normalisation des compétences avec ESCO | Planifiée |
 | Recherche lexicale BM25 et recherche sémantique | Planifiées |
 | Matching et score de compatibilité explicable | Planifiés |
 | Analyse du marché et recommandations personnalisées | Planifiées |
 
-**Disponible aujourd’hui :** une API FastAPI avec endpoints de santé, une page React affichant l’état de connexion, un parser PDF local et un environnement Docker Compose. Le backend dispose de 21 tests réussis lors de la dernière validation documentée.
+**Disponible aujourd’hui :** une API FastAPI avec endpoints de santé et upload PDF, une page React affichant l’état de connexion, un pipeline documentaire local et un environnement Docker Compose. Le backend dispose de 125 tests réussis lors de la dernière validation documentée.
 
-Le parser produit du JSON contenant les pages, le texte, les coordonnées des blocs et les références de source. Les PDF scannés nécessitant un OCR ne sont pas encore pris en charge. L’import de CV depuis l’interface et l’extraction d’un profil métier ne sont pas encore disponibles.
+Le parser produit du JSON contenant les pages, le texte, les coordonnées, les liens et les références de source. L’option `--analyze` ajoute la qualité, les passages structurés et un `profile` typé ; `--hybrid` ajoute les propositions de spaCy/Ollama et `--output` permet un export local explicite. Une mention de technologie ne constitue pas une preuve de maîtrise. L’OCR et l’import depuis l’interface React restent à développer ; les relations proposées par le LLM nécessitent une revue.
+
+**Une commande depuis `backend`**, avec l'environnement installé et le dossier `.runtime` existant :
+
+```powershell
+uv run --locked python -m app.documents "C:\chemin\cv.pdf" --analyze --output ../.runtime/analyse.json
+```
+
+La disposition, les colonnes, les rubriques, les entrées et le profil sont analysés
+automatiquement. `structure.sections` est la vue hiérarchique ; les `passages`
+conservent les preuves ligne par ligne. Le fichier de sortie doit être inexistant.
+
+Pour la révision sémantique, avec Ollama démarré et le modèle indiqué déjà installé :
+
+```powershell
+uv run --locked python -m app.documents "C:\chemin\cv.pdf" --hybrid --model qwen3:4b-instruct --output ../.runtime/analyse-semantique.json
+```
+
+Une seule commande exécute ordre des lignes → proposition sémantique → résolution
+des désaccords → profil. `structure.layout.pages[].ordered_text` suit la lecture
+par colonne ; `profile` et `structure` sont les résultats consolidés. Les champs
+`baseline_profile` / `baseline_structure` permettent la comparaison et
+`hybrid.decisions` explique les décisions. Aucun téléchargement automatique de modèle.
 
 ## Fonctionnalités prévues
 
@@ -67,6 +102,8 @@ Le projet utilise un **monorepo modulaire**, avec un frontend et un backend. Les
 - **Développement progressif :** tester chaque brique et documenter les choix techniques.
 
 ## Essayer le projet
+
+**Tester un PDF via Swagger :** ouvrir http://127.0.0.1:8000/docs après lancement du backend, sélectionner `POST /api/v1/documents/analyze`, cliquer sur **Try it out**, choisir un fichier, puis **Execute**. Voir le [guide de test PDF](docs/TEST_PDF_API.md) pour interpréter le JSON et les limites.
 
 Prérequis : Python 3.12, uv 0.9.11, Node.js ≥ 22.12 et npm. Docker Desktop avec moteur Linux est nécessaire pour les services conteneurisés.
 
@@ -123,6 +160,9 @@ docs/             Architecture, décisions et suivi du projet
 
 - [Guide de développement et dépannage](docs/DEVELOPMENT.md)
 - [Comprendre et tester le parsing PDF](docs/PDF_PARSING.md)
+- [Atelier : qualité, extraction structurée et mesures](docs/DOCUMENT_PIPELINE.md)
+- [Profil CV, schéma JSON et approche NLP](docs/RESUME_PROFILE.md)
+- [Extraction hybride : fonctionnement, modèle local et tests](docs/HYBRID_EXTRACTION.md)
 - [Spécification fonctionnelle](docs/PROJECT_SPEC.md)
 - [Architecture](docs/ARCHITECTURE.md) et [décisions techniques](docs/DECISIONS.md)
 - [Roadmap](docs/ROADMAP.md) et [état détaillé de l’avancement](docs/PROGRESS.md)

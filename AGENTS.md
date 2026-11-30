@@ -2,12 +2,15 @@
 
 ## Périmètre et validation
 - Projet pédagogique PFE sur environ 30 jours, destiné au développement professionnel du candidat.
-- Phase autorisée : phase 1, parsing local du CV PDF uniquement (accord utilisateur du 25 novembre 2026). Pas d'extraction sémantique de profil, ESCO, retrieval, scoring ou persistance à ce stade. Toute étape suivante nécessite validation explicite.
+- Phase autorisée : extraction du texte PDF, contrôle de qualité, extraction structurée locale, tests et mesures, à la demande explicite de l'utilisateur. Procéder dans cet ordre avec explications pédagogiques. ESCO, retrieval, scoring, OCR, persistance et intégration LLM restent hors périmètre. Toute phase suivante nécessite validation explicite.
 - Ne jamais effectuer de commit, push ou déploiement automatiquement.
+- L'upload PDF via FastAPI/Swagger pour tester l'extraction est explicitement autorisé. Réutiliser le pipeline, limiter taille/durée/concurrence, ne pas persister les CV et conserver l'usage local.
+- L'enrichissement du profil CV (identité, contacts, liens, présentation, formation, projets, expériences, compétences, associations et autres rubriques) et l'export JSON explicite sont autorisés. Laisser les valeurs inconnues vides, conserver les preuves et signaler les heuristiques. Aucun envoi de CV à un modèle externe ni installation de modèle statistique sans choix du mode d'exécution.
 - Lire README.md et docs/PROGRESS.md au début d'une reprise, puis les documents pertinents.
 - Distinguer systématiquement implémenté, planifié et optionnel. Mettre à jour les documents après les changements.
 
 ## Développement
+- L’utilisateur a autorisé l’extraction hybride et choisi le mode local Ollama : NER spaCy, LLM local, validation Pydantic et preuves déterministes. Aucun appel OpenAI n’est autorisé implicitement. Voir docs/HYBRID_EXTRACTION.md ; cette autorisation remplace l’exclusion LLM mentionnée dans le périmètre initial.
 - KISS, SOLID et séparation des responsabilités ; monorepo modulaire, aucun microservice par agent.
 - Python 3.12 typé, contrats Pydantic explicites, dépendances nécessaires seulement.
 - Utiliser uv.lock et package-lock.json ; installations verrouillées en CI.

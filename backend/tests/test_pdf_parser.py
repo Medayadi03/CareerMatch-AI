@@ -10,6 +10,23 @@ from app.documents.models import ParsingLimits
 from app.documents.parser import PdfParsingError, parse_pdf, parse_pdf_file
 
 
+def test_rotated_page_keeps_page_reference() -> None:
+    with pymupdf.open() as source:
+        page = source.new_page()
+        page.insert_text((72, 72), "Projet Python")
+        page.set_rotation(90)
+        result = parse_pdf(source.tobytes())
+    assert result.pages[0].rotation == 90
+    assert result.pages[0].number == 1
+    assert "Projet Python" in result.pages[0].blocks[0].text
+
+
+def test_same_text_on_two_pages_has_distinct_evidence() -> None:
+    result = parse_pdf(make_pdf(["Python", "Python"]))
+    assert result.pages[0].blocks[0].id != result.pages[1].blocks[0].id
+    assert result.pages[0].text == result.pages[1].text
+
+
 def make_pdf(texts: list[str], *, encrypted: bool = False) -> bytes:
     with pymupdf.open() as document:
         for text in texts:
@@ -132,3 +149,15 @@ def test_cli_error_does_not_expose_path(
     assert output.out == ""
     assert json.loads(output.err)["error"] == "file_unreadable"
     assert "private-name" not in output.err
+
+
+def test_cli_analysis_mode(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    source = tmp_path / "cv.pdf"
+    source.write_bytes(make_pdf(["Skills\nPython\nProjects\nAPI FastAPI"]))
+    monkeypatch.setattr("sys.argv", ["parser", str(source), "--analyze"])
+    assert main() == 0
+    result = json.loads(capsys.readouterr().out)
+    assert result["extraction_status"] == "review_required"
+    assert result["structure"]["technology_mentions"][0]["technology"] == "Python"

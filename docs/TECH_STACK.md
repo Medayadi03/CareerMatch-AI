@@ -1,5 +1,16 @@
 # Stack technique
 
+## Ajout extraction hybride — 27 novembre 2026
+spaCy 3.8.11 et `fr_core_news_sm` 3.8.0 sont verrouillés avec le backend. Le mode
+hybride utilise Ollama 0.13.0 (service Compose optionnel) et Qwen3 4B quantifié.
+Le GPU NVIDIA est activable via `compose.gpu.yaml`. Transport HTTP local via la
+bibliothèque standard, sortie Pydantic stricte et preuves vérifiées. Les descriptions
+ci-dessous retracent les étapes précédentes ; le mode règles reste sans appel LLM.
+Voir HYBRID_EXTRACTION.md.
+
+## Ajout upload FastAPI
+`python-multipart==0.0.34` pour le formulaire de fichier Swagger ; subprocess et limites HTTP implémentés avec la bibliothèque standard et Starlette déjà présent. Aucun OCR ni moteur LLM ajouté.
+
 ## Ajout phase 1 — parsing local
 PyMuPDF **1.26.7**, verrouillé dans pyproject.toml et uv.lock, pour extraire texte et coordonnées sans dépendance d'inférence obligatoire. Aucune installation d'OCR, de LLM ou de service documentaire supplémentaire. Voir PDF_PARSING.md pour les compromis, la licence annoncée et les limites.
 

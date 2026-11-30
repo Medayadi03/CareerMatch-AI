@@ -8,7 +8,10 @@ dependencies = [
   "pydantic==2.12.4",
   "pydantic-settings==2.12.0",
   "pymupdf==1.26.7",
+  "python-multipart==0.0.34",
   "uvicorn==0.38.0",
+  "spacy==3.8.11",
+  "fr-core-news-sm @ https://github.com/explosion/spacy-models/releases/download/fr_core_news_sm-3.8.0/fr_core_news_sm-3.8.0-py3-none-any.whl",
 ]
 
 [dependency-groups]

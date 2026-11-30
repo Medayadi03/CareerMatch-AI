@@ -1,0 +1,693 @@
+{
+  "corpus": "synthetic-semantic-probes-v1",
+  "metadata": {
+    "ollama": {
+      "version": "0.32.15"
+    },
+    "model": {
+      "name": "qwen3:4b-instruct",
+      "model": "qwen3:4b-instruct",
+      "modified_at": "2026-10-04T20:33:15.189328182Z",
+      "size": 2497293803,
+      "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+      "details": {
+        "parent_model": "",
+        "format": "gguf",
+        "family": "qwen3",
+        "families": [
+          "qwen3"
+        ],
+        "parameter_size": "4.0B",
+        "quantization_level": "Q4_K_M",
+        "context_length": 262144,
+        "embedding_length": 2560
+      },
+      "capabilities": [
+        "completion",
+        "tools"
+      ]
+    }
+  },
+  "all_passed": true,
+  "results": [
+    {
+      "case": "intent",
+      "checks": {
+        "available": true,
+        "Python": true,
+        "Docker": true
+      },
+      "passed": true,
+      "wall_seconds": 15.234,
+      "report": {
+        "schema_version": "2.0",
+        "status": "review_required",
+        "model": "qwen3:4b-instruct",
+        "ner_model": "fr_core_news_sm",
+        "prompt_version": "hybrid-v3",
+        "entities": [
+          {
+            "label": "PER",
+            "value": "Projects\nAtlas\nJe",
+            "source": {
+              "kind": "text",
+              "page": 1,
+              "reference_id": "p1-b1",
+              "quote": "Projects\nAtlas\nJe",
+              "start": 0,
+              "end": 17
+            }
+          },
+          {
+            "label": "PER",
+            "value": "Python",
+            "source": {
+              "kind": "text",
+              "page": 1,
+              "reference_id": "p1-b1",
+              "quote": "Python",
+              "start": 34,
+              "end": 40
+            }
+          },
+          {
+            "label": "MISC",
+            "value": "Docker",
+            "source": {
+              "kind": "text",
+              "page": 1,
+              "reference_id": "p1-b1",
+              "quote": "Docker",
+              "start": 64,
+              "end": 70
+            }
+          }
+        ],
+        "sections": [
+          {
+            "section": "projects",
+            "facts": [
+              {
+                "field": "title",
+                "value": "Atlas",
+                "block_id": "p1-b1",
+                "quote": "Projects\nAtlas\nJe ne maitrise pas Python. Je souhaite apprendre Docker.",
+                "assertion": "mentioned",
+                "source": {
+                  "kind": "text",
+                  "page": 1,
+                  "reference_id": "p1-b1",
+                  "quote": "Projects\nAtlas\nJe ne maitrise pas Python. Je souhaite apprendre Docker.",
+                  "start": 0,
+                  "end": 71
+                },
+                "context": "Projects\nAtlas\nJe ne maitrise pas Python. Je souhaite apprendre Docker.\n",
+                "review_required": true,
+                "value_method": "literal"
+              },
+              {
+                "field": "skill",
+                "value": "Python",
+                "block_id": "p1-b1",
+                "quote": "Je ne maitrise pas Python.",
+                "assertion": "negated",
+                "source": {
+                  "kind": "text",
+                  "page": 1,
+                  "reference_id": "p1-b1",
+                  "quote": "Je ne maitrise pas Python.",
+                  "start": 15,
+                  "end": 41
+                },
+                "context": "Projects\nAtlas\nJe ne maitrise pas Python. Je souhaite apprendre Docker.\n",
+                "review_required": true,
+                "value_method": "literal"
+              },
+              {
+                "field": "technology",
+                "value": "Docker",
+                "block_id": "p1-b1",
+                "quote": "Je souhaite apprendre Docker.",
+                "assertion": "desired",
+                "source": {
+                  "kind": "text",
+                  "page": 1,
+                  "reference_id": "p1-b1",
+                  "quote": "Je souhaite apprendre Docker.",
+                  "start": 42,
+                  "end": 71
+                },
+                "context": "Projects\nAtlas\nJe ne maitrise pas Python. Je souhaite apprendre Docker.\n",
+                "review_required": true,
+                "value_method": "literal"
+              }
+            ],
+            "entries": [
+              {
+                "id": "projects-1",
+                "facts": [
+                  {
+                    "field": "title",
+                    "value": "Atlas",
+                    "block_id": "p1-b1",
+                    "quote": "Projects\nAtlas\nJe ne maitrise pas Python. Je souhaite apprendre Docker.",
+                    "assertion": "mentioned",
+                    "source": {
+                      "kind": "text",
+                      "page": 1,
+                      "reference_id": "p1-b1",
+                      "quote": "Projects\nAtlas\nJe ne maitrise pas Python. Je souhaite apprendre Docker.",
+                      "start": 0,
+                      "end": 71
+                    },
+                    "context": "Projects\nAtlas\nJe ne maitrise pas Python. Je souhaite apprendre Docker.\n",
+                    "review_required": true,
+                    "value_method": "literal"
+                  },
+                  {
+                    "field": "skill",
+                    "value": "Python",
+                    "block_id": "p1-b1",
+                    "quote": "Je ne maitrise pas Python.",
+                    "assertion": "negated",
+                    "source": {
+                      "kind": "text",
+                      "page": 1,
+                      "reference_id": "p1-b1",
+                      "quote": "Je ne maitrise pas Python.",
+                      "start": 15,
+                      "end": 41
+                    },
+                    "context": "Projects\nAtlas\nJe ne maitrise pas Python. Je souhaite apprendre Docker.\n",
+                    "review_required": true,
+                    "value_method": "literal"
+                  },
+                  {
+                    "field": "technology",
+                    "value": "Docker",
+                    "block_id": "p1-b1",
+                    "quote": "Je souhaite apprendre Docker.",
+                    "assertion": "desired",
+                    "source": {
+                      "kind": "text",
+                      "page": 1,
+                      "reference_id": "p1-b1",
+                      "quote": "Je souhaite apprendre Docker.",
+                      "start": 42,
+                      "end": 71
+                    },
+                    "context": "Projects\nAtlas\nJe ne maitrise pas Python. Je souhaite apprendre Docker.\n",
+                    "review_required": true,
+                    "value_method": "literal"
+                  }
+                ],
+                "grouping_method": "document_hierarchy"
+              }
+            ],
+            "relationship_status": "model_proposed_requires_review"
+          }
+        ],
+        "rejected_fact_count": 0,
+        "warnings": [
+          "evidence_verified_but_relationships_and_assertions_require_review"
+        ],
+        "duration_ms": 15222.131
+      }
+    },
+    {
+      "case": "identity",
+      "checks": {
+        "available": true,
+        "candidate_not_referee": true
+      },
+      "passed": true,
+      "wall_seconds": 12.168,
+      "report": {
+        "schema_version": "2.0",
+        "status": "review_required",
+        "model": "qwen3:4b-instruct",
+        "ner_model": "fr_core_news_sm",
+        "prompt_version": "hybrid-v3",
+        "entities": [
+          {
+            "label": "PER",
+            "value": "Alex Exemple",
+            "source": {
+              "kind": "text",
+              "page": 1,
+              "reference_id": "p1-b1",
+              "quote": "Alex Exemple",
+              "start": 6,
+              "end": 18
+            }
+          },
+          {
+            "label": "MISC",
+            "value": "Profil\nEtudiant",
+            "source": {
+              "kind": "text",
+              "page": 1,
+              "reference_id": "p1-b1",
+              "quote": "Profil\nEtudiant",
+              "start": 19,
+              "end": 34
+            }
+          },
+          {
+            "label": "MISC",
+            "value": "References\nNom",
+            "source": {
+              "kind": "text",
+              "page": 1,
+              "reference_id": "p1-b1",
+              "quote": "References\nNom",
+              "start": 52,
+              "end": 66
+            }
+          },
+          {
+            "label": "PER",
+            "value": "Camille Temoin\nResponsable",
+            "source": {
+              "kind": "text",
+              "page": 1,
+              "reference_id": "p1-b1",
+              "quote": "Camille Temoin\nResponsable",
+              "start": 69,
+              "end": 95
+            }
+          }
+        ],
+        "sections": [
+          {
+            "section": "identity",
+            "facts": [
+              {
+                "field": "full_name",
+                "value": "Alex Exemple",
+                "block_id": "p1-b1",
+                "quote": "Alex Exemple",
+                "assertion": "mentioned",
+                "source": {
+                  "kind": "text",
+                  "page": 1,
+                  "reference_id": "p1-b1",
+                  "quote": "Alex Exemple",
+                  "start": 6,
+                  "end": 18
+                },
+                "context": "Nom : Alex Exemple\nProfil\nEtudiant en informatique.\nReferences\nNom : Camille Temoin\nResponsable du stage fictif.\n",
+                "review_required": true,
+                "value_method": "literal"
+              },
+              {
+                "field": "headline",
+                "value": "Profil\nEtudiant",
+                "block_id": "p1-b1",
+                "quote": "Profil\nEtudiant",
+                "assertion": "mentioned",
+                "source": {
+                  "kind": "text",
+                  "page": 1,
+                  "reference_id": "p1-b1",
+                  "quote": "Profil\nEtudiant",
+                  "start": 19,
+                  "end": 34
+                },
+                "context": "Nom : Alex Exemple\nProfil\nEtudiant en informatique.\nReferences\nNom : Camille Temoin\nResponsable du stage fictif.\n",
+                "review_required": true,
+                "value_method": "literal"
+              }
+            ],
+            "entries": [],
+            "relationship_status": "model_proposed_requires_review"
+          },
+          {
+            "section": "references",
+            "facts": [
+              {
+                "field": "reference",
+                "value": "References\nNom",
+                "block_id": "p1-b1",
+                "quote": "References\nNom",
+                "assertion": "mentioned",
+                "source": {
+                  "kind": "text",
+                  "page": 1,
+                  "reference_id": "p1-b1",
+                  "quote": "References\nNom",
+                  "start": 52,
+                  "end": 66
+                },
+                "context": "Nom : Alex Exemple\nProfil\nEtudiant en informatique.\nReferences\nNom : Camille Temoin\nResponsable du stage fictif.\n",
+                "review_required": true,
+                "value_method": "literal"
+              },
+              {
+                "field": "reference",
+                "value": "Camille Temoin\nResponsable",
+                "block_id": "p1-b1",
+                "quote": "Camille Temoin\nResponsable",
+                "assertion": "mentioned",
+                "source": {
+                  "kind": "text",
+                  "page": 1,
+                  "reference_id": "p1-b1",
+                  "quote": "Camille Temoin\nResponsable",
+                  "start": 69,
+                  "end": 95
+                },
+                "context": "Nom : Alex Exemple\nProfil\nEtudiant en informatique.\nReferences\nNom : Camille Temoin\nResponsable du stage fictif.\n",
+                "review_required": true,
+                "value_method": "literal"
+              }
+            ],
+            "entries": [],
+            "relationship_status": "model_proposed_requires_review"
+          }
+        ],
+        "rejected_fact_count": 0,
+        "warnings": [
+          "evidence_verified_but_relationships_and_assertions_require_review"
+        ],
+        "duration_ms": 12158.741
+      }
+    },
+    {
+      "case": "grouping",
+      "checks": {
+        "available": true,
+        "two_projects": true,
+        "Atlas": true,
+        "Boreal": true
+      },
+      "passed": true,
+      "wall_seconds": 16.472,
+      "report": {
+        "schema_version": "2.0",
+        "status": "review_required",
+        "model": "qwen3:4b-instruct",
+        "ner_model": "fr_core_news_sm",
+        "prompt_version": "hybrid-v3",
+        "entities": [
+          {
+            "label": "ORG",
+            "value": "Atlas\nDescription",
+            "source": {
+              "kind": "text",
+              "page": 1,
+              "reference_id": "p1-b1",
+              "quote": "Atlas\nDescription",
+              "start": 9,
+              "end": 26
+            }
+          },
+          {
+            "label": "MISC",
+            "value": "Python",
+            "source": {
+              "kind": "text",
+              "page": 1,
+              "reference_id": "p1-b1",
+              "quote": "Python",
+              "start": 47,
+              "end": 53
+            }
+          },
+          {
+            "label": "ORG",
+            "value": "Boreal\nDescription",
+            "source": {
+              "kind": "text",
+              "page": 1,
+              "reference_id": "p1-b1",
+              "quote": "Boreal\nDescription",
+              "start": 64,
+              "end": 82
+            }
+          },
+          {
+            "label": "PER",
+            "value": "React",
+            "source": {
+              "kind": "text",
+              "page": 1,
+              "reference_id": "p1-b1",
+              "quote": "React",
+              "start": 109,
+              "end": 114
+            }
+          }
+        ],
+        "sections": [
+          {
+            "section": "projects",
+            "facts": [
+              {
+                "field": "title",
+                "value": "Atlas",
+                "block_id": "p1-b1",
+                "quote": "Projet : Atlas",
+                "assertion": "mentioned",
+                "source": {
+                  "kind": "text",
+                  "page": 1,
+                  "reference_id": "p1-b1",
+                  "quote": "Projet : Atlas",
+                  "start": 0,
+                  "end": 14
+                },
+                "context": "Projet : Atlas\nDescription : API realisee avec Python.\nProjet : Boreal\nDescription : Interface realisee avec React.\n",
+                "review_required": true,
+                "value_method": "explicit_label_removed"
+              },
+              {
+                "field": "description",
+                "value": "Description : API realisee avec Python.",
+                "block_id": "p1-b1",
+                "quote": "Description : API realisee avec Python.",
+                "assertion": "mentioned",
+                "source": {
+                  "kind": "text",
+                  "page": 1,
+                  "reference_id": "p1-b1",
+                  "quote": "Description : API realisee avec Python.",
+                  "start": 15,
+                  "end": 54
+                },
+                "context": "Projet : Atlas\nDescription : API realisee avec Python.\nProjet : Boreal\nDescription : Interface realisee avec React.\n",
+                "review_required": true,
+                "value_method": "literal"
+              },
+              {
+                "field": "technology",
+                "value": "Python",
+                "block_id": "p1-b1",
+                "quote": "Python",
+                "assertion": "mentioned",
+                "source": {
+                  "kind": "text",
+                  "page": 1,
+                  "reference_id": "p1-b1",
+                  "quote": "Python",
+                  "start": 47,
+                  "end": 53
+                },
+                "context": "Projet : Atlas\nDescription : API realisee avec Python.\nProjet : Boreal\nDescription : Interface realisee avec React.\n",
+                "review_required": true,
+                "value_method": "literal"
+              },
+              {
+                "field": "title",
+                "value": "Boreal",
+                "block_id": "p1-b1",
+                "quote": "Projet : Boreal",
+                "assertion": "mentioned",
+                "source": {
+                  "kind": "text",
+                  "page": 1,
+                  "reference_id": "p1-b1",
+                  "quote": "Projet : Boreal",
+                  "start": 55,
+                  "end": 70
+                },
+                "context": "Projet : Atlas\nDescription : API realisee avec Python.\nProjet : Boreal\nDescription : Interface realisee avec React.\n",
+                "review_required": true,
+                "value_method": "explicit_label_removed"
+              },
+              {
+                "field": "description",
+                "value": "Description : Interface realisee avec React.",
+                "block_id": "p1-b1",
+                "quote": "Description : Interface realisee avec React.",
+                "assertion": "mentioned",
+                "source": {
+                  "kind": "text",
+                  "page": 1,
+                  "reference_id": "p1-b1",
+                  "quote": "Description : Interface realisee avec React.",
+                  "start": 71,
+                  "end": 115
+                },
+                "context": "Projet : Atlas\nDescription : API realisee avec Python.\nProjet : Boreal\nDescription : Interface realisee avec React.\n",
+                "review_required": true,
+                "value_method": "literal"
+              },
+              {
+                "field": "technology",
+                "value": "React",
+                "block_id": "p1-b1",
+                "quote": "React",
+                "assertion": "mentioned",
+                "source": {
+                  "kind": "text",
+                  "page": 1,
+                  "reference_id": "p1-b1",
+                  "quote": "React",
+                  "start": 109,
+                  "end": 114
+                },
+                "context": "Projet : Atlas\nDescription : API realisee avec Python.\nProjet : Boreal\nDescription : Interface realisee avec React.\n",
+                "review_required": true,
+                "value_method": "literal"
+              }
+            ],
+            "entries": [
+              {
+                "id": "projects-1",
+                "facts": [
+                  {
+                    "field": "title",
+                    "value": "Atlas",
+                    "block_id": "p1-b1",
+                    "quote": "Projet : Atlas",
+                    "assertion": "mentioned",
+                    "source": {
+                      "kind": "text",
+                      "page": 1,
+                      "reference_id": "p1-b1",
+                      "quote": "Projet : Atlas",
+                      "start": 0,
+                      "end": 14
+                    },
+                    "context": "Projet : Atlas\nDescription : API realisee avec Python.\nProjet : Boreal\nDescription : Interface realisee avec React.\n",
+                    "review_required": true,
+                    "value_method": "explicit_label_removed"
+                  },
+                  {
+                    "field": "description",
+                    "value": "Description : API realisee avec Python.",
+                    "block_id": "p1-b1",
+                    "quote": "Description : API realisee avec Python.",
+                    "assertion": "mentioned",
+                    "source": {
+                      "kind": "text",
+                      "page": 1,
+                      "reference_id": "p1-b1",
+                      "quote": "Description : API realisee avec Python.",
+                      "start": 15,
+                      "end": 54
+                    },
+                    "context": "Projet : Atlas\nDescription : API realisee avec Python.\nProjet : Boreal\nDescription : Interface realisee avec React.\n",
+                    "review_required": true,
+                    "value_method": "literal"
+                  },
+                  {
+                    "field": "technology",
+                    "value": "Python",
+                    "block_id": "p1-b1",
+                    "quote": "Python",
+                    "assertion": "mentioned",
+                    "source": {
+                      "kind": "text",
+                      "page": 1,
+                      "reference_id": "p1-b1",
+                      "quote": "Python",
+                      "start": 47,
+                      "end": 53
+                    },
+                    "context": "Projet : Atlas\nDescription : API realisee avec Python.\nProjet : Boreal\nDescription : Interface realisee avec React.\n",
+                    "review_required": true,
+                    "value_method": "literal"
+                  }
+                ],
+                "grouping_method": "document_hierarchy"
+              },
+              {
+                "id": "projects-2",
+                "facts": [
+                  {
+                    "field": "title",
+                    "value": "Boreal",
+                    "block_id": "p1-b1",
+                    "quote": "Projet : Boreal",
+                    "assertion": "mentioned",
+                    "source": {
+                      "kind": "text",
+                      "page": 1,
+                      "reference_id": "p1-b1",
+                      "quote": "Projet : Boreal",
+                      "start": 55,
+                      "end": 70
+                    },
+                    "context": "Projet : Atlas\nDescription : API realisee avec Python.\nProjet : Boreal\nDescription : Interface realisee avec React.\n",
+                    "review_required": true,
+                    "value_method": "explicit_label_removed"
+                  },
+                  {
+                    "field": "description",
+                    "value": "Description : Interface realisee avec React.",
+                    "block_id": "p1-b1",
+                    "quote": "Description : Interface realisee avec React.",
+                    "assertion": "mentioned",
+                    "source": {
+                      "kind": "text",
+                      "page": 1,
+                      "reference_id": "p1-b1",
+                      "quote": "Description : Interface realisee avec React.",
+                      "start": 71,
+                      "end": 115
+                    },
+                    "context": "Projet : Atlas\nDescription : API realisee avec Python.\nProjet : Boreal\nDescription : Interface realisee avec React.\n",
+                    "review_required": true,
+                    "value_method": "literal"
+                  },
+                  {
+                    "field": "technology",
+                    "value": "React",
+                    "block_id": "p1-b1",
+                    "quote": "React",
+                    "assertion": "mentioned",
+                    "source": {
+                      "kind": "text",
+                      "page": 1,
+                      "reference_id": "p1-b1",
+                      "quote": "React",
+                      "start": 109,
+                      "end": 114
+                    },
+                    "context": "Projet : Atlas\nDescription : API realisee avec Python.\nProjet : Boreal\nDescription : Interface realisee avec React.\n",
+                    "review_required": true,
+                    "value_method": "literal"
+                  }
+                ],
+                "grouping_method": "document_hierarchy"
+              }
+            ],
+            "relationship_status": "model_proposed_requires_review"
+          }
+        ],
+        "rejected_fact_count": 0,
+        "warnings": [
+          "evidence_verified_but_relationships_and_assertions_require_review"
+        ],
+        "duration_ms": 16464.936
+      }
+    }
+  ],
+  "limitations": [
+    "Three targeted cases, not a representative benchmark",
+    "Only named fields and relations are annotated",
+    "One execution per case; no token or hardware benchmark"
+  ]
+}

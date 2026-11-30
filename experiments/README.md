@@ -1,2 +1,2 @@
 # Expériences
-Aucune expérience IA exécutée en phase 0. Les futures expériences suivront docs/EVALUATION.md et conserveront configuration, versions, partition, résultats bruts et commande reproductible. Aucun gain sans mesure.
+Aucune expérience IA exécutée en phase 0. `document-baseline.json` contient les résultats réels du premier microbenchmark documentaire : 7 PDF synthétiques, 20 répétitions après une chauffe, 140 latences brutes par étape. Reproduction depuis backend : `uv run --locked python -m scripts.benchmark_documents --runs 20`. Corpus de développement, non indépendant ; les limites de couverture sont incluses. Voir `docs/DOCUMENT_PIPELINE.md` pour interpréter les métriques. Aucun gain d'optimisation annoncé.

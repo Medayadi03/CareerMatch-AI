@@ -1,5 +1,7 @@
 # Atelier 1 — extraire le texte d'un CV PDF
 
+Cet atelier décrit le mode parsing seul, toujours disponible. La suite autorisée est implémentée via `--analyze` : voir [atelier 2](DOCUMENT_PIPELINE.md) pour le contrôle qualité, les passages structurés par règles, les tests et les mesures. Les exclusions de structuration ci-dessous décrivent le périmètre initial de l'atelier 1.
+
 ## Objectif et frontière
 Un PDF décrit l'affichage d'un document. Il ne contient pas nécessairement des champs « compétences » ou « expériences », ni même du texte : un scan contient souvent des images. Notre première brique transforme un PDF en pages et blocs textuels, sans interpréter leur sens.
 

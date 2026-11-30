@@ -6,7 +6,14 @@ from typing import Literal
 
 import pymupdf
 
-from app.documents.models import ParsedDocument, ParsedPage, ParsingLimits, TextBlock
+from app.documents.models import (
+    ParsedDocument,
+    ParsedPage,
+    ParsingLimits,
+    PdfLink,
+    TextBlock,
+    TextLine,
+)
 
 ErrorCode = Literal[
     "empty_file",
@@ -17,6 +24,21 @@ ErrorCode = Literal[
     "too_much_text",
     "file_unreadable",
 ]
+
+
+# One-to-one replacements only, so every character offset stays valid. TrueType CV
+# templates commonly emit no-break spaces and soft hyphens (U+00AD) for visible '-',
+# which silently broke phone patterns and LinkedIn URLs.
+TEXT_NORMALIZATION = str.maketrans(
+    {
+        "\u00a0": " ",
+        "\u2007": " ",
+        "\u2009": " ",
+        "\u200a": " ",
+        "\u202f": " ",
+        "\u00ad": "-",
+    }
+)
 
 
 class PdfParsingError(ValueError):
@@ -67,14 +89,33 @@ def parse_pdf(content: bytes, limits: ParsingLimits | None = None) -> ParsedDocu
                 pages=[],
                 warnings=["pdf_repaired"] if document.is_repaired else [],
             )
+            link_count = 0
             for page_index in range(document.page_count):
                 page = document.load_page(page_index)
                 blocks: list[TextBlock] = []
                 # No rasterization or OCR; images are not extracted as text blocks.
-                for raw in page.get_text("blocks", sort=True, flags=pymupdf.TEXTFLAGS_TEXT):
-                    if raw[6] != 0 or not raw[4].strip():
+                for raw in page.get_text("dict", sort=True, flags=pymupdf.TEXTFLAGS_TEXT)["blocks"]:
+                    if raw["type"] != 0:
                         continue
-                    text = str(raw[4])
+                    text = ""
+                    lines: list[TextLine] = []
+                    for line in raw["lines"]:
+                        value = "".join(str(span["text"]) for span in line["spans"]).translate(
+                            TEXT_NORMALIZATION
+                        )
+                        if value.strip():
+                            lines.append(
+                                TextLine(
+                                    start=len(text),
+                                    end=len(text) + len(value),
+                                    bbox=tuple(line["bbox"]),
+                                    font_size=max(float(s["size"]) for s in line["spans"]),
+                                    bold=any(int(s["flags"]) & 16 for s in line["spans"]),
+                                )
+                            )
+                        text += value + "\n"
+                    if not text.strip():
+                        continue
                     result.character_count += len(text)
                     if result.character_count > limits.max_characters:
                         raise PdfParsingError(
@@ -83,10 +124,39 @@ def parse_pdf(content: bytes, limits: ParsingLimits | None = None) -> ParsedDocu
                     blocks.append(
                         TextBlock(
                             id=f"p{page_index + 1}-b{len(blocks) + 1}",
-                            bbox=(float(raw[0]), float(raw[1]), float(raw[2]), float(raw[3])),
+                            bbox=tuple(raw["bbox"]),
                             text=text,
+                            lines=lines,
                         )
                     )
+                links: list[PdfLink] = []
+                for raw_link in page.get_links():
+                    uri = str(raw_link.get("uri", ""))
+                    if not uri or uri.partition(":")[0].lower() not in {
+                        "http",
+                        "https",
+                        "mailto",
+                        "tel",
+                    }:
+                        continue
+                    if link_count >= 200 or len(uri) > 2048:
+                        if "links_truncated" not in result.warnings:
+                            result.warnings.append("links_truncated")
+                        continue
+                    rectangle = raw_link["from"]
+                    links.append(
+                        PdfLink(
+                            id=f"p{page_index + 1}-l{len(links) + 1}",
+                            uri=uri,
+                            bbox=(
+                                float(rectangle.x0),
+                                float(rectangle.y0),
+                                float(rectangle.x1),
+                                float(rectangle.y1),
+                            ),
+                        )
+                    )
+                    link_count += 1
                 result.pages.append(
                     ParsedPage(
                         number=page_index + 1,
@@ -96,6 +166,7 @@ def parse_pdf(content: bytes, limits: ParsingLimits | None = None) -> ParsedDocu
                         text="".join(block.text for block in blocks),
                         blocks=blocks,
                         warnings=[] if blocks else ["no_extractable_text"],
+                        links=links,
                     )
                 )
             empty_pages = sum(not page.blocks for page in result.pages)

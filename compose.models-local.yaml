@@ -1,0 +1,12 @@
+# This workstation only: reuse downloaded models without modifying their source.
+# Start with compose.yaml and compose.gpu.yaml; see docs/HYBRID_EXTRACTION.md.
+services:
+  ollama:
+    environment:
+      OLLAMA_MODELS: /existing/models
+    volumes:
+      - existing_ollama_models:/existing:ro
+volumes:
+  existing_ollama_models:
+    external: true
+    name: deploy_ollama_storage
