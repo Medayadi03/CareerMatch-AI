@@ -24,7 +24,7 @@ _MONTH = (
 )
 _POINT = (
     rf"(?:(?:{_MONTH})\.?\s+(?:19|20)\d{{2}}|\d{{1,2}}/(?:19|20)\d{{2}}|(?:19|20)\d{{2}}|"
-    r"pr[ée]sent|aujourd'hui|actuellement|en cours|current|now|ongoing)"
+    r"pr[ée]sent|aujourd['’]hui|actuellement|en cours|current|now|ongoing)"
 )
 DATE_SPAN = re.compile(
     rf"(?<![\w/]){_POINT}(?:\s*(?:[-–—·]|à|au|to|until)\s*{_POINT})?(?![\w/])", re.IGNORECASE
@@ -117,6 +117,54 @@ def _complete(value: str | None, segments: list[str]) -> str | None:
         if norm(segment) != norm(value) and norm(segment).startswith(norm(value)):
             return segment
     return value
+
+
+def _is_header_line(line: LayoutLine) -> bool:
+    """Short, non-bullet, non-sentence line: an organization, a place, a date."""
+    text = line.text.strip()
+    return bool(
+        text
+        and not BULLET_START.match(text)
+        and not TECH_LABEL.match(text)
+        and len(text.split()) <= 14
+        and not text.endswith((".", ";", ":"))
+    )
+
+
+def _header_lines(
+    lines: list[LayoutLine], anchor: int, end: int, skip: set[int], start: int
+) -> list[int]:
+    """Up to 3 header lines right after the title, before the first detail."""
+    header: list[int] = []
+    index = anchor + 1
+    while index < end and len(header) < 3:
+        if index - start not in skip:
+            if not _is_header_line(lines[index]):
+                break
+            header.append(index)
+        index += 1
+    return header
+
+
+_INSTITUTION = re.compile(
+    r"\b(?:[ée]cole|universit[ée]|university|facult[ée]|faculty|institut[e]?|lyc[ée]e|"
+    r"college|coll[èe]ge|academy|acad[ée]mie|school|iset|ensi|enit|fst|fss|isg|esprit|insat)\b",
+    re.IGNORECASE,
+)
+
+
+def _names_organization(line: LayoutLine, kind: str) -> bool:
+    """Whether a header line names the organization (no model value was given)."""
+    text = DATE_SPAN.sub(" ", line.text).strip()
+    if not text or text[0].islower():
+        return False
+    if kind == "education":
+        return True  # under a degree, the next short line is the school
+    if kind == "projects":
+        return False  # under a project title, the next line is its pitch
+    # Elsewhere a short capitalised line may be a sentence ('Refonte du site web'):
+    # require an institution word or an 'Organization | City' shape.
+    return bool(_INSTITUTION.search(text)) or len(heading_segments(line)) > 1
 
 
 def heading_segments(line: LayoutLine) -> list[str]:
@@ -229,14 +277,6 @@ def verify_entries(
         subsection = render_line(lines[max(before)]).strip() if before else None
         title_line = lines[anchor]
 
-        def own(value: str | None, field: str, title_line: LayoutLine = title_line) -> str | None:
-            if not value or not norm(value):
-                return None
-            if find_lines(value, [title_line]):
-                return value.strip()
-            rejections.append(Rejection(field=field, reason="not_in_source"))
-            return None
-
         origins: dict[str, FieldOrigin] = {}
         segments = heading_segments(title_line)
         dates = _date_on_line(title_line, label.dates)
@@ -245,11 +285,32 @@ def verify_entries(
         if not dates and anchor + 1 < end and is_date_only(lines[anchor + 1]):
             dates = _date_on_line(lines[anchor + 1], label.dates)
             skip.add(anchor + 1 - start)
+        # Header lines: what sits between the title and the first detail ('ENET'Com',
+        # 'Datalab | Sfax'). They hold organization/location, not description.
+        header = _header_lines(lines, anchor, end, skip, start)
+        if not dates:
+            for index in header:
+                if found_dates := _date_on_line(lines[index], label.dates):
+                    dates = found_dates
+                    break
+        sources = [title_line, *(lines[i] for i in header)]
+
+        def own(value: str | None, field: str, sources: list[LayoutLine] = sources) -> str | None:
+            if not value or not norm(value):
+                return None
+            if find_lines(value, sources):
+                return value.strip()
+            rejections.append(Rejection(field=field, reason="not_in_source"))
+            return None
+
         if dates:
             origins["dates"] = "rule"
-        organization = _complete(own(label.organization, "organization"), segments)
-        location = _complete(own(label.location, "location"), segments)
+        all_segments = segments + [s for i in header for s in heading_segments(lines[i])]
+        organization = _complete(own(label.organization, "organization"), all_segments)
+        location = _complete(own(label.location, "location"), all_segments)
         title = own(label.title, "title") or own(_head(label.title), "title")
+        if title and not find_lines(title, [title_line]):
+            title = None  # the title belongs to the title line, not to a header line
         if organization and title and norm(organization) == norm(title):
             organization = None  # observed: project title repeated as organization
         if location and (
@@ -274,8 +335,26 @@ def verify_entries(
         ):
             # 'Role — Organization' convention; not applied to project titles ('Name — pitch').
             organization, origins["organization"] = segments[1], "rule"
-        if location:
+        elif header and _names_organization(lines[header[0]], kind):
+            # 'Cycle ingénieur…' then 'École nationale… (ENET'Com)' on the next line.
+            first = heading_segments(lines[header[0]])
+            organization, origins["organization"] = first[0], "rule"
+            if location is None and len(first) > 1:
+                location, origins["location"] = first[1], "rule"
+        if location and "location" not in origins:
             origins["location"] = "llm"
+        if location is None and organization:
+            # A lone short line under the organization ('Sfax') is the place.
+            for index in header:
+                text = DATE_SPAN.sub(" ", lines[index].text).strip(" |·—–-,")
+                if 0 < len(text.split()) <= 3 and norm(text) not in norm(organization):
+                    location, origins["location"] = text, "rule"
+                    break
+        known = norm(" ".join(v for v in (organization, location, dates) if v))
+        for index in header:
+            rest = norm(DATE_SPAN.sub(" ", lines[index].text)).split()
+            if rest and all(word in known.split() for word in rest):
+                skip.add(index - start)  # fully used as a field: not a description line
 
         technologies: dict[str, str] = {}
         for raw in model_techs:

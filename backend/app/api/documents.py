@@ -13,6 +13,45 @@ from app.llm.routing import CascadeRouter
 router = APIRouter(prefix="/api/v1/documents", tags=["documents"])
 
 
+async def parse_upload(
+    request: Request, file: UploadFile, mode: Literal["rules", "hybrid"]
+) -> ResumeAnalysis:
+    """Bounded upload, then parsing in the isolated worker (shared by every PDF route)."""
+    settings: Settings = request.app.state.settings
+    try:
+        if file.content_type not in {"application/pdf", "application/octet-stream"}:
+            raise HTTPException(
+                415,
+                detail={"code": "unsupported_media_type", "message": "Un fichier PDF est requis."},
+            )
+        content = await file.read(settings.pdf_max_bytes + 1)
+    finally:
+        await file.close()
+    if len(content) > settings.pdf_max_bytes:
+        raise HTTPException(
+            413,
+            detail={"code": "file_too_large", "message": "Le fichier dépasse la taille autorisée."},
+        )
+    limits = ParsingLimits(
+        max_bytes=settings.pdf_max_bytes,
+        max_pages=settings.pdf_max_pages,
+        max_characters=settings.pdf_max_characters,
+    )
+    try:
+        result = await run_in_threadpool(
+            analyze_isolated,
+            content,
+            limits,
+            settings.hybrid_timeout_seconds if mode == "hybrid" else settings.pdf_timeout_seconds,
+            mode,
+        )
+    except DocumentServiceError as error:
+        raise HTTPException(
+            error.status, detail={"code": error.code, "message": str(error)}
+        ) from None
+    return result
+
+
 @router.post(
     "/analyze",
     response_model=ResumeAnalysis,
@@ -46,38 +85,8 @@ async def analyze_pdf(
         ),
     ] = "rules",
 ) -> ResumeAnalysis:
+    result = await parse_upload(request, file, "hybrid" if mode == "hybrid" else "rules")
     settings: Settings = request.app.state.settings
-    try:
-        if file.content_type not in {"application/pdf", "application/octet-stream"}:
-            raise HTTPException(
-                415,
-                detail={"code": "unsupported_media_type", "message": "Un fichier PDF est requis."},
-            )
-        content = await file.read(settings.pdf_max_bytes + 1)
-    finally:
-        await file.close()
-    if len(content) > settings.pdf_max_bytes:
-        raise HTTPException(
-            413,
-            detail={"code": "file_too_large", "message": "Le fichier dépasse la taille autorisée."},
-        )
-    limits = ParsingLimits(
-        max_bytes=settings.pdf_max_bytes,
-        max_pages=settings.pdf_max_pages,
-        max_characters=settings.pdf_max_characters,
-    )
-    try:
-        result = await run_in_threadpool(
-            analyze_isolated,
-            content,
-            limits,
-            settings.hybrid_timeout_seconds if mode == "hybrid" else settings.pdf_timeout_seconds,
-            "hybrid" if mode == "hybrid" else "rules",
-        )
-    except DocumentServiceError as error:
-        raise HTTPException(
-            error.status, detail={"code": error.code, "message": str(error)}
-        ) from None
     if mode == "llm" and result.extraction_status != "blocked":
         # Untrusted PDF parsing stays in the isolated worker; model calls run here so the
         # process-wide gateway cache is shared between requests.

@@ -34,6 +34,40 @@ class DocumentLayout(BaseModel):
     review_required: Literal[True] = True
 
 
+def _same_row(a: LayoutLine, b: LayoutLine) -> bool:
+    """Vertical centres closer than half the smaller line height."""
+    centre_a, centre_b = (a.bbox[1] + a.bbox[3]) / 2, (b.bbox[1] + b.bbox[3]) / 2
+    height = min(a.bbox[3] - a.bbox[1], b.bbox[3] - b.bbox[1])
+    return abs(centre_a - centre_b) <= height / 2
+
+
+def _right_aligned_fields(right: list[LayoutLine], left: list[LayoutLine]) -> bool:
+    """Dates/cities pushed to the right margin of an entry row are not a second column.
+
+    Observed: 'Title ........ Sept. 2023 - present' written as two text blocks made the date
+    strip a 'column', read after the whole page (dates landed in the skills section). A real
+    column has its own rows and longer text; these fields are short and each sits on the row
+    of a left-hand line.
+    """
+    attached = [
+        line
+        for line in right
+        if len(line.text.split()) <= 6 and any(_same_row(line, other) for other in left)
+    ]
+    return len(attached) >= 0.8 * len(right)
+
+
+def reading_order(lines: list[LayoutLine]) -> list[LayoutLine]:
+    """Top to bottom by visual row, left to right inside a row (title before its date)."""
+    rows: list[list[LayoutLine]] = []
+    for line in sorted(lines, key=lambda item: (item.bbox[1] + item.bbox[3]) / 2):
+        if rows and _same_row(rows[-1][0], line):
+            rows[-1].append(line)
+        else:
+            rows.append([line])
+    return [line for row in rows for line in sorted(row, key=lambda item: item.bbox[0])]
+
+
 def detect_gutter(lines: list[LayoutLine], width: float) -> float | None:
     starts = sorted({round(line.bbox[0], 1) for line in lines})
     candidates = sorted(
@@ -49,6 +83,8 @@ def detect_gutter(lines: list[LayoutLine], width: float) -> float | None:
         if max(min(item.bbox[1] for item in left), min(item.bbox[1] for item in right)) >= min(
             max(item.bbox[3] for item in left), max(item.bbox[3] for item in right)
         ):
+            continue
+        if _right_aligned_fields(right, [line for line in lines if line.bbox[0] < b]):
             continue
         return (max(line.bbox[2] for line in left) + b) / 2
     return None
@@ -97,7 +133,7 @@ def inspect_layout(document: ParsedDocument) -> DocumentLayout:
         if gutter is None:
             ordered = lines  # PDF block order remains stable for legacy fixtures.
             if exact:
-                ordered = sorted(lines, key=lambda item: (item.bbox[1], item.bbox[0]))
+                ordered = reading_order(lines)
         else:
             spanning = sorted(
                 [item for item in lines if item.bbox[0] < gutter < item.bbox[2]],

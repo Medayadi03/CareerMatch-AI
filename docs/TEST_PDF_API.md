@@ -1,5 +1,30 @@
 # Tester un CV PDF depuis FastAPI
 
+## Deux résultats pour un même CV (recommandé)
+
+Il y a deux routes, avec chacune un rôle :
+
+| Route | Rôle |
+|---|---|
+| **POST /api/v1/cv/extract** | **Résultat clair** : le CV tel qu'il se lit, sections dans l'ordre. Chaque expérience, projet ou formation forme un seul objet : `title`, `organization`, `location`, `dates {text, start, end}`, `description` (une phrase par puce) et `technologies` (liste). Les compétences sont regroupées par catégorie. |
+| **GET /api/v1/cv/{document_id}/details** | **Vérification (backend)** de la même analyse. Sans `ref`, la route donne chaque section avec ses lignes sources et la trace du modèle. Avec `ref` (par exemple `experience.0`, `skills.3`, `candidate` ou `section.2`), elle donne la valeur complète, l'origine de chaque champ (`llm` vérifié dans la source ou `rule`), les lignes sources (texte, page, bbox, police, gras, colonne) et les valeurs rejetées de la section. |
+
+Parcours :
+
+1. Exécuter `/cv/extract` avec le PDF.
+2. Si un élément semble faux, copier son `ref` et le `document_id`, puis ouvrir `details_url`
+   en ajoutant `?ref=<ref>`.
+
+Les analyses sont gardées **en mémoire seulement** :
+
+- au plus `RESULT_STORE_ENTRIES` analyses (16 par défaut), pendant
+  `RESULT_STORE_TTL_SECONDS` (30 min par défaut) ;
+- l'identifiant est aléatoire, pas l'empreinte du fichier ;
+- un redémarrage efface tout ;
+- `RESULT_STORE_ENTRIES=0` désactive les détails.
+
+La route historique `/api/v1/documents/analyze` reste disponible.
+
 ## Parcours dans Swagger
 1. Ouvrir http://127.0.0.1:8000/docs.
 2. Dans **documents**, ouvrir **POST /api/v1/documents/analyze**.

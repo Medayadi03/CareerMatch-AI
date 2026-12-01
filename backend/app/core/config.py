@@ -29,6 +29,9 @@ class Settings(BaseSettings):
     # Escalation tier for sections the primary model fails (None = single model).
     llm_fallback_model: Literal["qwen3:8b", "qwen2.5-coder:7b"] | None = None
     llm_prompt_style: Literal["static", "per_task"] = "static"
+    # Recent analyses kept in memory only, for GET /api/v1/cv/{id}/details (0 disables).
+    result_store_entries: int = Field(default=16, ge=0, le=256)
+    result_store_ttl_seconds: float = Field(default=1800, gt=0, le=86_400)
 
     @field_validator("cors_origins")
     @classmethod

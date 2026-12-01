@@ -5,11 +5,13 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.api.cv import router as cv_router
 from app.api.documents import router as documents_router
 from app.api.health import router
 from app.core.config import Settings
 from app.core.logging import configure_logging
 from app.core.upload_limits import DocumentUploadLimits
+from app.extraction.store import AnalysisStore
 from app.llm.routing import router_from_settings
 
 
@@ -32,6 +34,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     application.state.ready = False
     application.state.settings = settings
     application.state.llm = router_from_settings(settings)
+    application.state.analyses = AnalysisStore(
+        settings.result_store_entries, settings.result_store_ttl_seconds
+    )
     application.add_middleware(
         DocumentUploadLimits,
         max_bytes=settings.pdf_max_bytes + 65536,
@@ -47,6 +52,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     )
     application.include_router(router)
     application.include_router(documents_router)
+    application.include_router(cv_router)
     return application
 
 

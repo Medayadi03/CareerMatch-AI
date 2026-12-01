@@ -1,0 +1,105 @@
+"""Two views of one CV extraction.
+
+POST /api/v1/cv/extract              -> the clean result (what the CV says, one block per item)
+GET  /api/v1/cv/{id}/details?ref=... -> backend verification of that same analysis
+"""
+
+from typing import Annotated
+
+from fastapi import APIRouter, File, HTTPException, Query, Request, Response, UploadFile
+from starlette.concurrency import run_in_threadpool
+
+from app.api.documents import parse_upload
+from app.core.config import Settings
+from app.documents.layout import inspect_layout
+from app.extraction.extractor import extract_with_llm
+from app.extraction.store import AnalysisStore
+from app.extraction.view import CvDetails, CvResult, UnknownRef, build_details, build_result
+from app.llm.routing import CascadeRouter
+
+router = APIRouter(prefix="/api/v1/cv", tags=["cv"])
+
+ERRORS: dict[int | str, dict[str, str]] = {
+    413: {"description": "Taille, pages ou texte au-delà des limites"},
+    415: {"description": "Type de fichier incorrect"},
+    422: {"description": "PDF vide, invalide, protégé ou sans texte"},
+    429: {"description": "Trop d'analyses simultanées"},
+    504: {"description": "Délai de parsing dépassé"},
+}
+
+
+@router.post(
+    "/extract",
+    response_model=CvResult,
+    response_model_exclude_none=True,
+    summary="Résultat clair du CV",
+    description=(
+        "Sections dans l'ordre du CV ; chaque expérience, projet ou formation est un seul "
+        "objet (titre, organisation, lieu, dates, description, technologies). Chaque élément "
+        "porte un `ref` à passer à `/details` pour vérifier d'où vient chaque valeur."
+    ),
+    responses=ERRORS,
+)
+async def extract_cv(
+    request: Request,
+    response: Response,
+    file: Annotated[UploadFile, File(description="Un CV au format PDF")],
+) -> CvResult:
+    settings: Settings = request.app.state.settings
+    parsed = await parse_upload(request, file, "rules")
+    if parsed.extraction_status == "blocked":
+        raise HTTPException(
+            422, detail={"code": "no_text", "message": "Aucun texte exploitable dans ce PDF."}
+        )
+    llm: CascadeRouter = request.app.state.llm
+    extraction = await run_in_threadpool(
+        extract_with_llm,
+        parsed.document,
+        llm,
+        max_parallel=settings.llm_max_parallel,
+        prompt_style=settings.llm_prompt_style,
+    )
+    layout = inspect_layout(parsed.document)
+    lines = {line.id: line for page in layout.pages for line in page.lines}
+    store: AnalysisStore = request.app.state.analyses
+    document_id = store.put(extraction, lines)
+    response.headers["Cache-Control"] = "no-store"
+    return build_result(extraction, document_id, f"/api/v1/cv/{document_id}/details")
+
+
+@router.get(
+    "/{document_id}/details",
+    response_model=CvDetails,
+    summary="Détails de vérification d'un CV déjà analysé",
+    description=(
+        "Sans `ref` : chaque section avec ses lignes sources et la trace du modèle. "
+        "Avec `ref` (ex. `experience.0`, `skills.3`, `candidate`, `section.2`) : la valeur "
+        "complète, l'origine de chaque champ (llm vérifié ou règle), les lignes sources "
+        "(texte, page, bbox, police) et les valeurs rejetées de sa section. "
+        "Conservé en mémoire seulement (16 analyses, 30 min par défaut)."
+    ),
+    responses={404: {"description": "Analyse inconnue ou expirée, ou ref inexistante"}},
+)
+async def cv_details(
+    request: Request,
+    response: Response,
+    document_id: str,
+    ref: Annotated[
+        str | None, Query(description="Élément à vérifier, copié depuis le résultat")
+    ] = None,
+) -> CvDetails:
+    store: AnalysisStore = request.app.state.analyses
+    stored = store.get(document_id)
+    if stored is None:
+        raise HTTPException(
+            404,
+            detail={"code": "unknown_analysis", "message": "Analyse inconnue ou expirée."},
+        )
+    try:
+        details = build_details(stored.extraction, stored.lines, document_id, ref)
+    except UnknownRef:
+        raise HTTPException(
+            404, detail={"code": "unknown_ref", "message": f"Élément introuvable : {ref}"}
+        ) from None
+    response.headers["Cache-Control"] = "no-store"
+    return details

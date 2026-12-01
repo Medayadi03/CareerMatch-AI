@@ -15,6 +15,62 @@ sont validés ; la génération dans ce nouveau conteneur n'est pas validée.
 Commandes de lancement documentées dans `docs/HYBRID_EXTRACTION.md`.
 Modifications limitées à Compose et à la documentation ; pas de commit/push.
 
+## Corrections : dates à droite, établissement, libellés de compétences — 1er décembre 2026
+
+Trois bugs signalés sur un vrai CV. Ils ont été reproduits sur une réplique synthétique et
+corrigés de façon générale ; le test de non-régression est `tests/test_education_layout.py`.
+
+1. **Dates d'éducation perdues.** Les dates et les villes étaient écrites comme des blocs
+   séparés, alignés sur la marge droite. `detect_gutter` les prenait pour une seconde colonne,
+   lue après toute la page, si bien que les dates finissaient dans la section Compétences.
+   - Correction : une bande à droite dont au moins 80 % des lignes sont courtes et posées sur
+     la rangée d'une ligne de gauche n'est pas une colonne.
+   - L'ordre de lecture suit désormais les rangées visuelles (`reading_order`), donc chaque
+     date vient juste après son titre.
+   - `aujourd’hui` avec une apostrophe typographique est reconnu.
+2. **Établissement mis en description.** Les lignes d'en-tête (courtes, sans puce ni phrase,
+   entre le titre et le premier détail) servent maintenant aux champs organisation, lieu et
+   dates. Cela vaut pour la valeur du modèle comme pour une règle de repli : en éducation, la
+   ligne sous le diplôme est l'établissement. Ailleurs, la règle exige un mot d'institution ou
+   la forme « Organisation | Ville ». Elle ne s'applique jamais aux projets. Une ligne
+   entièrement utilisée comme champ sort de la description.
+3. **Libellé de groupe pris pour une compétence.** Dans « Agents et IA générative : LLM, RAG »,
+   une compétence doit se trouver dans la partie liste, pas dans le libellé. Une ligne qui en
+   prolonge une autre (ligne précédente terminée par une virgule, ou début en minuscule) hérite
+   de sa catégorie.
+
+Benchmark de non-régression (`experiments/extraction-eval-v1-4b-layout-fix.json`) : F1 0,989
+(P 0,992, R 0,987) contre 0,990 avant, avec une technologie de moins. L'écart vient d'oublis du
+modèle sur cv03 et cv08 (Helm, Prometheus et C absents de sa sortie), vérifiés par
+observation des appels ; ce n'est pas une régression du code.
+
+Validation : 164 tests réussis, Ruff et mypy strict sur 72 fichiers. Aucun commit ni push.
+
+## Résultat clair et détails de vérification — 1er décembre 2026
+
+Il y a maintenant deux sorties pour une même analyse (voir TEST_PDF_API.md) :
+
+- `POST /api/v1/cv/extract` renvoie le résultat clair, une entrée par objet, sans
+  identifiants de lignes ;
+- `GET /api/v1/cv/{id}/details?ref=…` renvoie les preuves, l'origine de chaque champ, les
+  rejets et la trace du modèle.
+
+Le magasin des analyses est en mémoire seulement : 16 analyses et 30 min par défaut, avec un
+identifiant aléatoire.
+
+Nouveaux fichiers : `app/extraction/view.py`, `app/extraction/store.py`, `app/api/cv.py` et
+`tests/test_cv_api.py`. L'envoi et le parsing du PDF ont été extraits dans
+`documents.parse_upload`, une fonction partagée, sans changement de comportement de
+`/documents/analyze`.
+
+Vérifié :
+
+- avec le vrai 4B sur le CV synthétique cv02 : sous-sections de projets, compétences par
+  catégorie, langues avec CECRL ;
+- 160 tests réussis, Ruff et mypy strict sur 71 fichiers.
+
+Aucun commit ni push.
+
 ## Choix du modèle mesuré et entrées regroupées — 1er décembre 2026
 
 Ce qui est livré :

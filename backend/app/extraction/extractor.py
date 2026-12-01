@@ -201,6 +201,35 @@ def skill_subheadings(
     return found
 
 
+def _label_of(text: str) -> tuple[str | None, str]:
+    label, separator, rest = text.partition(":")
+    if separator and 0 < len(label.strip()) <= 40 and not label.strip().startswith("http"):
+        return label.strip(), rest
+    return None, text
+
+
+def _skill_label(lines: list[LayoutLine], index: int) -> tuple[str | None, str]:
+    """(category label, list text) of a skill line; wrapped lines inherit the label.
+
+    'Agents et IA générative : LLM, LangGraph, RAG,' / 'ingénierie de prompts' -> the second
+    line belongs to the same category (previous line ends with ',' or this one starts
+    lower-case).
+    """
+    label, listed = _label_of(lines[index].text)
+    if label is not None:
+        return label, listed
+    cursor = index
+    while cursor > 0:
+        previous, current = lines[cursor - 1].text.strip(), lines[cursor].text.strip()
+        if not (previous.endswith((",", ";")) or current[:1].islower()):
+            break
+        cursor -= 1
+        label, _ = _label_of(previous)
+        if label is not None:
+            return label, lines[index].text
+    return None, lines[index].text
+
+
 def verify_skills(
     draft: SkillsDraft,
     lines: list[LayoutLine],
@@ -227,9 +256,14 @@ def verify_skills(
             continue
         source = " ".join(lines[i].text for i in found)
         # Category (code-derived, never model-invented): the label before ':' on the
-        # skill's line, else the nearest preceding sub-heading line.
-        label, separator, _ = source.partition(":")
-        category = label.strip() if separator and 0 < len(label.strip()) <= 40 else None
+        # skill's line (or on the line it wraps from), else the nearest sub-heading line.
+        label, listed = _skill_label(lines, found[0])
+        if label is not None and norm(item.name) not in norm(listed):
+            # Observed: 'Agents et IA générative : LLM, RAG' -> the label itself proposed as
+            # a skill. A skill must sit in the list part, not in its category label.
+            rejections.append(Rejection(field="skill", reason="is_subheading"))
+            continue
+        category = label
         if category is None:
             previous = [i for i in groups if i < found[0]]
             if previous:
