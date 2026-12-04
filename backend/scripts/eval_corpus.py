@@ -14,10 +14,26 @@ from typing import Any
 import pymupdf
 
 CORPUS = Path(__file__).resolve().parents[2] / "datasets" / "cv-eval-v1" / "cvs.json"
-FONTS = {
-    "arial": (("ar", "C:/Windows/Fonts/arial.ttf"), ("ab", "C:/Windows/Fonts/arialbd.ttf")),
-    "helv": (("helv", None), ("hebo", None)),
-}
+HELVETICA = (("helv", None), ("hebo", None))  # built into PyMuPDF: available everywhere
+# Arial on Windows (where the measurements were made); Liberation Sans, metric-compatible
+# with Arial, on Linux; otherwise Helvetica. CI runs on Linux without Windows fonts.
+ARIAL_CANDIDATES = (
+    ("C:/Windows/Fonts/arial.ttf", "C:/Windows/Fonts/arialbd.ttf"),
+    (
+        "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf",
+        "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
+    ),
+)
+
+
+def _arial() -> tuple[tuple[str, str | None], tuple[str, str | None]]:
+    for regular, bold in ARIAL_CANDIDATES:
+        if Path(regular).is_file() and Path(bold).is_file():
+            return ("ar", regular), ("ab", bold)
+    return HELVETICA
+
+
+FONTS = {"arial": _arial(), "helv": HELVETICA}
 DATE_COLUMN_CHARS = 8  # spaces before right-aligned dates: a visible alignment gap
 
 
