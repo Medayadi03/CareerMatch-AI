@@ -36,6 +36,9 @@ class Settings(BaseSettings):
     # Offers given as images (screenshots): local Tesseract OCR, isolated child process.
     ocr_languages: str = Field(default="fra+eng", pattern=r"^[a-z_]{3,8}(\+[a-z_]{3,8}){0,3}$")
     ocr_timeout_seconds: float = Field(default=30, gt=0, le=120)
+    # Built student site (frontend/dist), served on / by the same container. Absent folder
+    # (tests, local backend without a build): the API runs alone.
+    web_dir: str | None = "/app/web"
 
     @field_validator("cors_origins")
     @classmethod

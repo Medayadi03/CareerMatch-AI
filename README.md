@@ -128,7 +128,9 @@ Depuis la racine, créer `.env` à partir de `.env.example` s’il n’existe pa
 docker compose up --build -d --wait
 ```
 
-Dans un autre terminal, depuis la racine :
+Le site est servi par le même conteneur : **http://127.0.0.1:8000**.
+
+Pour modifier l'interface avec rechargement instantané, dans un autre terminal, depuis la racine :
 
 ```powershell
 cd frontend
@@ -136,11 +138,11 @@ npm ci
 npm run dev
 ```
 
-- Interface : http://127.0.0.1:5173
+- Site dans Docker : http://127.0.0.1:8000 ; interface en développement Vite : http://127.0.0.1:5173
 - Documentation API : http://127.0.0.1:8000/docs
 - Santé du backend : http://127.0.0.1:8000/api/v1/health/ready
 
-L’interface affiche actuellement la connexion au backend. Les bases ne publient aucun port sur l’hôte. L’application reste destinée au développement local ; l’authentification n’est pas encore implémentée.
+L’interface permet de déposer un CV, de le comparer à une offre et de préparer une recherche d’offres (voir docs/PROGRESS.md). Les bases ne publient aucun port sur l’hôte. L’application reste destinée au développement local ; l’authentification n’est pas encore implémentée.
 
 Pour arrêter les conteneurs en conservant leurs volumes : `docker compose down`.
 

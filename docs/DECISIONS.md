@@ -1,5 +1,57 @@
 # Décisions d'architecture
 
+## ADR-022 — Site étudiant : React sans nouvelle dépendance, recherche d'offres par liens (4 décembre 2026)
+
+**Demande.** L'utilisateur demande un site :
+
+- une page d'accueil qui reçoit le CV ;
+- un tableau de bord du CV ;
+- un champ pour l'offre, avec l'état du CV face à l'offre, les corrections et des
+  recommandations ;
+- une barre de navigation qui regroupe les grandes sections ;
+- une recherche d'offres simple sur LinkedIn et pfebooks.com.
+
+Le connexion viendra plus tard.
+
+**Décisions.**
+
+1. **Frontend existant** (React 19, TypeScript, Vite), **aucune dépendance ajoutée**.
+   - Navigation par ancre (`#accueil`, `#cv`, `#offre`, `#recherche`, `#coach`), sans
+     routeur : cinq pages suffisent, dans l'esprit de l'ADR-005.
+   - La page de statut de la phase 0 est remplacée ; l'état du serveur reste visible dans
+     la barre de navigation.
+2. **Aucune donnée personnelle stockée dans le navigateur.** Le CV vit en mémoire de la
+   page et dans le magasin temporaire du backend ; fermer l'onglet l'oublie.
+3. **Recherche d'offres = liens de recherche préremplis**, ouverts dans un nouvel onglet :
+   - LinkedIn : `/jobs/search/?keywords=…&location=…` ;
+   - pfebooks : `/stages/?search_keywords=…&search_location=…`, paramètres lus dans le
+     formulaire public de la page.
+
+   **Aucune collecte automatique** : le scraping LinkedIn non autorisé est exclu par
+   AGENTS.md. Importer des offres demandera une API autorisée ou l'accord de la source.
+4. **« Pourcentage d'acceptation » refusé dans l'interface.** Le site affiche un « score de
+   correspondance » avec la mention « ce n'est pas une probabilité d'être recruté »
+   (AGENTS.md).
+5. **Recommandations sans conseil générique.** Chacune vient d'un fait calculé :
+   - conseils de l'avis vérifié ;
+   - terme de l'offre écrit autrement ;
+   - expérience sans rôle, sans chiffre ou sans profondeur ;
+   - compétences seulement déclarées ;
+   - absence de lien GitHub ;
+   - recommandations de l'ATS.
+6. **Le coach IA** apparaît comme « planifié » ; il n'est pas implémenté.
+
+**Complément (4 décembre 2026) : le site dans le conteneur du backend.** L'utilisateur
+demande d'exécuter le site facilement, dans le même conteneur. Une étape de build Node est
+ajoutée au Dockerfile du backend, et FastAPI sert `frontend/dist` sur `/` (`StaticFiles`,
+déjà fourni par Starlette, aucune dépendance Python ajoutée). Aucun service supplémentaire
+n'est créé : il n'y a pas de besoin opérationnel de séparer le site, et l'origine commune
+évite CORS. Le serveur Vite reste l'outil de développement de l'interface.
+
+**Inspiration.** Le site de référence (cs-enetcom.com) est une application JavaScript dont
+le contenu n'a pas pu être lu (page de chargement seulement). Le thème sombre « tech » est
+donc une création originale, à ajuster sur capture d'écran.
+
 ## ADR-021 — Recruteur senior connecté à l'ATS v2 (étape 10, 4 décembre 2026)
 
 **Contexte.** Étape 10 de la feuille de route de l'utilisateur, validée par lui. L'avis

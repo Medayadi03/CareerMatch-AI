@@ -1,0 +1,96 @@
+import { Dropzone, ErrorBox, Loader } from '../components/ui'
+
+interface Props {
+  busy: boolean
+  error: string | null
+  hasCv: boolean
+  onCv: (file: File) => void
+}
+
+const FEATURES = [
+  { icon: '◎', title: 'Lecture de votre CV', text: 'Identité, formation, expériences, projets, compétences et langues, présentés section par section.' },
+  { icon: '⌕', title: 'Filtre ATS', text: 'Ce qu’un logiciel de recrutement lit vraiment : mots-clés de l’offre, critères bloquants, fautes.' },
+  { icon: '✦', title: 'Recruteur senior', text: 'Points forts, lacunes, preuves dans vos projets et questions d’entretien probables.' },
+  { icon: '↗', title: 'Recommandations', text: 'Des actions concrètes pour renforcer votre candidature à une offre précise.' },
+]
+
+const STEPS = [
+  { n: '01', title: 'Déposez votre CV', text: 'Un PDF texte (pas un scan). Analyse locale, rien n’est conservé.' },
+  { n: '02', title: 'Découvrez votre tableau de bord', text: 'Vos sections, votre lisibilité ATS et vos fautes éventuelles.' },
+  { n: '03', title: 'Ajoutez une offre', text: 'Texte, PDF ou capture LinkedIn : comparaison, score et conseils.' },
+]
+
+export default function Home({ busy, error, hasCv, onCv }: Props) {
+  return (
+    <>
+      <section className="hero">
+        <div className="hero-glow" aria-hidden="true" />
+        <div className="hero-text">
+          <span className="eyebrow">Pour les étudiants · stages · PFE · premiers emplois</span>
+          <h1>
+            Votre CV, lu comme un <span className="gradient">recruteur</span> le lirait.
+          </h1>
+          <p className="lead">
+            CareerMatch AI analyse votre CV, le compare à une offre et vous dit précisément
+            quoi corriger et quoi mettre en avant, preuves à l’appui.
+          </p>
+          <div className="hero-actions">
+            <button
+              type="button"
+              className="btn primary"
+              onClick={() => document.getElementById('depot')?.scrollIntoView({ behavior: 'smooth' })}
+            >
+              Analyser mon CV
+            </button>
+            <a className="btn ghost" href="#recherche">Trouver des offres</a>
+          </div>
+          <ul className="trust">
+            <li>Modèle IA local</li>
+            <li>Aucun CV conservé</li>
+            <li>Chaque conclusion a sa source</li>
+          </ul>
+        </div>
+        <div className="hero-card" id="depot">
+          <h2>Déposez votre CV</h2>
+          {busy ? (
+            <Loader steps={[
+              'Lecture du PDF et de sa mise en page',
+              'Extraction des sections par le modèle local',
+              'Contrôle ATS : lisibilité et orthographe',
+            ]} />
+          ) : (
+            <Dropzone accept="application/pdf,.pdf" hint="PDF, 10 Mo maximum. L’analyse prend environ 30 à 60 secondes." onFile={onCv} />
+          )}
+          <ErrorBox message={error} />
+          {hasCv && !busy && <a className="btn primary block" href="#cv">Voir mon tableau de bord →</a>}
+        </div>
+      </section>
+
+      <section className="section">
+        <h2 className="section-title">Ce que fait la plateforme</h2>
+        <div className="grid four">
+          {FEATURES.map((feature) => (
+            <article key={feature.title} className="feature">
+              <span className="feature-icon" aria-hidden="true">{feature.icon}</span>
+              <h3>{feature.title}</h3>
+              <p>{feature.text}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="section">
+        <h2 className="section-title">Comment ça marche</h2>
+        <ol className="steps">
+          {STEPS.map((step) => (
+            <li key={step.n}>
+              <span className="step-n">{step.n}</span>
+              <h3>{step.title}</h3>
+              <p>{step.text}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+    </>
+  )
+}

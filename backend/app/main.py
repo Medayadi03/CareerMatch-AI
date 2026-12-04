@@ -1,9 +1,11 @@
 import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 
 from app.api.ats import router as ats_router
 from app.api.cv import router as cv_router
@@ -68,6 +70,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     application.include_router(offers_router)
     application.include_router(match_router)
     application.include_router(ats_router)
+    if settings.web_dir and Path(settings.web_dir).is_dir():
+        # Mounted last: every /api route above keeps priority. Same origin, no CORS needed.
+        application.mount("/", StaticFiles(directory=settings.web_dir, html=True), name="web")
     return application
 
 

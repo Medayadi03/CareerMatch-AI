@@ -1,5 +1,43 @@
 # État réel — mise à jour du 4 décembre 2026
 
+## Site étudiant (frontend) — 4 décembre 2026
+
+Demandé par l'utilisateur. Voir ADR-022.
+
+Implémenté dans `frontend/src` :
+
+- **Accueil** : dépôt du CV (PDF, 10 Mo).
+- **Mon CV** : tableau de bord avec l'identité, les contacts, la lisibilité ATS, les
+  sections attendues, chaque section du CV, les corrections et les conseils.
+- **CV × Offre** :
+  - offre en texte, PDF ou capture ;
+  - score de correspondance, éligibilité, critères, état de chaque exigence, mots-clés
+    ATS ;
+  - avis du recruteur senior, recommandations reliées aux faits, corrections.
+- **Trouver des offres** : liens de recherche préremplis vers LinkedIn et PFE Books, sans
+  collecte automatique.
+- **Coach IA** : marqué « planifié ».
+- Barre de navigation commune.
+
+Vérifié :
+
+- ESLint, TypeScript et le build passent ;
+- parcours réel contre le serveur Docker : CV synthétique, puis offre, ATS et match,
+  avec l'en-tête CORS de `127.0.0.1:5173` accepté.
+
+Le site est intégré à l'image Docker du backend et servi sur http://127.0.0.1:8000.
+Vérifié après reconstruction :
+
+- le site, `/api/v1/health/ready` et `/docs` répondent ;
+- le site compilé appelle l'API sur sa propre origine ;
+- `tests/test_web.py` (2 tests) passe.
+
+Non fait :
+
+- aucun test automatisé de l'interface (pas d'outil de test frontend installé) ;
+- pas de connexion ;
+- le rendu visuel n'a pas été vérifié par capture d'écran.
+
 ## Étape 10 : recruteur senior connecté à l'ATS v2 — 4 décembre 2026
 
 Validé par l'utilisateur. Voir ADR-021 et MATCHING.md.

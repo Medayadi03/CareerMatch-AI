@@ -56,11 +56,17 @@ docker compose logs backend
 docker compose down
 ```
 
-Les volumes sont conservés par `down`. `down -v` détruit les données locales : ne l'utiliser que volontairement. Le frontend se lance séparément avec Vite. Arrêter l'API locale avant de lancer le backend Docker sur le même port.
+Les volumes sont conservés par `down`. `down -v` détruit les données locales : ne l'utiliser que volontairement. Arrêter l'API locale avant de lancer le backend Docker sur le même port.
+
+**Le site étudiant est inclus dans l'image du backend** (4 décembre 2026). Une étape de build Node (`node:22.12.0-bookworm-slim`, `npm ci` verrouillé) compile `frontend/`, puis FastAPI sert le résultat sur `/`. Un seul conteneur et une seule adresse : http://127.0.0.1:8000. Les routes `/api` et `/docs` restent prioritaires, et l'origine commune supprime le besoin de CORS.
+
+- Après une modification du frontend, reconstruire : `--build` (la tâche VS Code le fait déjà).
+- Pour travailler sur l'interface avec rechargement instantané, `npm run dev` dans `frontend/` reste disponible sur le port 5173. Il appelle alors le backend sur `localhost:8000`.
+- `WEB_DIR` choisit le dossier servi. Si le dossier est absent, comme en tests ou avec un backend lancé sans build, l'API tourne seule.
 
 | Conteneur | Rôle actuel / futur |
 | --- | --- |
-| backend | API (CV, offres, ATS, matching) |
+| backend | API (CV, offres, ATS, matching) et site étudiant compilé sur `/` |
 | postgres | Provisionné, non utilisé ; futurs profils et analyses |
 | qdrant | Provisionné, non utilisé ; futurs index vectoriels |
 | redis | Provisionné, non utilisé ; futur cache |
@@ -69,7 +75,7 @@ Seul le backend est publié sur `127.0.0.1:8000`, via un réseau `access` distin
 
 ## URLs et configuration
 
-- Frontend : http://localhost:5173
+- Site (dans le conteneur) : http://localhost:8000 ; en développement Vite : http://localhost:5173
 - Liveness : http://localhost:8000/api/v1/health/live
 - Readiness : http://localhost:8000/api/v1/health/ready
 - Swagger : http://localhost:8000/docs ; schéma : http://localhost:8000/openapi.json

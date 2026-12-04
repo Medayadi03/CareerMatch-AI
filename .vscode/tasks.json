@@ -3,7 +3,7 @@
   "tasks": [
     {
       "label": "CareerMatch : démarrer (rechargement auto)",
-      "detail": "Backend en --reload sur le code monté + Ollama GPU avec les modèles existants",
+      "detail": "Site + API sur http://127.0.0.1:8000 (backend en --reload sur le code monté) + Ollama GPU avec les modèles existants",
       "type": "shell",
       "command": "docker compose -f compose.yaml -f compose.gpu.yaml -f compose.models-local.yaml -f compose.dev.yaml --profile hybrid up --build -d backend ollama",
       "options": { "cwd": "${workspaceFolder}" },

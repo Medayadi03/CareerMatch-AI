@@ -1,0 +1,80 @@
+// Typed client of the CareerMatch backend. Nothing is stored in the browser: the CV and the
+// offer stay in memory on the page and in the backend's short-lived analysis store.
+import type { AtsReport, CvResult, MatchResult, OfferResult } from './types'
+
+// Unset (npm run dev): the backend on localhost:8000. Empty (Docker build): same origin.
+export const apiUrl = (import.meta.env.VITE_API_URL ?? 'http://localhost:8000').replace(/\/$/, '')
+
+export class ApiError extends Error {
+  readonly status: number
+  constructor(status: number, message: string) {
+    super(message)
+    this.status = status
+  }
+}
+
+async function call<T>(path: string, init: RequestInit, timeoutMs: number): Promise<T> {
+  const controller = new AbortController()
+  const timeout = window.setTimeout(() => controller.abort(), timeoutMs)
+  try {
+    const response = await fetch(`${apiUrl}${path}`, { ...init, signal: controller.signal })
+    const body: unknown = await response.json().catch(() => null)
+    if (!response.ok) {
+      const detail = body && typeof body === 'object' && 'detail' in body ? body.detail : null
+      const message = detail && typeof detail === 'object' && 'message' in detail
+        ? String(detail.message)
+        : `Erreur ${response.status}`
+      throw new ApiError(response.status, message)
+    }
+    return body as T
+  } catch (error) {
+    if (error instanceof DOMException && error.name === 'AbortError') {
+      throw new ApiError(0, 'Le serveur met trop de temps à répondre. Réessayez.')
+    }
+    if (error instanceof ApiError) throw error
+    throw new ApiError(0, 'Serveur injoignable : vérifiez que le backend est démarré.')
+  } finally {
+    window.clearTimeout(timeout)
+  }
+}
+
+const json = (body: unknown): RequestInit => ({
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify(body),
+})
+
+export async function isReady(): Promise<boolean> {
+  try {
+    const body = await call<{ status?: string }>('/api/v1/health/ready', {}, 5000)
+    return body.status === 'ready'
+  } catch {
+    return false
+  }
+}
+
+export function extractCv(file: File): Promise<CvResult> {
+  const form = new FormData()
+  form.append('file', file)
+  return call('/api/v1/cv/extract', { method: 'POST', body: form }, 240_000)
+}
+
+export type OfferInput =
+  | { kind: 'texte'; text: string }
+  | { kind: 'pdf' | 'image'; file: File }
+
+export function extractOffer(input: OfferInput): Promise<OfferResult> {
+  const form = new FormData()
+  form.append('source_type', input.kind)
+  if (input.kind === 'texte') form.append('text', input.text)
+  else form.append('file', input.file)
+  return call('/api/v1/offers/extract', { method: 'POST', body: form }, 180_000)
+}
+
+export function evaluateAts(cvId: string, offerId?: string): Promise<AtsReport> {
+  return call('/api/v1/ats', json({ cv_id: cvId, offer_id: offerId ?? null }), 60_000)
+}
+
+export function matchCv(cvId: string, offerId: string): Promise<MatchResult> {
+  return call('/api/v1/match', json({ cv_id: cvId, offer_id: offerId, language: 'fr' }), 180_000)
+}

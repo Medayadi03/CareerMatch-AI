@@ -1,50 +1,117 @@
 import { useEffect, useState } from 'react'
+import { evaluateAts, extractCv, extractOffer, isReady, matchCv, type OfferInput } from './api'
+import Navbar from './components/Navbar'
+import Coach from './pages/Coach'
+import CvDashboard from './pages/CvDashboard'
+import Home from './pages/Home'
+import JobSearch from './pages/JobSearch'
+import OfferMatch, { type Analysis } from './pages/OfferMatch'
+import { useRoute } from './routes'
+import type { AtsReport, CvResult } from './types'
 
-const apiUrl = (import.meta.env.VITE_API_URL || 'http://localhost:8000').replace(/\/$/, '')
-type Connection = 'checking' | 'ready' | 'unavailable'
+const MAX_BYTES = 10 * 1024 * 1024
+
+function message(error: unknown): string {
+  return error instanceof Error ? error.message : 'Erreur inattendue.'
+}
 
 export default function App() {
-  const [connection, setConnection] = useState<Connection>('checking')
+  const [route, go] = useRoute()
+  const [online, setOnline] = useState<boolean | null>(null)
+  // In memory only: closing the tab forgets the CV (no localStorage of personal data).
+  const [cv, setCv] = useState<CvResult | null>(null)
+  const [cvAts, setCvAts] = useState<AtsReport | null>(null)
+  const [cvBusy, setCvBusy] = useState(false)
+  const [cvError, setCvError] = useState<string | null>(null)
+  const [analysis, setAnalysis] = useState<Analysis | null>(null)
+  const [offerBusy, setOfferBusy] = useState(false)
+  const [offerError, setOfferError] = useState<string | null>(null)
 
   useEffect(() => {
     let active = true
-    let controller: AbortController | undefined
-    async function check() {
-      controller = new AbortController()
-      const timeout = window.setTimeout(() => controller?.abort(), 5000)
-      try {
-        const response = await fetch(`${apiUrl}/api/v1/health/ready`, { signal: controller.signal })
-        const body: unknown = await response.json()
-        const ready = response.ok && typeof body === 'object' && body !== null
-          && 'status' in body && body.status === 'ready'
-        if (active) setConnection(ready ? 'ready' : 'unavailable')
-      } catch {
-        if (active) setConnection('unavailable')
-      } finally {
-        window.clearTimeout(timeout)
-      }
-    }
+    const check = async () => { const ready = await isReady(); if (active) setOnline(ready) }
     void check()
-    const interval = window.setInterval(() => void check(), 10000)
-    return () => { active = false; controller?.abort(); window.clearInterval(interval) }
+    const interval = window.setInterval(() => void check(), 15000)
+    return () => { active = false; window.clearInterval(interval) }
   }, [])
 
+  async function onCv(file: File) {
+    setCvError(null)
+    if (!file.name.toLowerCase().endsWith('.pdf') && file.type !== 'application/pdf') {
+      setCvError('Choisissez un fichier PDF.')
+      return
+    }
+    if (file.size > MAX_BYTES) {
+      setCvError('Le fichier dépasse 10 Mo.')
+      return
+    }
+    setCvBusy(true)
+    try {
+      const result = await extractCv(file)
+      setCv(result)
+      setAnalysis(null)
+      setCvAts(await evaluateAts(result.document_id).catch(() => null))
+      go('cv')
+    } catch (error) {
+      setCvError(message(error))
+    } finally {
+      setCvBusy(false)
+    }
+  }
+
+  async function onOffer(input: OfferInput) {
+    if (!cv) return
+    setOfferError(null)
+    if (input.kind !== 'texte' && input.file.size > MAX_BYTES) {
+      setOfferError('Le fichier dépasse 10 Mo.')
+      return
+    }
+    setOfferBusy(true)
+    try {
+      const offer = await extractOffer(input)
+      // ATS (0 token) and the senior review (1 local LLM call) run side by side.
+      const [ats, match] = await Promise.allSettled([
+        evaluateAts(cv.document_id, offer.offer_id),
+        matchCv(cv.document_id, offer.offer_id),
+      ])
+      setAnalysis({
+        offer,
+        ats: ats.status === 'fulfilled' ? ats.value : null,
+        match: match.status === 'fulfilled' ? match.value : null,
+        matchError: match.status === 'rejected' ? message(match.reason) : null,
+      })
+    } catch (error) {
+      const text = message(error)
+      // The backend keeps analyses for a limited time: ask for a new upload when expired.
+      setOfferError(text.includes('CV inconnu') ? `${text} Redéposez votre CV.` : text)
+    } finally {
+      setOfferBusy(false)
+    }
+  }
+
+  const suggestions = cv
+    ? [
+        cv.candidate.target_role,
+        ...cv.sections.flatMap((s) => (s.skills ? Object.values(s.skills).flat() : [])).slice(0, 4),
+      ].filter((s): s is string => Boolean(s))
+    : []
+
   return (
-    <main>
-      <span className="label">PHASE 0 · FONDATIONS</span>
-      <h1>CareerMatch AI<span className="accent">.</span></h1>
-      <p className="subtitle">Multi-Agent Career Intelligence &amp; Skill Gap Analysis Platform</p>
-      <section aria-labelledby="connection-title">
-        <h2 id="connection-title">Connexion à la plateforme</h2>
-        <p role="status" className={`status ${connection}`}>
-          {connection === 'checking' && 'Vérification de la connexion…'}
-          {connection === 'ready' && 'Backend connecté et prêt.'}
-          {connection === 'unavailable' && 'Backend indisponible. Vérifiez son démarrage et l’URL de l’API.'}
-        </p>
-        <p className="note">Le statut est actualisé toutes les 10 secondes.</p>
-      </section>
-      <p className="note">Les fonctionnalités d’analyse de CV seront ajoutées lors des prochaines phases.</p>
-    </main>
+    <>
+      <Navbar route={route} hasCv={cv !== null} online={online} />
+      <main id="contenu">
+        {route === 'accueil' && <Home busy={cvBusy} error={cvError} hasCv={cv !== null} onCv={onCv} />}
+        {route === 'cv' && <CvDashboard cv={cv} ats={cvAts} />}
+        {route === 'offre' && (
+          <OfferMatch hasCv={cv !== null} busy={offerBusy} error={offerError} analysis={analysis} onSubmit={onOffer} />
+        )}
+        {route === 'recherche' && <JobSearch suggestions={suggestions} />}
+        {route === 'coach' && <Coach />}
+      </main>
+      <footer className="footer">
+        <p>CareerMatch AI · projet de fin d’études · analyse locale, aucun CV conservé.</p>
+        <p className="muted small">Les scores décrivent l’adéquation d’un CV à une offre écrite, pas une probabilité d’embauche.</p>
+      </footer>
+    </>
   )
 }
-
