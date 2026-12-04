@@ -1,5 +1,203 @@
 # Décisions d'architecture
 
+## ADR-021 — Recruteur senior connecté à l'ATS v2 (étape 10, 4 décembre 2026)
+
+**Contexte.** Étape 10 de la feuille de route de l'utilisateur, validée par lui. L'avis
+« recruteur » (`recruiter-v2`) ne voyait que le matcher. Il pouvait donc écrire
+« éligible » sans connaître l'éligibilité ATS, et ignorait la contribution, la profondeur
+et les résultats des projets (MATCHING_SPEC §3.3).
+
+**Décisions.**
+
+1. `/match` calcule l'ATS v2 sur le même CV et la même offre (0 token), puis les signaux
+   senior (`app/matching/senior.py`, 0 token) **à partir des preuves de l'ATS**, sans
+   nouvelle extraction.
+2. La fiche de faits (`recruiter-v3`) reçoit l'éligibilité, les critères bloquants, les
+   contraintes (non bloquantes), les scores de mots-clés, un fait `[preuve]` par expérience
+   ou projet pertinent, la cohérence et les liens. Les critères de l'ATS remplacent les
+   faits du matcher sur l'expérience et la formation : une seule source par fait.
+3. `review.eligibility` est recopié par le code. Une phrase qui contredit l'éligibilité est
+   rejetée (`contradicts_eligibility`).
+4. Le contrôle de contradiction ne vise plus que les outils nommés **après** la négation :
+   - avant cette correction, « Docker pratiqué, mais aucun résultat chiffré » était
+     rejeté ;
+   - l'exception « outil proche » reste calculée sur toute la phrase.
+5. Un désaccord entre le matcher et l'ATS est affiché (`warnings`,
+   `senior.disagreements`), jamais résolu en silence.
+
+**Mesures** (5 CV × 5 offres synthétiques, qwen3:4b-instruct local) :
+
+| | v2 (2 déc.) | v3 | v3 + négation |
+|---|---|---|---|
+| Points de l'avis conservés | 90,7 % | 97,0 % | 97,2 % |
+| Rejets `contradicts_facts` | 7 | 11 | 0 |
+| Rejets `contradicts_eligibility` | — | 1 | 3 |
+| Avis complets | 22/25 | 21/25 | 19/25 |
+| Tokens d'entrée / de sortie (moyenne) | 668 / 639 | 778 / 625 | 803 / 613 |
+
+- **Avis de repli.** 5 des 6 avis de repli de la dernière campagne n'ont produit aucun
+  token : le modèle n'a pas répondu, comme lors de l'instabilité d'Ollama déjà connue en
+  phase 3. Le sixième a produit 1 726 tokens, ce qui évoque une réponse refusée par la
+  validation. Ce point reste à étudier.
+- **Bonne offre classée première : 3 CV sur 5, contre 4 sur 5 le 2 décembre.** Le matcher
+  n'a pas changé. L'écart vient de l'extraction d'offre du 3 décembre : « réseaux TCP/IP »
+  est désormais fusionné en TCP/IP, et la couverture « réseaux » par le domaine (0,8)
+  disparaît pour le CV cybersécurité (43 → 29). Ce choix est à trancher avec l'utilisateur.
+- **Désaccords matcher / ATS observés.**
+  - SQL : l'ATS littéral le voit dans « SQL Server », le matcher ne déduit pas SQL de
+    SQL Server.
+  - REST : écrit dans une phrase ; l'ATS le trouve en mot entier, le matcher l'ignore
+    volontairement en texte libre.
+  - Git, un cas. Les deux lectures se défendent.
+- **Limite.** Le contrôle d'éligibilité est volontairement prudent : « partiellement
+  éligible » et « s'assurer qu'il est éligible » sont rejetés.
+
+## ADR-020 — ATS v2 : deux indicateurs, éligibilité sur critères durs, entités d'offre (3 décembre 2026)
+
+**Contexte.** L'utilisateur a soumis une feuille de route pour un ATS solide. La V1
+présentait quatre défauts :
+
+- un mot-clé obligatoire absent rejetait le CV ;
+- un score unique mêlait mot exact et variante ;
+- l'offre produisait des « compétences » qui n'en étaient pas (mots génériques,
+  contraintes, livrables) ;
+- le correcteur de langue donnait 8 faux positifs sur 10 CV synthétiques.
+
+**Décisions.**
+
+1. **Entités d'offre classées par le code.** Compétence, qualification, contrainte,
+   verbe de mission, livrable, mot générique, fragment. Chaque règle vient d'une erreur
+   observée sur `offer-eval-v2`. Les contraintes forment une liste à part, jamais comparée
+   aux compétences.
+2. **Normalisation unique** dans la taxonomie (`normalize_skill`), partagée par l'offre,
+   l'ATS et le matching. Les exigences sont dédoublonnées sur le nom normalisé, et les
+   formulations de l'offre sont conservées en `aliases`.
+3. **ATS : deux indicateurs indépendants.** Le lexical correspond à ce que voit un filtre
+   littéral, le normalisé à ce que voit un lecteur attentif. Aucun coefficient arbitraire
+   « variante = 0,5 ». Seuls des mots entiers comptent.
+4. **Éligibilité.** Seuls le niveau d'études, l'expérience datée et le niveau de langue
+   déclaré peuvent rendre un CV `non_eligible`, et seulement sur un écart écrit. Une
+   absence d'information donne `a_verifier`. Les contraintes sont affichées sans changer le
+   statut.
+5. **Preuves.** Chaque résultat référence les éléments du résultat CV (`skills[3]`,
+   `experience[0]`) et leurs lignes PDF.
+6. **Validation outillée** (`scripts/evaluate_ats.py`, `datasets/ats-eval-v1`). Les
+   annotations actuelles sont marquées `assistant-draft` : une relecture humaine est
+   requise avant d'annoncer une validation.
+
+**Rejeté.**
+
+- Un score ATS unique « prédictif » : les algorithmes commerciaux ne sont pas publics.
+- La proximité entre familles (TensorFlow ≈ PyTorch) dans l'ATS : elle relève du recruteur
+  senior.
+
+**Conséquence.** Le format de réponse de `/api/v1/ats` change (`ats-v2`) ; aucun client
+n'en dépend encore. Le recruteur senior recevra `keywords`, `eligibility` et leurs preuves.
+
+## ADR-019 — Offres en image : OCR Tesseract local, avant le même traitement (3 décembre 2026)
+
+**Contexte.** LinkedIn affiche souvent les offres sous forme d'image. Aucun moteur d'OCR ni
+modèle de vision n'était installé. AGENTS.md classait l'OCR hors périmètre et demandait le
+choix du mode d'exécution avant d'installer un modèle statistique.
+
+**Choix de l'utilisateur (3 décembre 2026).** OCR **Tesseract** local (5.3.0, licence
+Apache 2.0, données `fra` et `eng`), installé dans l'image Docker du backend. Option
+écartée : un modèle de vision Ollama (par exemple qwen2.5vl:3b). Il coûte environ 1 000 à
+1 500 tokens d'image par capture, se dispute 6 Go de VRAM avec qwen3:4b (timeouts déjà
+observés) et peut réécrire le texte au lieu de le recopier.
+
+**Fonctionnement.**
+
+- L'image est une donnée non fiable. Décodage, pré-traitement (gris, agrandissement x2 sous
+  1600 px de large) et Tesseract tournent dans un processus enfant, avec un délai maximal
+  (30 s par défaut), une limite mémoire de 1,5 Gio sous Linux et une limite de 40
+  mégapixels. Rien n'est écrit sur disque. Le format est vérifié par les octets magiques
+  (PNG, JPEG, WebP).
+- Post-correction déterministe :
+  - une puce mal lue (« + », « * », « e ») est normalisée ;
+  - une confusion classique (l/I, 0/O, 1/l, rn/m, 5/S) n'est corrigée que si elle redonne
+    une technologie du lexique ; les mots ordinaires ne sont jamais modifiés ;
+  - chaque correction est tracée dans `details.ocr.corrections`.
+- Le texte passe ensuite **exactement** dans le traitement des offres texte. L'OCR coûte
+  0 token.
+- Une confiance OCR moyenne inférieure à 75/100, ou des lignes peu lisibles, produisent un
+  avertissement dans le résultat.
+
+**Limites.** Une photo floue, inclinée ou à faible contraste est mal lue ; une capture
+d'écran nette convient. Les accents peuvent tomber (« Maîtrise » lu « Maitrise »). La mise
+en page à plusieurs colonnes n'est pas reconstruite.
+
+## ADR-018 — ATS déterministe, orthographe par pyspellchecker (2 décembre 2026)
+
+Contexte : l'étudiant découpe l'évaluation en trois volets (ATS, recruteur senior, coach IA)
+et commence par l'ATS. Il demande aussi les fautes de langue et l'écriture correcte des
+technologies.
+
+Décision : l'ATS est entièrement déterministe (0 token). Il couvre la lisibilité, les
+mots-clés littéraux (exact, variante, absent), les critères éliminatoires avec
+`not_applicable`, les fautes de langue et l'écriture des technologies. L'orthographe repose sur
+`pyspellchecker` 0.8.3 (MIT, dictionnaires français et anglais, aucun modèle).
+
+Alternatives écartées :
+
+- LanguageTool : grammaire en plus, mais un serveur Java supplémentaire ; option future ;
+- vérification par LLM : coût en tokens, et des corrections inventées possibles ;
+- Hunspell : installation native difficile sous Windows.
+
+Conséquence : l'image backend doit être reconstruite une fois.
+
+## ADR-017 — Matching déterministe, puis un seul appel « recruteur » vérifié (2 décembre 2026)
+
+Contexte : la stratégie de l'étudiant est « domaines de l'offre → domaines du candidat → usage
+des technologies dans les projets », avec un objectif de peu de tokens et d'une évaluation
+solide.
+
+Décision :
+
+- couverture, domaines et score calculés par le code, avec une taxonomie versionnée
+  (`skills-v2`) ;
+- score = 80 % exigences + 20 % alignement des domaines ;
+- un seul appel LLM sur une fiche de faits numérotés pour l'avis ;
+- tout point de l'avis citant un fait inexistant, nommant un outil absent des faits ou
+  contredisant les faits est rejeté ;
+- repli déterministe si le modèle est indisponible.
+
+Alternatives écartées :
+
+- tout confier au LLM (coût, variance, hallucinations) ;
+- embeddings comme base (similarité n'est pas maîtrise) ;
+- ESCO (validation de phase distincte).
+
+Conséquences mesurées (`experiments/match-eval-v1-4b.json`) :
+
+- bonne offre classée première pour 4 CV sur 5 ;
+- 90,7 % des points de l'avis conservés ;
+- environ 1 300 tokens et 20 s par avis.
+
+## ADR-016 — L'analyse d'offre avant les agents ; force décidée par le code (1er décembre 2026)
+
+Contexte : l'étudiant pouvait commencer par l'analyse d'une offre, ou par des agents
+LangGraph cherchant des offres LinkedIn via MCP.
+
+Décision : commencer par l'analyse d'offre (`app/offers/`). Les deux parcours partagent
+« analyser l'offre puis comparer au CV ». Les agents ne sont qu'une source d'offres et
+utiliseront plus tard ces fonctions comme outils. Le scraping LinkedIn est exclu par AGENTS.md ;
+la source marché viendra en phase 5, par une API autorisée.
+
+Le modèle nomme les compétences. Le code décide si chacune est obligatoire, facultative ou
+citée, d'après les mots de l'offre : indication attachée, segment, proposition, libellé, puis
+rubrique. Cette décision est explicable (`reason`) et testable, et ne dépend pas de la variance
+du modèle. Toute valeur absente du texte source est rejetée et tracée.
+
+Alternatives écartées :
+
+- tout demander au modèle (force non justifiable, variance observée sur le CV) ;
+- règles seules (les noms de compétences en prose, comme « Deep Learning » ou
+  « esprit d'équipe », échappent à un lexique).
+
+Conséquence : 4 à 5 petits appels par offre, environ 1 700 tokens et 6,6 s avec le 4B local
+(`experiments/offer-eval-v1-4b.json`).
+
 ## ADR-015 — Corpus d'évaluation généré depuis des spécifications (30 novembre 2026)
 `datasets/cv-eval-v1/cvs.json` décrit 10 CV synthétiques ; `scripts/eval_corpus.py`
 en tire **le PDF et la vérité terrain**, exacte par construction, sans annotation
@@ -180,6 +378,15 @@ React/TypeScript/Vite avec fetch natif, abort après 5 secondes et rafraîchisse
 
 ## ADR-007 — Construction backend
 Image Python 3.12, uv versionné, synchronisation `--locked --no-dev`, exécution non-root. Contexte Docker racine filtré. Référence : https://docs.astral.sh/uv/guides/integration/docker/.
+
+### Complément du 3 décembre 2026 — Dépendances en développement Docker
+
+La tâche VS Code de démarrage utilise désormais `up --build` : le montage du code
+et `--reload` ne synchronisent pas les dépendances de l'image. Sans reconstruction,
+l'ajout ATS provoquait `ModuleNotFoundError: No module named 'spellchecker'` malgré
+`pyspellchecker==0.8.3` déjà présent dans `pyproject.toml` et `uv.lock`.
+Conserver l'installation verrouillée au build et le cache Docker ; aucune installation
+ad hoc dans le conteneur ni modification des versions n'est nécessaire.
 
 ## 30 novembre 2026 — Regrouper Ollama dans Docker Compose CareerMatch
 

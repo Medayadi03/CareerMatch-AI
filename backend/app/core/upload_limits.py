@@ -5,6 +5,11 @@ import asyncio
 from starlette.responses import JSONResponse
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
+# Every route that receives a document (CV PDF or job offer).
+UPLOAD_PATHS = frozenset(
+    {"/api/v1/documents/analyze", "/api/v1/cv/extract", "/api/v1/offers/extract"}
+)
+
 
 class DocumentUploadLimits:
     def __init__(self, app: ASGIApp, max_bytes: int, timeout: float, max_concurrent: int) -> None:
@@ -18,7 +23,7 @@ class DocumentUploadLimits:
         if (
             scope["type"] != "http"
             or scope["method"] != "POST"
-            or scope["path"].rstrip("/") != "/api/v1/documents/analyze"
+            or scope["path"].rstrip("/") not in UPLOAD_PATHS
         ):
             await self.app(scope, receive, send)
             return

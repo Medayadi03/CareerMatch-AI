@@ -1,0 +1,20 @@
+# Development only: Python source changes reload without rebuilding.
+# Dependency changes require --build; unchanged build layers are cached.
+# The source folder is mounted read-only over the code copied into the image, and uvicorn
+# restarts on every saved .py file (VS Code saves automatically after 1 s, see .vscode/).
+# Reload uses uvicorn's polling watcher (no extra dependency), reliable on Windows mounts.
+# Not for production: --reload restarts the server and the in-memory analyses are lost.
+#
+#   docker compose -f compose.yaml -f compose.dev.yaml up --build -d --no-deps backend
+services:
+  backend:
+    command:
+      - /app/.venv/bin/uvicorn
+      - app.main:app
+      - --host=0.0.0.0
+      - --port=8000
+      - --no-access-log
+      - --reload
+      - --reload-dir=/app/app
+    volumes:
+      - ./backend/app:/app/app:ro

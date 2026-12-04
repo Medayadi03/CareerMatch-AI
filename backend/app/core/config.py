@@ -32,6 +32,10 @@ class Settings(BaseSettings):
     # Recent analyses kept in memory only, for GET /api/v1/cv/{id}/details (0 disables).
     result_store_entries: int = Field(default=16, ge=0, le=256)
     result_store_ttl_seconds: float = Field(default=1800, gt=0, le=86_400)
+    offer_max_characters: int = Field(default=20_000, gt=0, le=200_000)
+    # Offers given as images (screenshots): local Tesseract OCR, isolated child process.
+    ocr_languages: str = Field(default="fra+eng", pattern=r"^[a-z_]{3,8}(\+[a-z_]{3,8}){0,3}$")
+    ocr_timeout_seconds: float = Field(default=30, gt=0, le=120)
 
     @field_validator("cors_origins")
     @classmethod

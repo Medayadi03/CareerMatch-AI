@@ -1,0 +1,31 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "CareerMatch : démarrer (rechargement auto)",
+      "detail": "Backend en --reload sur le code monté + Ollama GPU avec les modèles existants",
+      "type": "shell",
+      "command": "docker compose -f compose.yaml -f compose.gpu.yaml -f compose.models-local.yaml -f compose.dev.yaml --profile hybrid up --build -d backend ollama",
+      "options": { "cwd": "${workspaceFolder}" },
+      "runOptions": { "runOn": "folderOpen" },
+      "presentation": { "reveal": "silent", "panel": "dedicated", "close": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "CareerMatch : journaux du backend",
+      "type": "shell",
+      "command": "docker logs -f --tail 50 careermatch-backend-1",
+      "options": { "cwd": "${workspaceFolder}" },
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "CareerMatch : tests backend",
+      "type": "shell",
+      "command": "uv run --locked pytest -q",
+      "options": { "cwd": "${workspaceFolder}/backend" },
+      "group": "test",
+      "problemMatcher": []
+    }
+  ]
+}

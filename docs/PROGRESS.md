@@ -1,4 +1,128 @@
-# État réel — mise à jour du 1er décembre 2026
+# État réel — mise à jour du 4 décembre 2026
+
+## Étape 10 : recruteur senior connecté à l'ATS v2 — 4 décembre 2026
+
+Validé par l'utilisateur. Voir ADR-021 et MATCHING.md.
+
+- Implémenté :
+  - `app/matching/senior.py` (signaux : pertinence, contribution, profondeur, résultats
+    chiffrés, cohérence, liens, écriture, désaccords) ;
+  - `recruiter-v3` (faits ATS, contrôle `contradicts_eligibility`, contrôle de
+    contradiction limité à la partie niée) ;
+  - `/match` renvoie `ats` et `senior` ; les détails contiennent le rapport ATS complet.
+- Tests : 7 nouveaux dans `tests/test_senior.py`, assertions ajoutées au test d'API. Au
+  total, 257 tests passent ; Ruff et mypy ne signalent rien.
+- Mesures :
+  - `experiments/match-eval-v1-4b-recruiter-v3.json` ;
+  - `experiments/match-eval-v1-4b-recruiter-v3-negation.json` : 97,2 % des points
+    conservés, 0 rejet `contradicts_facts`, 19 avis complets sur 25.
+- Ouvert :
+  - instabilité d'Ollama (5 avis sans réponse) ;
+  - bonne offre classée première pour 3 CV sur 5 (cause : fusion « réseaux TCP/IP » de
+    l'extraction d'offre) ;
+  - désaccords SQL / SQL Server et REST.
+
+
+## ATS v2 selon la feuille de route — 3 décembre 2026
+
+Feuille de route proposée par l'utilisateur (10 étapes), analysée puis réalisée jusqu'à
+l'étape 9. L'étape 10 (recruteur senior) attend le feu vert de l'utilisateur.
+
+| Étape | État avant | Fait |
+|---|---|---|
+| 1. Extraction des exigences | partielle (rejets `not_in_source`, `is_heading`, chiffres) | mots génériques, fragments, verbes, livrables, contraintes rejetés ; budget de sortie corrigé ; corpus pièges `offer-eval-v2` |
+| 2. Classification des entités | partielle (catégories du modèle) | compétence / qualification / contrainte / mission décidées par le code ; `constraints` dans le résultat |
+| 3. Normalisation | partielle (alias utilisés par le matching seulement) | `normalize_skill` : versions, acronymes, traductions FR↔EN, langues ; dédoublonnage + `aliases` |
+| 4. Lexical / normalisé | non (un score mêlé) | deux indicateurs indépendants, mots entiers seulement |
+| 5. Éligibilité | non (mot-clé absent = échec) | critères durs seulement ; absence = `a_verifier` |
+| 6. Correcteur de langue | faux positifs (8 sur 10 CV) | 0 faux positif sur le corpus, 16/16 fautes de contrôle, 44 fois plus rapide |
+| 7. ATSReport V2 | non | schémas Pydantic, statuts, `EvidenceRef`, scores séparés |
+| 8. Tests unitaires | partiels | 40 tests d'entités et de normalisation, 14 tests ATS (cas limites, équivalences, contradictions) |
+| 9. Validation | absente | `scripts/evaluate_ats.py` + 8 cas annotés ; 2 défauts trouvés et corrigés ; annotations **non relues par un humain** |
+| 10. Recruteur senior | — | fait le 4 décembre 2026 (voir plus haut et ADR-021) |
+
+Mesures : voir `docs/ATS.md` et `docs/OFFER_EXTRACTION.md` ; fichiers dans `experiments/`
+(`offer-eval-v2-4b.json`, `offer-eval-v1-4b-entities.json`,
+`offer-eval-v1-4b-baseline-2026-12-03.json`, `ats-eval-v1-assistant-draft.json`).
+
+Vérifié : 250 tests passent, Ruff et mypy ne signalent rien. Parcours testé sur le serveur
+Docker avec une offre piège et un CV synthétique (sortie `ats-v2`).
+
+## Offres en image (captures LinkedIn) par OCR local — 3 décembre 2026
+
+Validé par l'utilisateur : moteur OCR Tesseract (voir ADR-019).
+
+Implémenté :
+
+- `source_type=image` sur `/offers/extract` (PNG, JPEG ou WebP, 10 Mio maximum).
+- OCR dans un processus isolé (`app/documents/ocr.py`), puis le même traitement que le texte.
+- Post-correction tracée, avertissement si la confiance est faible.
+- Tesseract 5.3.0 (`fra` et `eng`) ajouté au Dockerfile ; l'image a été reconstruite.
+
+Mesuré sur une capture synthétique imitant LinkedIn (747 × 587 px) :
+
+- 18 lignes lues, confiance moyenne 91,8/100, OCR en 1,8 à 2,2 s, 0 token.
+- Puis 3 appels LLM : 1 356 tokens d'entrée et 266 de sortie, environ 18 s au total.
+- Résultat identique à l'offre texte : Python et NLP obligatoires, Docker souhaité,
+  FastAPI, React et PostgreSQL, « Étudiant en informatique », trois livrables.
+- Avant la post-correction, l'OCR donnait « FastAPl » et « + Étudiant… » ; les deux sont
+  corrigés et tracés.
+
+Vérifié : 204 tests passent ; le test Tesseract réel est sauté sous Windows, car Tesseract
+n'y est pas installé. Ce test a été exécuté directement dans le conteneur. Ruff et mypy ne
+signalent rien.
+
+Non mesuré : une vraie capture LinkedIn (aucune utilisée, conformément aux règles sur les
+données), les photos d'écran prises au téléphone.
+
+## Format de l'offre en six listes ; l'ATS lit le résultat du CV — 3 décembre 2026
+
+Implémenté :
+
+- **Format du résultat de l'offre.** `/offers/extract` renvoie toujours six listes :
+  `mandatory_skills`, `preferred_skills`, `project_technologies` (technologies citées dans les
+  missions), `education_requirements`, `responsibilities` et `deliverables`. Une liste vaut
+  `[]` quand l'offre ne dit rien. Le titre, l'entreprise, le lieu et la durée passent dans
+  `position` ; les langues, les savoir-être et les domaines restent en option.
+- **Livrables.** Ils sont copiés par le code depuis une section « Livrables » ou une ligne
+  « Livrables : a, b et c » (0 token). Une phrase n'est pas découpée en fragments. Si
+  l'offre ne cite aucun livrable, la liste reste vide : rien n'est inventé.
+- **Formation.** Le repli déterministe reconnaît aussi « Étudiant en … ». Dans l'ATS, une
+  formation demandée sans niveau précis vaut `not_applicable` pour le filtre de niveau.
+- **ATS sans ré-extraction.** Les mots-clés sont cherchés dans le résultat déjà vérifié de
+  `/cv/extract` (compétences, technologies, intitulés, descriptions, langues), et non plus
+  dans le texte brut. Un terme absent du résultat compte comme absent. Seuls la lisibilité et
+  l'orthographe lisent le texte du document, ce qui n'est pas une extraction de compétences.
+  L'ATS ne fait aucun appel LLM.
+- **Orthographe.** « amelioration » (mot anglais valide) est signalé dans un CV en français
+  comme « amélioration » sans accent. La forme écrite dans le CV (« Fast API ») est donnée
+  pour une variante d'écriture.
+
+Vérifié : 197 tests passent, Ruff et mypy ne signalent rien. Parcours testé sur le serveur
+Docker (rechargement automatique) avec une offre et un CV synthétiques : l'offre donne
+Python et NLP en obligatoire, Docker en souhaité, FastAPI, React et PostgreSQL en
+technologies du projet, et trois livrables. L'ATS conclut `a_risque` (NLP absent du CV).
+
+## Correction du démarrage backend — 3 décembre 2026
+
+Erreur reproduite dans Docker : `ModuleNotFoundError: No module named 'spellchecker'`.
+Le code ATS monté en développement était plus récent que les dépendances de l'image.
+`pyspellchecker==0.8.3` était déjà déclaré et verrouillé ; aucune modification Python
+ni changement de dépendances nécessaire. Les anciens journaux montrent aussi une erreur
+I/O du montage `/app/app`, dont la cause n'est pas établie.
+
+Correction : reconstruction et recréation du seul backend avec les overrides existants,
+`up --build -d --no-deps --wait --wait-timeout 90 backend`. La tâche VS Code et le guide
+de développement incluent désormais `--build` pour synchroniser l'image au démarrage.
+Les autres services et les modifications utilisateur existantes sont conservés.
+
+Validation observée : conteneur `Healthy`, readiness `ready`, Swagger HTTP 200,
+route `/api/v1/ats` présente dans OpenAPI. Ruff et mypy strict (95 fichiers) passent.
+Pytest : 194 tests réussis, un avertissement de dépréciation Starlette/AnyIO.
+Le premier essai en sandbox avait 187 succès et 7 erreurs de permissions temporaires ;
+la relance hors sandbox avec `-p no:cacheprovider` a réussi.
+Aucune nouvelle fonctionnalité ni phase ajoutée. Dépôt déjà modifié avec fichiers non suivis ;
+aucun commit, push ou déploiement distant effectué.
 
 ## Ollama regroupé dans CareerMatch — 30 novembre 2026
 
@@ -14,6 +138,152 @@ délais (180 s puis 60 s avec contexte 2048). Le regroupement et la connectivit�
 sont validés ; la génération dans ce nouveau conteneur n'est pas validée.
 Commandes de lancement documentées dans `docs/HYBRID_EXTRACTION.md`.
 Modifications limitées à Compose et à la documentation ; pas de commit/push.
+
+## Évaluation ATS (1/3) — 2 décembre 2026
+
+L'étudiant découpe l'évaluation en ATS, recruteur senior et coach IA, et commence par l'ATS.
+
+Livré : module `app/ats/` (moteur, orthographe, contrats), route `POST /api/v1/ats`
+(`cv_id`, `offer_id` facultatif), tests `tests/test_ats.py` et documentation ATS.md. Le module
+couvre :
+
+- la lisibilité du CV ;
+- les mots-clés de l'offre (exact, variante, absent, avec les sections) ;
+- les critères éliminatoires, dont `not_applicable` quand l'offre n'exige rien ;
+- les fautes de langue (accent, orthographe) ;
+- l'écriture des technologies (casse, forme, faute de frappe).
+
+Il ne fait aucun appel LLM. Nouvelle dépendance : `pyspellchecker==0.8.3` (ADR-018).
+
+Vérifié sur une réplique synthétique avec des fautes volontaires. Erreurs détectées :
+« Fast API », « Langchain », « Kubernets », « Pytorch », « Javascript », « developpement » et
+« performences ». Aucun faux positif sur Datalab, Sfax, chatbot, RAG ou K8s. K8s est signalé
+comme variante de Kubernetes au niveau des mots-clés.
+
+Validation : 194 tests réussis, Ruff et mypy strict sur 95 fichiers. Aucun commit ni push.
+
+## Spécification du moteur Matching & Evaluation v2 — 2 décembre 2026
+
+Document de référence `docs/MATCHING_SPEC.md`, rédigé à la demande de l'étudiant (14 sections).
+Il couvre :
+
+- l'analyse critique du résultat v1, avec la cause de chaque défaut dans le code ;
+- les critères ATS et recruteur ;
+- la relation entre exigence et compétence, indépendante du niveau de preuve ;
+- des sous-scores indépendants avec applicabilité (`not_applicable`, `unknown`) ;
+- une readiness à règles et un indice plafonné ;
+- la validation sémantique de l'avis LLM ;
+- l'exemple « Generative AI Engineer Intern » calculé ;
+- les tests, les métriques et un plan P0 à P3.
+
+Les pondérations sont des hypothèses à calibrer. Rien n'est implémenté ; le moteur v1 reste
+celui décrit dans MATCHING.md. Aucun commit ni push.
+
+## Type de l'offre : texte ou PDF — 2 décembre 2026
+
+`POST /api/v1/offers/extract` reçoit maintenant `source_type` (liste déroulante dans Swagger) :
+
+- `texte` lit le champ `text` ;
+- `pdf` lit le champ `file` (même parsing isolé que le CV).
+
+Le traitement est ensuite identique, et `source_type` est renvoyé dans le résultat et dans les
+détails.
+
+Bug corrigé au passage : Swagger envoie une chaîne vide pour un fichier non choisi, ce qui
+faisait échouer la saisie en texte (422 « Expected UploadFile »). Le formulaire est désormais lu
+directement et ce champ vide est ignoré. Les erreurs de saisie ont des codes clairs :
+`missing_file`, `missing_text`, `type_mismatch` et `unknown_source_type`.
+
+Vérifié sur le serveur en cours d'exécution (rechargement automatique) : la même offre en
+texte et en PDF donne les mêmes exigences. 188 tests réussis, Ruff et mypy sur 89 fichiers.
+Aucun commit ni push.
+
+## Rechargement automatique du backend — 2 décembre 2026
+
+Demande : qu'une modification soit enregistrée automatiquement et déjà exécutée.
+
+Ajouts :
+
+- `compose.dev.yaml` : code monté en lecture seule, uvicorn `--reload` (StatReload) ;
+- `.vscode/tasks.json` : démarrage du backend et d'Ollama à l'ouverture du dossier, plus des
+  tâches pour les journaux et les tests ;
+- section « Rechargement automatique » dans DEVELOPMENT.md.
+
+Vérifié :
+
+- le backend a été recréé avec l'override et répond « ready » ;
+- les routes `/cv`, `/offers` et `/match` sont servies. Avant, l'image contenait un code plus
+  ancien ;
+- la modification de `app/api/health.py` a déclenché « StatReload detected changes…
+  Reloading », et le serveur est revenu prêt ;
+- Ollama tourne avec les quatre modèles.
+
+`files.autoSave: afterDelay` est actif dans le dossier de travail, mais la version commitée de
+`.vscode/settings.json` contient encore `off`. Aucun commit ni push.
+
+## Comparaison CV ↔ offre et avis « recruteur senior » — 2 décembre 2026
+
+L'étudiant a validé la phase 3 avec sa stratégie : domaines de l'offre, puis domaines du
+candidat, puis usage des technologies. Voir MATCHING.md et ADR-017.
+
+Livré :
+
+- module `app/matching/` : taxonomie `skills-v2`, matcher déterministe, avis recruteur
+  vérifié ;
+- routes `POST /api/v1/match` et `GET /api/v1/match/{id}/details` ;
+- tests `tests/test_matching.py` ;
+- script `scripts/evaluate_matching.py`.
+
+Mesuré (`experiments/match-eval-v1-4b.json`, 5 CV × 5 offres synthétiques, 4B local) :
+
+- bonne offre en tête pour 4 CV sur 5. Le cas manqué est expliqué : le CV ne contient pas
+  Python et comporte un stage d'analyste ;
+- score moyen 54,4 sur le couple attendu contre 23,2 sur les autres ;
+- avis : 90,7 % des points conservés après vérification ;
+- coût d'un avis : 668 + 639 tokens, 20 s ;
+- 3 avis de repli sur 25 : le conteneur Ollama s'est arrêté (sortie 255) en fin de campagne.
+
+Incidents : le conteneur `careermatch-ollama-1` a été trouvé arrêté deux fois. Il a été
+relancé avec `docker start` ; la cause (mémoire du conteneur) reste à investiguer. La
+comparaison signale désormais par `warnings` une extraction incomplète, au lieu d'un score
+trompeur.
+
+Validation : 186 tests réussis, Ruff et mypy strict sur 89 fichiers. Aucun commit ni push.
+
+## Analyse d'offre : exigences obligatoires et facultatives — 1er décembre 2026
+
+L'étudiant a demandé le bon point de départ, puis de le réaliser. Le choix retenu est l'analyse
+d'offre avant les agents LinkedIn/MCP (ADR-016 ; détails dans OFFER_EXTRACTION.md).
+
+Livré :
+
+- module `app/offers/` (contrats, sections et règles de force, prompts, extracteur, vues) ;
+- routes `POST /api/v1/offers/extract` (texte collé ou PDF) et
+  `GET /api/v1/offers/{id}/details?ref=` ;
+- magasin mémoire rendu générique (CV et offres) ;
+- lexique de technologies étendu, utilisé par les offres seulement ;
+- corpus `datasets/offer-eval-v1` (8 offres synthétiques) et script
+  `scripts/evaluate_offers.py`.
+
+Correctif de sécurité au passage : `/api/v1/cv/extract` (ajouté plus tôt) n'était pas couvert
+par le limiteur de taille, de durée et de concurrence des envois. Il l'est désormais, comme
+`/offers/extract`.
+
+Mesuré avec le 4B local (`experiments/offer-eval-v1-4b.json`) :
+
+- exigences obligatoires : F1 0,974 ;
+- exigences facultatives : F1 1,0 ;
+- exigence trouvée, quelle que soit la force : F1 0,977 ;
+- titre, entreprise, lieu, contrat : 0,969 ;
+- années minimales : 8 justes sur 8 ;
+- en moyenne 6,6 s par offre.
+
+Les règles ont été ajustées sur ce corpus : un jeu de test séparé reste à créer.
+
+Validation : 179 tests réussis, Ruff et mypy strict sur 81 fichiers. Aucun commit ni push.
+
+Prochaine étape proposée, à valider : matching CV ↔ offre avec couverture expliquée, score
+déterministe, puis évaluation « recruteur » par le LLM, fondée uniquement sur ces preuves.
 
 ## Corrections : dates à droite, établissement, libellés de compétences — 1er décembre 2026
 

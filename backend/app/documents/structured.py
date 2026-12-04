@@ -118,6 +118,25 @@ TECH_PATTERN = re.compile(
 )
 CANONICAL = {item.casefold(): item for item in TECHNOLOGIES}
 
+# Wider list used by offer analysis only (the CV keeps the measured list above until a
+# benchmark shows the wider one does not add false positives there). Ambiguous short
+# names ('R', 'Go', 'C') are left to the model.
+EXTENDED_TECHNOLOGIES = TECHNOLOGIES + (
+    "MLflow", "LangChain", "LangGraph", "LlamaIndex", "Qdrant", "Ollama", "Hugging Face",
+    "scikit-learn", "Keras", "XGBoost", "Spark", "PySpark", "Kafka", "Airflow", "dbt",
+    "Azure", "GCP", "Terraform", "Ansible", "Jenkins", "GitLab CI", "GitHub Actions",
+    "Django", "Flask", "Spring Boot", "Angular", "Vue.js", "Next.js", "MongoDB", "MySQL",
+    "Elasticsearch", "Linux", "Kotlin", "Scala", "Rust", "Power BI", "Tableau", "Snowflake",
+    "OpenCV", "YOLO", "Streamlit", "Gradio", "Prometheus", "Grafana", "Helm",
+)  # fmt: skip
+EXTENDED_PATTERN = re.compile(
+    r"(?<![\w.+#-])(?:"
+    + "|".join(re.escape(item) for item in sorted(EXTENDED_TECHNOLOGIES, key=len, reverse=True))
+    + r")(?![\w+#-])",
+    re.IGNORECASE,
+)
+EXTENDED_CANONICAL = {item.casefold(): item for item in EXTENDED_TECHNOLOGIES}
+
 
 class Evidence(BaseModel):
     page: int = Field(ge=1)

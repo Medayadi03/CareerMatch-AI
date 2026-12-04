@@ -2,6 +2,14 @@
 
 Actualisation : les sous-étapes texte, qualité, extraction structurée et mesures ont été autorisées. Le pipeline local dispose maintenant d'une baseline par règles, de tests et d'un microbenchmark ; profil sémantique complet, ESCO, retrieval et scoring restent à développer. Voir DOCUMENT_PIPELINE.md pour la progression pédagogique.
 
+Point au 1er décembre 2026 :
+
+- extraction du CV par LLM local vérifiée et mesurée ;
+- extraction d'offre (phase 2) implémentée et mesurée (OFFER_EXTRACTION.md) ;
+- matching CV ↔ offre, score déterministe et avis recruteur vérifié (phase 3), implémentés et
+  mesurés le 2 décembre 2026 (MATCHING.md) ;
+- prochaine étape proposée : orchestration LangGraph (phase 4), à valider.
+
 Chaque étape nécessite validation explicite avant la suivante. Le calendrier est une estimation, pas un engagement de toutes les options.
 
 | Phase | Jours | Résultat et critère de sortie |

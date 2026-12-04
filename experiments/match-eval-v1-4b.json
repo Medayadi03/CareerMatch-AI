@@ -1,0 +1,668 @@
+{
+  "taxonomy": "skills-v2",
+  "prompt_version": "recruiter-v2",
+  "model": "qwen3:4b-instruct",
+  "python": "3.12.12",
+  "summary": {
+    "top1_accuracy": "4/5",
+    "top1": {
+      "cv06-en-ml-subsections-current": "of03-fr-analyst-inline-labels",
+      "cv03-en-software": "of02-en-backend-nice-to-have",
+      "cv09-fr-bi-associatif": "of03-fr-analyst-inline-labels",
+      "cv08-en-cloud-certs": "of04-fr-devops-paragraph",
+      "cv10-en-security-minimal": "of08-fr-cyber-prerequis"
+    },
+    "mean_score_expected_pair": 54.4,
+    "mean_score_other_pairs": 23.2,
+    "reviews_completed": 22,
+    "reviews": 25,
+    "points_kept_rate": 0.907,
+    "rejection_reasons": {
+      "contradicts_facts": 7,
+      "unsupported_mention": 11,
+      "unknown_fact": 6
+    },
+    "prompt_tokens_mean": 668,
+    "completion_tokens_mean": 639,
+    "latency_ms_mean": 20069
+  },
+  "pairs": [
+    {
+      "cv": "cv06-en-ml-subsections-current",
+      "offer": "of01-fr-ia-sections",
+      "score": 64,
+      "verdict": "bon",
+      "mandatory": {
+        "covered": 3.6,
+        "total": 5
+      },
+      "review_status": "completed",
+      "points_kept": 6,
+      "points_rejected": 0,
+      "summary_rejections": 0,
+      "fact_sheet_chars": 1707,
+      "prompt_tokens": 855,
+      "completion_tokens": 578,
+      "latency_ms": 15347.225,
+      "summary": "Bon alignement avec les domaines clés de l'offre (Deep Learning, Computer Vision), avec des preuves concrètes dans des projets récents. Force : expérience pratique en Deep Learning et Computer Vision via des projets de recherche. Gap : absence de compétences pratiquées en Python, YOLO ou Docker, malgré leur mention dans l'offre.",
+      "rejected": []
+    },
+    {
+      "cv": "cv06-en-ml-subsections-current",
+      "offer": "of02-en-backend-nice-to-have",
+      "score": 36,
+      "verdict": "partiel",
+      "mandatory": {
+        "covered": 2.0,
+        "total": 4
+      },
+      "review_status": "completed",
+      "points_kept": 8,
+      "points_rejected": 4,
+      "summary_rejections": 1,
+      "fact_sheet_chars": 1421,
+      "prompt_tokens": 767,
+      "completion_tokens": 884,
+      "latency_ms": 23791.524,
+      "summary": "Fort en IA, mais manque de compétences fondamentales en backend et DevOps. Il doit développer rapidement des projets pratiques pour démontrer des compétences en Java/Kotlin et en infrastructure.",
+      "rejected": [
+        {
+          "section": "summary",
+          "text": "Le candidat répond partiellement aux exigences techniques, avec une maîtrise de SQL mais une absence totale en Java, Kotlin, Kafka, Kubernetes et Helm.",
+          "reason": "contradicts_facts"
+        },
+        {
+          "section": "gaps",
+          "text": "PostgreSQL non pratiqué ; SQL Server est un outil proche, mais pas équivalent à PostgreSQL.",
+          "reason": "contradicts_facts"
+        },
+        {
+          "section": "advice",
+          "text": "Apprendre Java et Kotlin via un projet pratique (ex. : microservice en Go ou Java avec Spring Boot) pour démontrer une maîtrise concrète. Présenter ce projet dans un portfolio ou un CV avec un lien cl",
+          "reason": "unsupported_mention"
+        },
+        {
+          "section": "advice",
+          "text": "Explorer Kubernetes et Helm en construisant un déploiement simple (ex. : Docker + Kubernetes sur local ou cloud) et le présenter comme une expérience en DevOps. Cela montre une capacité à s'adapter à ",
+          "reason": "unsupported_mention"
+        },
+        {
+          "section": "interview_questions",
+          "text": "Pouvez-vous décrire une situation où vous avez déployé un service avec un outil comme Docker ou Kubernetes ?",
+          "reason": "unsupported_mention"
+        }
+      ]
+    },
+    {
+      "cv": "cv06-en-ml-subsections-current",
+      "offer": "of03-fr-analyst-inline-labels",
+      "score": 69,
+      "verdict": "bon",
+      "mandatory": {
+        "covered": 3.5,
+        "total": 5
+      },
+      "review_status": "completed",
+      "points_kept": 12,
+      "points_rejected": 1,
+      "summary_rejections": 0,
+      "fact_sheet_chars": 1433,
+      "prompt_tokens": 788,
+      "completion_tokens": 763,
+      "latency_ms": 27053.947,
+      "summary": "Bon alignement avec les exigences de base, notamment en SQL et en analyse de données. Fort point fort : expérience pratique en SQL et en outils de BI (Tableau). Gaps majeurs : absence de compétences en Power BI, Excel, Python et DAX.",
+      "rejected": [
+        {
+          "section": "advice",
+          "text": "Étudier les bases de Python (ex : pandas, NumPy) en 1 semaine pour un projet simple d'analyse de données, puis le mentionner dans un portfolio.",
+          "reason": "unsupported_mention"
+        }
+      ]
+    },
+    {
+      "cv": "cv06-en-ml-subsections-current",
+      "offer": "of04-fr-devops-paragraph",
+      "score": 15,
+      "verdict": "faible",
+      "mandatory": {
+        "covered": 1.0,
+        "total": 5
+      },
+      "review_status": "completed",
+      "points_kept": 6,
+      "points_rejected": 1,
+      "summary_rejections": 0,
+      "fact_sheet_chars": 838,
+      "prompt_tokens": 580,
+      "completion_tokens": 581,
+      "latency_ms": 16993.745,
+      "summary": "Le candidat ne maîtrise pas les outils obligatoires de DevOps (Linux, Git, Jenkins, GitLab CI, Terraform). Forte compétence en anglais (C1) et expérience professionnelle, mais sans preuves de pratique en DevOps. Absence totale de compétences pratiquées dans les domaines exigés, ce qui rend l'alignement critique.",
+      "rejected": [
+        {
+          "section": "gaps",
+          "text": "Absence de compétences pratiquées en Linux, Git, Jenkins, GitLab CI et Terraform. Ces outils sont obligatoires pour l'offre et non déclarés ni pratiqués dans le CV.",
+          "reason": "unknown_fact"
+        }
+      ]
+    },
+    {
+      "cv": "cv06-en-ml-subsections-current",
+      "offer": "of08-fr-cyber-prerequis",
+      "score": 0,
+      "verdict": "faible",
+      "mandatory": {
+        "covered": 0.0,
+        "total": 3
+      },
+      "review_status": "completed",
+      "points_kept": 7,
+      "points_rejected": 1,
+      "summary_rejections": 0,
+      "fact_sheet_chars": 957,
+      "prompt_tokens": 626,
+      "completion_tokens": 642,
+      "latency_ms": 14105.807,
+      "summary": "Le candidat ne répond pas aux exigences obligatoires de cybersécurité, TCP/IP, Linux ou Python. Forte expérience en IA, mais sans lien avec les compétences requises pour le poste. Aucune preuve de pratique dans les outils ou domaines clés de l'offre.",
+      "rejected": [
+        {
+          "section": "gaps",
+          "text": "Absence totale des compétences obligatoires : cybersécurité, TCP/IP, Linux, CEH, Python. Aucune preuve de pratique ou d'expérience dans ces domaines.",
+          "reason": "unknown_fact"
+        }
+      ]
+    },
+    {
+      "cv": "cv03-en-software",
+      "offer": "of01-fr-ia-sections",
+      "score": 34,
+      "verdict": "faible",
+      "mandatory": {
+        "covered": 2.0,
+        "total": 5
+      },
+      "review_status": "completed",
+      "points_kept": 8,
+      "points_rejected": 0,
+      "summary_rejections": 0,
+      "fact_sheet_chars": 1265,
+      "prompt_tokens": 734,
+      "completion_tokens": 618,
+      "latency_ms": 17171.331,
+      "summary": "Faible alignement avec les exigences obligatoires : absence de compétences pratiquées en Python, Deep Learning et Computer Vision. Forte base en DevOps et langues, mais manque de projet concret dans les domaines clés de l'offre. Gap majeur : aucune preuve de pratique en vision par ordinateur ou deep learning, malgré la demande explicite.",
+      "rejected": []
+    },
+    {
+      "cv": "cv03-en-software",
+      "offer": "of02-en-backend-nice-to-have",
+      "score": 49,
+      "verdict": "partiel",
+      "mandatory": {
+        "covered": 1.9,
+        "total": 4
+      },
+      "review_status": "completed",
+      "points_kept": 9,
+      "points_rejected": 1,
+      "summary_rejections": 2,
+      "fact_sheet_chars": 1495,
+      "prompt_tokens": 788,
+      "completion_tokens": 825,
+      "latency_ms": 16065.624,
+      "summary": "Le manque d’un master et d’expérience en DevOps/Cloud (Kubernetes, Helm) constitue un gap majeur dans la formation requise.",
+      "rejected": [
+        {
+          "section": "summary",
+          "text": "Le candidat répond partiellement aux exigences techniques, avec des compétences pratiquées en Go et PostgreSQL, mais manque de connaissances en Kotlin, SQL, Kafka, Kubernetes et Helm.",
+          "reason": "contradicts_facts"
+        },
+        {
+          "section": "summary",
+          "text": "Fortes preuves de pratique en backend (Go, PostgreSQL), mais les outils obligatoires ou facultatifs sont absents ou déclarés sans preuve.",
+          "reason": "contradicts_facts"
+        },
+        {
+          "section": "advice",
+          "text": "Apprendre Kotlin via un projet pratique (ex : microservice simple avec Spring Boot) et compléter la maîtrise de SQL avec une base de données réelle (ex : exercice sur PostgreSQL).",
+          "reason": "unsupported_mention"
+        }
+      ]
+    },
+    {
+      "cv": "cv03-en-software",
+      "offer": "of03-fr-analyst-inline-labels",
+      "score": 38,
+      "verdict": "partiel",
+      "mandatory": {
+        "covered": 2.0,
+        "total": 5
+      },
+      "review_status": "completed",
+      "points_kept": 8,
+      "points_rejected": 2,
+      "summary_rejections": 0,
+      "fact_sheet_chars": 1173,
+      "prompt_tokens": 700,
+      "completion_tokens": 721,
+      "latency_ms": 18199.109,
+      "summary": "Le candidat manque de compétences obligatoires en SQL, Power BI et Excel, malgré une formation solide en informatique. Force : expérience pratique en bases de données et langages de programmation, pertinente pour l'analyse de données. Gap : absence de preuves d'utilisation de Power BI, Excel ou DAX dans un projet ou contexte professionnel.",
+      "rejected": [
+        {
+          "section": "advice",
+          "text": "Apprendre SQL, Power BI et Excel de manière pratique (ex : projet sur une base de données ou tableau de bord) pour répondre aux exigences obligatoires. Présenter ces compétences dans un projet de fin ",
+          "reason": "unsupported_mention"
+        },
+        {
+          "section": "advice",
+          "text": "Apprendre DAX via un projet concret (ex : tableau de bord Power BI avec formules DAX) pour montrer une maîtrise appliquée.",
+          "reason": "unsupported_mention"
+        }
+      ]
+    },
+    {
+      "cv": "cv03-en-software",
+      "offer": "of04-fr-devops-paragraph",
+      "score": 34,
+      "verdict": "faible",
+      "mandatory": {
+        "covered": 1.6,
+        "total": 5
+      },
+      "review_status": "completed",
+      "points_kept": 10,
+      "points_rejected": 1,
+      "summary_rejections": 0,
+      "fact_sheet_chars": 953,
+      "prompt_tokens": 615,
+      "completion_tokens": 775,
+      "latency_ms": 20140.016,
+      "summary": "Faible alignement avec les exigences obligatoires : absence de compétences pratiquées en Jenkins, GitLab CI, Linux et Git. Forte base académique et expérience en stages, mais manque de preuves concrètes en DevOps. Les outils proches (GitHub Actions) ne remplacent pas les outils obligatoires, et leur absence en pratique est un point critique.",
+      "rejected": [
+        {
+          "section": "gaps",
+          "text": "Absence de compétence pratiquée en Linux ou Git. Ces outils sont obligatoires et non déclarés dans le CV.",
+          "reason": "unknown_fact"
+        }
+      ]
+    },
+    {
+      "cv": "cv03-en-software",
+      "offer": "of08-fr-cyber-prerequis",
+      "score": 4,
+      "verdict": "faible",
+      "mandatory": {
+        "covered": 0.0,
+        "total": 3
+      },
+      "review_status": "fallback",
+      "points_kept": 3,
+      "points_rejected": 0,
+      "summary_rejections": 0,
+      "fact_sheet_chars": 954,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "latency_ms": 18944.463,
+      "summary": "Score 4/100, verdict « faible » : obligatoires couvertes 0.0/3.",
+      "rejected": []
+    },
+    {
+      "cv": "cv09-fr-bi-associatif",
+      "offer": "of01-fr-ia-sections",
+      "score": 36,
+      "verdict": "partiel",
+      "mandatory": {
+        "covered": 2.6,
+        "total": 5
+      },
+      "review_status": "completed",
+      "points_kept": 7,
+      "points_rejected": 0,
+      "summary_rejections": 0,
+      "fact_sheet_chars": 1185,
+      "prompt_tokens": 704,
+      "completion_tokens": 713,
+      "latency_ms": 18108.164,
+      "summary": "Le candidat répond à l'obligatoire linguistique et académique, mais manque de compétences pratiquées en Deep Learning, Computer Vision et Docker. Forte base en Business Intelligence, mais absence de projet concret dans les domaines techniques de l'offre (vision par ordinateur, deep learning). Le manque de compétences en outils clés (YOLO, Docker, OpenCV) est critique : il faut un projet personnel pour compenser.",
+      "rejected": []
+    },
+    {
+      "cv": "cv09-fr-bi-associatif",
+      "offer": "of02-en-backend-nice-to-have",
+      "score": 23,
+      "verdict": "faible",
+      "mandatory": {
+        "covered": 1.0,
+        "total": 4
+      },
+      "review_status": "fallback",
+      "points_kept": 3,
+      "points_rejected": 0,
+      "summary_rejections": 0,
+      "fact_sheet_chars": 1213,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "latency_ms": 19310.633,
+      "summary": "Score 23/100, verdict « faible » : obligatoires couvertes 1.0/4.",
+      "rejected": []
+    },
+    {
+      "cv": "cv09-fr-bi-associatif",
+      "offer": "of03-fr-analyst-inline-labels",
+      "score": 68,
+      "verdict": "bon",
+      "mandatory": {
+        "covered": 3.0,
+        "total": 5
+      },
+      "review_status": "completed",
+      "points_kept": 7,
+      "points_rejected": 0,
+      "summary_rejections": 1,
+      "fact_sheet_chars": 1272,
+      "prompt_tokens": 741,
+      "completion_tokens": 550,
+      "latency_ms": 14215.491,
+      "summary": "Force : utilisation concrète de Power BI et DAX dans un projet RH (2024). Gap : aucune preuve de pratique de SQL ou d'Excel, malgré des déclarations en compétence.",
+      "rejected": [
+        {
+          "section": "summary",
+          "text": "Bon alignement sur les compétences de BI (Power BI, DAX), mais absence de pratique de SQL et d'Excel, deux exigences obligatoires.",
+          "reason": "contradicts_facts"
+        }
+      ]
+    },
+    {
+      "cv": "cv09-fr-bi-associatif",
+      "offer": "of04-fr-devops-paragraph",
+      "score": 15,
+      "verdict": "faible",
+      "mandatory": {
+        "covered": 1.0,
+        "total": 5
+      },
+      "review_status": "completed",
+      "points_kept": 8,
+      "points_rejected": 1,
+      "summary_rejections": 0,
+      "fact_sheet_chars": 736,
+      "prompt_tokens": 552,
+      "completion_tokens": 700,
+      "latency_ms": 22007.804,
+      "summary": "Faible alignement avec les exigences techniques obligatoires (Linux, Git, Jenkins, GitLab CI, Terraform). Forte compétence en anglais B2 et formation en Business Intelligence, mais sans preuve de pratique en DevOps. Absence totale de compétences pratiquées en outils DevOps, malgré la déclaration de formation en BI.",
+      "rejected": [
+        {
+          "section": "gaps",
+          "text": "Absence totale de compétences en Linux, Git, Jenkins, GitLab CI et Terraform, même déclarées dans les exigences. Aucune preuve de pratique.",
+          "reason": "unknown_fact"
+        }
+      ]
+    },
+    {
+      "cv": "cv09-fr-bi-associatif",
+      "offer": "of08-fr-cyber-prerequis",
+      "score": 5,
+      "verdict": "faible",
+      "mandatory": {
+        "covered": 0.0,
+        "total": 3
+      },
+      "review_status": "completed",
+      "points_kept": 6,
+      "points_rejected": 0,
+      "summary_rejections": 0,
+      "fact_sheet_chars": 900,
+      "prompt_tokens": 612,
+      "completion_tokens": 533,
+      "latency_ms": 13776.648,
+      "summary": "Le candidat ne répond pas aux exigences obligatoires de cybersécurité (TCP/IP, Linux, CEH). Ses compétences en Python sont une seule preuve de compétence déclarée, pas pratiquée. Le niveau de formation (Bac+5 en cybersécurité) est inadapté à son parcours en Business Intelligence.",
+      "rejected": []
+    },
+    {
+      "cv": "cv08-en-cloud-certs",
+      "offer": "of01-fr-ia-sections",
+      "score": 16,
+      "verdict": "faible",
+      "mandatory": {
+        "covered": 0.6,
+        "total": 5
+      },
+      "review_status": "completed",
+      "points_kept": 11,
+      "points_rejected": 0,
+      "summary_rejections": 0,
+      "fact_sheet_chars": 1358,
+      "prompt_tokens": 767,
+      "completion_tokens": 861,
+      "latency_ms": 19731.826,
+      "summary": "Le candidat ne répond pas aux exigences obligatoires en Deep Learning, Computer Vision ou langues, ce qui justifie un score faible. Forte base en DevOps et Python, mais manque de compétences clés dans les domaines demandés. Les lacunes en langues et en vision par ordinateur sont critiques et doivent être comblées avant une candidature sérieuse.",
+      "rejected": []
+    },
+    {
+      "cv": "cv08-en-cloud-certs",
+      "offer": "of02-en-backend-nice-to-have",
+      "score": 18,
+      "verdict": "faible",
+      "mandatory": {
+        "covered": 0.0,
+        "total": 4
+      },
+      "review_status": "completed",
+      "points_kept": 7,
+      "points_rejected": 1,
+      "summary_rejections": 0,
+      "fact_sheet_chars": 1254,
+      "prompt_tokens": 2133,
+      "completion_tokens": 1365,
+      "latency_ms": 29871.432,
+      "summary": "Le candidat ne répond pas aux exigences obligatoires (Java, Kotlin, SQL, anglais). Fortes compétences en DevOps et backend pratiquées dans un environnement personnel. Manque de compétences fondamentales en langages et bases de données demandés.",
+      "rejected": [
+        {
+          "section": "advice",
+          "text": "Apprendre Java, Kotlin et SQL en 3 mois via des projets pratiques (ex : microservice en Java avec Spring Boot, base de données PostgreSQL). Présenter ces apprentissages dans un projet de stage ou un é",
+          "reason": "unsupported_mention"
+        }
+      ]
+    },
+    {
+      "cv": "cv08-en-cloud-certs",
+      "offer": "of03-fr-analyst-inline-labels",
+      "score": 4,
+      "verdict": "faible",
+      "mandatory": {
+        "covered": 0.0,
+        "total": 5
+      },
+      "review_status": "completed",
+      "points_kept": 8,
+      "points_rejected": 1,
+      "summary_rejections": 0,
+      "fact_sheet_chars": 1201,
+      "prompt_tokens": 702,
+      "completion_tokens": 711,
+      "latency_ms": 18140.135,
+      "summary": "Le candidat ne répond pas aux exigences obligatoires (SQL, Power BI, Excel, langues) et n’a pas d’expérience suffisante en analyse de données. Seule compétence déclarée est Python (scripting), mais sans preuve de pratique dans l’analyse de données. Il manque totalement les outils et compétences clés de l’offre, avec une absence de preuves de pratique.",
+      "rejected": [
+        {
+          "section": "advice",
+          "text": "Mettre en avant les 3 mois d'expérience en analyse de données (stages) avec des exemples concrets (ex : rapport, tableau, analyse de ventes).",
+          "reason": "unsupported_mention"
+        }
+      ]
+    },
+    {
+      "cv": "cv08-en-cloud-certs",
+      "offer": "of04-fr-devops-paragraph",
+      "score": 48,
+      "verdict": "partiel",
+      "mandatory": {
+        "covered": 1.5,
+        "total": 5
+      },
+      "review_status": "completed",
+      "points_kept": 11,
+      "points_rejected": 0,
+      "summary_rejections": 1,
+      "fact_sheet_chars": 1037,
+      "prompt_tokens": 681,
+      "completion_tokens": 878,
+      "latency_ms": 18807.502,
+      "summary": "Fortes compétences en GitLab CI et Terraform dans un contexte professionnel, mais avec des lacunes critiques en outils fondamentaux comme Linux et Git. Il doit démontrer une maîtrise de l'anglais et compléter les compétences manquantes avec des exemples concrets dans un projet ou un stage.",
+      "rejected": [
+        {
+          "section": "summary",
+          "text": "Le candidat répond partiellement aux exigences obligatoires, avec une preuve pratique de GitLab CI et Terraform, mais manque de preuves pour Linux, Git et Jenkins.",
+          "reason": "contradicts_facts"
+        }
+      ]
+    },
+    {
+      "cv": "cv08-en-cloud-certs",
+      "offer": "of08-fr-cyber-prerequis",
+      "score": 10,
+      "verdict": "faible",
+      "mandatory": {
+        "covered": 0.0,
+        "total": 3
+      },
+      "review_status": "completed",
+      "points_kept": 8,
+      "points_rejected": 1,
+      "summary_rejections": 0,
+      "fact_sheet_chars": 982,
+      "prompt_tokens": 640,
+      "completion_tokens": 666,
+      "latency_ms": 14802.592,
+      "summary": "Le candidat ne répond pas aux exigences obligatoires de cybersécurité (TCP/IP, Linux, CEH). Force : expérience pratique en Linux et en DevOps, mais sans lien direct à la cybersécurité. Gap majeur : absence de compétences fondamentales en cybersécurité déclarées ou pratiquées.",
+      "rejected": [
+        {
+          "section": "gaps",
+          "text": "Absence de compétences en cybersécurité fondamentales (TCP/IP, Linux) déclarées ou pratiquées dans le CV.",
+          "reason": "unknown_fact"
+        }
+      ]
+    },
+    {
+      "cv": "cv10-en-security-minimal",
+      "offer": "of01-fr-ia-sections",
+      "score": 29,
+      "verdict": "faible",
+      "mandatory": {
+        "covered": 1.6,
+        "total": 5
+      },
+      "review_status": "completed",
+      "points_kept": 7,
+      "points_rejected": 1,
+      "summary_rejections": 0,
+      "fact_sheet_chars": 1314,
+      "prompt_tokens": 742,
+      "completion_tokens": 639,
+      "latency_ms": 16212.566,
+      "summary": "Faible alignement avec les exigences techniques : absence de compétences en Deep Learning, Computer Vision et YOLO. Forte base en programmation et en cybersécurité, mais sans expérience en vision par ordinateur ni en langues. Gap majeur : langue française non déclarée, et absence totale de projet en vision par ordinateur.",
+      "rejected": [
+        {
+          "section": "gaps",
+          "text": "Absence de compétences en Deep Learning et en Computer Vision, même si des outils proches (OpenCV, Docker) sont pratiqués. Aucune expérience en YOLO ou en vision par ordinateur.",
+          "reason": "contradicts_facts"
+        }
+      ]
+    },
+    {
+      "cv": "cv10-en-security-minimal",
+      "offer": "of02-en-backend-nice-to-have",
+      "score": 23,
+      "verdict": "faible",
+      "mandatory": {
+        "covered": 1.0,
+        "total": 4
+      },
+      "review_status": "completed",
+      "points_kept": 9,
+      "points_rejected": 1,
+      "summary_rejections": 0,
+      "fact_sheet_chars": 1176,
+      "prompt_tokens": 684,
+      "completion_tokens": 669,
+      "latency_ms": 14138.543,
+      "summary": "Le candidat ne répond pas aux exigences techniques obligatoires (Java, Kotlin, SQL, bases de données). Ses compétences en backend et en machine learning sont déclarées, mais sans preuve pratique dans les outils demandés. Il manque des compétences clés en DevOps et data engineering, même si Docker est pratiqué.",
+      "rejected": [
+        {
+          "section": "advice",
+          "text": "Apprendre Java, Kotlin et SQL de manière pratique (ex : projet sur GitHub avec une base de données SQL et une API en Java/Kotlin).",
+          "reason": "unsupported_mention"
+        }
+      ]
+    },
+    {
+      "cv": "cv10-en-security-minimal",
+      "offer": "of03-fr-analyst-inline-labels",
+      "score": 21,
+      "verdict": "faible",
+      "mandatory": {
+        "covered": 1.0,
+        "total": 5
+      },
+      "review_status": "completed",
+      "points_kept": 8,
+      "points_rejected": 1,
+      "summary_rejections": 0,
+      "fact_sheet_chars": 1231,
+      "prompt_tokens": 712,
+      "completion_tokens": 748,
+      "latency_ms": 15611.091,
+      "summary": "Le candidat ne répond pas aux exigences obligatoires en outils (SQL, Power BI, Excel) ni en français, ce qui limite fortement son alignement avec l'offre. Ses compétences en Python sont déclarées mais non prouvées dans un contexte d'analyse de données, ce qui constitue une faible preuve de compétence transférable. Il manque une preuve concrète de pratique dans les domaines d'analyse de données et de BI, malgré une formation en ingénierie.",
+      "rejected": [
+        {
+          "section": "advice",
+          "text": "Apprendre SQL, Power BI et Excel de manière pratique (ex : projet sur une base de données ou tableau de bord) pour répondre aux exigences obligatoires. Présenter ces compétences dans un projet ou un m",
+          "reason": "unsupported_mention"
+        }
+      ]
+    },
+    {
+      "cv": "cv10-en-security-minimal",
+      "offer": "of04-fr-devops-paragraph",
+      "score": 35,
+      "verdict": "partiel",
+      "mandatory": {
+        "covered": 1.0,
+        "total": 5
+      },
+      "review_status": "completed",
+      "points_kept": 7,
+      "points_rejected": 1,
+      "summary_rejections": 0,
+      "fact_sheet_chars": 827,
+      "prompt_tokens": 581,
+      "completion_tokens": 547,
+      "latency_ms": 19118.373,
+      "summary": "Le candidat ne maîtrise pas les outils obligatoires (Linux, Git, Jenkins, GitLab CI, Terraform). Force : anglais B2 et expérience avec Docker (domaine proche). Gap majeur : absence de compétences pratiquées en DevOps fondamentales.",
+      "rejected": [
+        {
+          "section": "gaps",
+          "text": "Absence de compétences pratiquées en Linux, Git, Jenkins, GitLab CI et Terraform. Ces outils sont obligatoires et non déclarés dans le CV.",
+          "reason": "unknown_fact"
+        }
+      ]
+    },
+    {
+      "cv": "cv10-en-security-minimal",
+      "offer": "of08-fr-cyber-prerequis",
+      "score": 43,
+      "verdict": "partiel",
+      "mandatory": {
+        "covered": 0.8,
+        "total": 3
+      },
+      "review_status": "fallback",
+      "points_kept": 2,
+      "points_rejected": 0,
+      "summary_rejections": 0,
+      "fact_sheet_chars": 1239,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "latency_ms": 60049.573,
+      "summary": "Score 43/100, verdict « partiel » : obligatoires couvertes 0.8/3.",
+      "rejected": []
+    }
+  ]
+}

@@ -25,6 +25,48 @@ Les analyses sont gardées **en mémoire seulement** :
 
 La route historique `/api/v1/documents/analyze` reste disponible.
 
+## Analyser une offre
+
+1. Dans Swagger, groupe **offers**, ouvrir **POST /api/v1/offers/extract**.
+2. Choisir `source_type` :
+   - **texte** : coller l'offre dans `text` et laisser `file` vide ;
+   - **pdf** : choisir le fichier dans `file` et laisser `text` vide.
+   - **image** : choisir la capture (PNG, JPEG ou WebP, par exemple une offre LinkedIn) dans
+     `file` et laisser `text` vide. L'image est lue par OCR (environ 2 s, 0 token) ;
+     `details_url` montre ensuite `ocr.mean_confidence` et `ocr.corrections`.
+
+   Cliquer ensuite sur **Execute**. Le traitement est le même pour les deux types, et la
+   réponse rappelle `source_type`.
+3. Lire les six listes : `mandatory_skills`, `preferred_skills`, `project_technologies`,
+   `education_requirements`, `responsibilities` et `deliverables` (`[]` si l'offre ne dit
+   rien).
+4. Pour comprendre une classification, ouvrir `details_url?ref=<compétence>` : la réponse donne
+   la ligne source et la raison (par exemple `cue: serait un plus` ou `section: preferred`).
+
+Voir OFFER_EXTRACTION.md.
+
+## Comparer un CV et une offre
+
+1. Analyser le CV avec `/cv/extract` et noter son `document_id`.
+2. Analyser l'offre avec `/offers/extract` et noter son `offer_id`.
+3. Dans le groupe **match**, appeler **POST /api/v1/match** avec ce corps :
+   `{"cv_id": "<document_id>", "offer_id": "<offer_id>"}`.
+   Ajouter `"review": false` pour obtenir le calcul sans avis LLM.
+4. Lire dans la réponse :
+   - `score` et ses deux composantes, `requirement_score` et `domain_alignment` ;
+   - `domains` : les domaines de l'offre et ce que le candidat y a pratiqué ;
+   - `skills` : l'état de chaque exigence, avec sa preuve dans le CV ;
+   - `ats` : le filtre ATS v2 sur lequel l'avis s'appuie (éligibilité, scores littéral et
+     normalisé, obligatoires trouvés) ;
+   - `senior` : les signaux du recruteur par expérience ou projet (compétences de l'offre
+     montrées, contribution, profondeur, résultats chiffrés), la cohérence et les liens ;
+   - `review` : l'avis « recruteur senior » ; `review.eligibility` est recopié de l'ATS par
+     le code.
+5. `details_url` donne le rapport ATS complet, la fiche de faits envoyée au modèle et les
+   phrases rejetées.
+
+Voir MATCHING.md.
+
 ## Parcours dans Swagger
 1. Ouvrir http://127.0.0.1:8000/docs.
 2. Dans **documents**, ouvrir **POST /api/v1/documents/analyze**.

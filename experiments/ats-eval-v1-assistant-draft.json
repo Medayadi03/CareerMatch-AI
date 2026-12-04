@@ -1,0 +1,28 @@
+{
+  "corpus": "ats-eval-v1",
+  "summary": {
+    "annotator": "assistant-draft",
+    "cases": 8,
+    "terms": 26,
+    "lexical_accuracy": 1.0,
+    "normalized_accuracy": 1.0,
+    "normalized": {
+      "tp": 20,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "eligibility_accuracy": 1.0,
+    "language_errors": {
+      "tp": 5,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    }
+  },
+  "disagreements": []
+}

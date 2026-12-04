@@ -2,6 +2,7 @@ from typing import Annotated, Literal
 
 from fastapi import APIRouter, File, HTTPException, Query, Request, Response, UploadFile
 from starlette.concurrency import run_in_threadpool
+from starlette.datastructures import UploadFile as StarletteUploadFile
 
 from app.core.config import Settings
 from app.documents.models import ParsingLimits
@@ -14,7 +15,7 @@ router = APIRouter(prefix="/api/v1/documents", tags=["documents"])
 
 
 async def parse_upload(
-    request: Request, file: UploadFile, mode: Literal["rules", "hybrid"]
+    request: Request, file: StarletteUploadFile, mode: Literal["rules", "hybrid"]
 ) -> ResumeAnalysis:
     """Bounded upload, then parsing in the isolated worker (shared by every PDF route)."""
     settings: Settings = request.app.state.settings

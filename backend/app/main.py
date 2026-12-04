@@ -5,14 +5,20 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.api.ats import router as ats_router
 from app.api.cv import router as cv_router
 from app.api.documents import router as documents_router
 from app.api.health import router
+from app.api.match import MatchAnalysis
+from app.api.match import router as match_router
+from app.api.offers import router as offers_router
 from app.core.config import Settings
 from app.core.logging import configure_logging
 from app.core.upload_limits import DocumentUploadLimits
+from app.extraction.models import LlmExtraction
 from app.extraction.store import AnalysisStore
 from app.llm.routing import router_from_settings
+from app.offers.models import OfferExtraction
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -34,7 +40,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     application.state.ready = False
     application.state.settings = settings
     application.state.llm = router_from_settings(settings)
-    application.state.analyses = AnalysisStore(
+    application.state.analyses = AnalysisStore[LlmExtraction](
+        settings.result_store_entries, settings.result_store_ttl_seconds
+    )
+    application.state.offers = AnalysisStore[OfferExtraction](
+        settings.result_store_entries, settings.result_store_ttl_seconds
+    )
+    application.state.matches = AnalysisStore[MatchAnalysis](
         settings.result_store_entries, settings.result_store_ttl_seconds
     )
     application.add_middleware(
@@ -53,6 +65,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     application.include_router(router)
     application.include_router(documents_router)
     application.include_router(cv_router)
+    application.include_router(offers_router)
+    application.include_router(match_router)
+    application.include_router(ats_router)
     return application
 
 

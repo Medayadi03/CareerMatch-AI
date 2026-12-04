@@ -1,0 +1,176 @@
+{
+  "corpus": "offer-eval-v2",
+  "offer_count": 6,
+  "model": "qwen3:4b-instruct",
+  "python": "3.12.12",
+  "summary": {
+    "mandatory": {
+      "tp": 23,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "optional": {
+      "tp": 7,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "mentioned": {
+      "tp": 12,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "any": {
+      "tp": 42,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "header": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "constraints": {
+      "tp": 8,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "deliverables": {
+      "tp": 6,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "years_accuracy": 1.0,
+    "trap_rate": 0.0,
+    "traps_extracted": 0,
+    "traps_total": 34,
+    "education_presence_accuracy": 1.0,
+    "wall_ms_mean": 8563.0,
+    "prompt_tokens_mean": 1343.0,
+    "completion_tokens_mean": 340.2
+  },
+  "per_offer": [
+    {
+      "id": "ov01-fr-generic-fragments",
+      "status": "completed",
+      "wall_ms": 10268.277,
+      "llm_calls": 3,
+      "prompt_tokens": 1441,
+      "completion_tokens": 369,
+      "rejected_values": 5,
+      "lexicon_additions": 0,
+      "f1": {
+        "mandatory": 1.0,
+        "optional": 1.0,
+        "mentioned": 1.0,
+        "any": 1.0
+      },
+      "errors": {}
+    },
+    {
+      "id": "ov02-en-constraints-stack",
+      "status": "completed",
+      "wall_ms": 9403.166,
+      "llm_calls": 4,
+      "prompt_tokens": 1695,
+      "completion_tokens": 369,
+      "rejected_values": 6,
+      "lexicon_additions": 0,
+      "f1": {
+        "mandatory": 1.0,
+        "optional": 1.0,
+        "mentioned": 1.0,
+        "any": 1.0
+      },
+      "errors": {}
+    },
+    {
+      "id": "ov03-fr-synonyms-translations",
+      "status": "completed",
+      "wall_ms": 8694.745,
+      "llm_calls": 3,
+      "prompt_tokens": 1327,
+      "completion_tokens": 364,
+      "rejected_values": 1,
+      "lexicon_additions": 0,
+      "f1": {
+        "mandatory": 1.0,
+        "optional": 1.0,
+        "mentioned": 1.0,
+        "any": 1.0
+      },
+      "errors": {}
+    },
+    {
+      "id": "ov04-fr-paragraph-deliverables",
+      "status": "completed",
+      "wall_ms": 6483.916,
+      "llm_calls": 2,
+      "prompt_tokens": 936,
+      "completion_tokens": 259,
+      "rejected_values": 2,
+      "lexicon_additions": 1,
+      "f1": {
+        "mandatory": 1.0,
+        "optional": 1.0,
+        "mentioned": 1.0,
+        "any": 1.0
+      },
+      "errors": {}
+    },
+    {
+      "id": "ov05-en-generic-soft",
+      "status": "completed",
+      "wall_ms": 7855.811,
+      "llm_calls": 3,
+      "prompt_tokens": 1305,
+      "completion_tokens": 321,
+      "rejected_values": 7,
+      "lexicon_additions": 0,
+      "f1": {
+        "mandatory": 1.0,
+        "optional": 1.0,
+        "mentioned": 1.0,
+        "any": 1.0
+      },
+      "errors": {}
+    },
+    {
+      "id": "ov06-fr-dedup-levels",
+      "status": "completed",
+      "wall_ms": 8672.071,
+      "llm_calls": 3,
+      "prompt_tokens": 1354,
+      "completion_tokens": 359,
+      "rejected_values": 2,
+      "lexicon_additions": 1,
+      "f1": {
+        "mandatory": 1.0,
+        "optional": 1.0,
+        "mentioned": 1.0,
+        "any": 1.0
+      },
+      "errors": {}
+    }
+  ]
+}

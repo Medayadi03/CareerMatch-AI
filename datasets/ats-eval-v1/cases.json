@@ -1,0 +1,234 @@
+{
+  "corpus": "ats-eval-v1",
+  "note": "Synthetic CV results (as /cv/extract returns them) paired with synthetic offers. Gold labels answer, for each offer term: is it written literally in the CV (lexical) and is the same skill present under any wording (normalized); then the expected eligibility status and the real language errors of the CV text. Fictitious people and companies only.",
+  "annotator": "assistant-draft",
+  "review": "Labels drafted by the assistant on 2026-12-03 from the guidelines below, NOT yet reviewed by a human. Replace 'annotator' with the reviewer's initials once checked; the evaluation script reports which annotator produced the reference.",
+  "guidelines": {
+    "lexical": "true only if the offer's own wording (case ignored) appears in the CV result.",
+    "normalized": "true if the CV result names the same skill: same name, alias (K8s), translation (English/anglais), other spacing (Fast API). A broader or narrower skill does NOT count (Java is not JavaScript; Machine Learning is not Deep Learning).",
+    "eligibility": "non_eligible only on a written gap in a hard criterion (degree level below, dated experience below the minimum, language declared below). Missing information or a missing skill gives a_verifier. eligible when every applicable criterion is met and every mandatory skill is found.",
+    "language_errors": "words of the CV text that a careful French or English reader would correct (spelling or missing accent). Names, brands, acronyms and IT jargon are not errors."
+  },
+  "cases": [
+    {
+      "id": "ae01-alias-spacing",
+      "cv": {
+        "text": "Lina Exemple\nlina@example.com | +216 20 000 001\nFORMATION\nCycle ingénieur en informatique - ENIS-X\nEXPERIENCE\nStagiaire IA - Fictiva, juin 2025 - nov. 2025\nDéveloppement d'un chatbot RAG avec Fast API et Qdrant\nCOMPETENCES\nPython, K8s, Docker\nLANGUES\nAnglais B2",
+        "education": [{"title": "Cycle ingénieur en informatique", "organization": "ENIS-X"}],
+        "experience": [{"title": "Stagiaire IA", "description": "Développement d'un chatbot RAG avec Fast API et Qdrant", "technologies": ["Fast API", "Qdrant"], "start": "2025-06", "end": "2025-11"}],
+        "skills": ["Python", "K8s", "Docker"],
+        "languages": [{"name": "Anglais", "level": "B2", "cefr": "B2"}]
+      },
+      "offer": {
+        "education": "Bac+5 en informatique",
+        "requirements": [
+          {"name": "Python", "category": "technical", "strength": "mandatory"},
+          {"name": "Kubernetes", "category": "technical", "strength": "mandatory"},
+          {"name": "FastAPI", "category": "technical", "strength": "optional"},
+          {"name": "RAG", "category": "technical", "strength": "mandatory"},
+          {"name": "anglais", "category": "language", "strength": "mandatory", "level": "B2"}
+        ]
+      },
+      "gold": {
+        "keywords": {
+          "Python": {"lexical": true, "normalized": true},
+          "Kubernetes": {"lexical": false, "normalized": true},
+          "FastAPI": {"lexical": false, "normalized": true},
+          "RAG": {"lexical": true, "normalized": true},
+          "anglais": {"lexical": true, "normalized": true}
+        },
+        "eligibility": "eligible",
+        "language_errors": []
+      }
+    },
+    {
+      "id": "ae02-translation-absent-skill",
+      "cv": {
+        "text": "Omar Fictif\nomar@example.com | +216 20 000 002\nFORMATION\nMaster en science des données - FSS-X\nPROJETS\nAnalyse de sentiments - traitement automatique du langage avec spaCy\nCOMPETENCES\nPython, apprentissage automatique, SQL\nLANGUES\nEnglish C1, Français natif",
+        "education": [{"title": "Master en science des données", "organization": "FSS-X"}],
+        "projects": [{"title": "Analyse de sentiments", "description": "traitement automatique du langage avec spaCy", "technologies": ["spaCy"]}],
+        "skills": ["Python", "apprentissage automatique", "SQL"],
+        "languages": [{"name": "English", "level": "C1", "cefr": "C1"}, {"name": "Français", "level": "natif", "cefr": "native"}]
+      },
+      "offer": {
+        "education": "Master",
+        "requirements": [
+          {"name": "NLP", "category": "technical", "strength": "mandatory"},
+          {"name": "Machine Learning", "category": "technical", "strength": "mandatory"},
+          {"name": "Docker", "category": "technical", "strength": "mandatory"},
+          {"name": "anglais", "category": "language", "strength": "mandatory", "level": "courant"}
+        ]
+      },
+      "gold": {
+        "keywords": {
+          "NLP": {"lexical": false, "normalized": true},
+          "Machine Learning": {"lexical": false, "normalized": true},
+          "Docker": {"lexical": false, "normalized": false},
+          "anglais": {"lexical": false, "normalized": true}
+        },
+        "eligibility": "a_verifier",
+        "language_errors": []
+      }
+    },
+    {
+      "id": "ae03-java-is-not-javascript",
+      "cv": {
+        "text": "Sara Modele\nsara@example.com | +216 20 000 003\nFORMATION\nLicence en informatique - ISI-X\nPROJETS\nSite vitrine en JavaScript et React\nCOMPETENCES\nJavaScript, React, HTML, CSS",
+        "education": [{"title": "Licence en informatique", "organization": "ISI-X"}],
+        "projects": [{"title": "Site vitrine", "description": "Site vitrine en JavaScript et React", "technologies": ["JavaScript", "React"]}],
+        "skills": ["JavaScript", "React", "HTML", "CSS"],
+        "languages": []
+      },
+      "offer": {
+        "education": "Bac+3",
+        "requirements": [
+          {"name": "Java", "category": "technical", "strength": "mandatory"},
+          {"name": "React", "category": "technical", "strength": "mandatory"},
+          {"name": "R", "category": "technical", "strength": "optional"}
+        ]
+      },
+      "gold": {
+        "keywords": {
+          "Java": {"lexical": false, "normalized": false},
+          "React": {"lexical": true, "normalized": true},
+          "R": {"lexical": false, "normalized": false}
+        },
+        "eligibility": "a_verifier",
+        "language_errors": []
+      }
+    },
+    {
+      "id": "ae04-degree-below",
+      "cv": {
+        "text": "Yassine Essai\nyassine@example.com | +216 20 000 004\nFORMATION\nLicence en génie logiciel - ISET-X\nCOMPETENCES\nPython, Django, PostgreSQL",
+        "education": [{"title": "Licence en génie logiciel", "organization": "ISET-X"}],
+        "skills": ["Python", "Django", "PostgreSQL"],
+        "languages": []
+      },
+      "offer": {
+        "education": "Bac+5 (école d'ingénieur ou master)",
+        "requirements": [
+          {"name": "Python", "category": "technical", "strength": "mandatory"},
+          {"name": "Django", "category": "technical", "strength": "mandatory"}
+        ]
+      },
+      "gold": {
+        "keywords": {
+          "Python": {"lexical": true, "normalized": true},
+          "Django": {"lexical": true, "normalized": true}
+        },
+        "eligibility": "non_eligible",
+        "language_errors": []
+      }
+    },
+    {
+      "id": "ae05-experience-and-language",
+      "cv": {
+        "text": "Ines Demo\nines@example.com | +216 20 000 005\nFORMATION\nDiplôme d'ingénieur en informatique - INSAT-X\nEXPERIENCE\nDéveloppeuse backend - Nordica, sept. 2025 - févr. 2026\nAPI REST avec Spring Boot\nCOMPETENCES\nJava, Spring Boot\nLANGUES\nAnglais B1",
+        "education": [{"title": "Diplôme d'ingénieur en informatique", "organization": "INSAT-X"}],
+        "experience": [{"title": "Développeuse backend", "description": "API REST avec Spring Boot", "technologies": ["Spring Boot"], "start": "2025-09", "end": "2026-02"}],
+        "skills": ["Java", "Spring Boot"],
+        "languages": [{"name": "Anglais", "level": "B1", "cefr": "B1"}]
+      },
+      "offer": {
+        "education": "Bac+5",
+        "experience": "2 ans d'expérience minimum",
+        "experience_years_min": 2,
+        "requirements": [
+          {"name": "Java", "category": "technical", "strength": "mandatory"},
+          {"name": "Spring Boot", "category": "technical", "strength": "mandatory"},
+          {"name": "REST", "category": "technical", "strength": "optional"},
+          {"name": "anglais", "category": "language", "strength": "mandatory", "level": "C1"}
+        ]
+      },
+      "gold": {
+        "keywords": {
+          "Java": {"lexical": true, "normalized": true},
+          "Spring Boot": {"lexical": true, "normalized": true},
+          "REST": {"lexical": true, "normalized": true},
+          "anglais": {"lexical": true, "normalized": true}
+        },
+        "eligibility": "non_eligible",
+        "language_errors": []
+      }
+    },
+    {
+      "id": "ae06-typos-and-jargon",
+      "cv": {
+        "text": "Karim Test\nkarim@example.com | +216 20 000 006\nFORMATION\nCycle ingenieur en informatique - ENSI-X\nPROJETS\nDeveloppement d'un chatbot et amelioration des performences du modele\nHackathon et datathon, application conteneurisée sur Kubernetes\nCOMPETENCES\nPython, Pytorch, Kubernetes",
+        "education": [{"title": "Cycle ingenieur en informatique", "organization": "ENSI-X"}],
+        "projects": [{"title": "Chatbot", "description": "Developpement d'un chatbot et amelioration des performences du modele", "highlights": ["Hackathon et datathon, application conteneurisée sur Kubernetes"], "technologies": ["Kubernetes"]}],
+        "skills": ["Python", "Pytorch", "Kubernetes"],
+        "languages": []
+      },
+      "offer": {
+        "requirements": [
+          {"name": "PyTorch", "category": "technical", "strength": "mandatory"},
+          {"name": "Kubernetes", "category": "technical", "strength": "mandatory"}
+        ]
+      },
+      "gold": {
+        "keywords": {
+          "PyTorch": {"lexical": true, "normalized": true},
+          "Kubernetes": {"lexical": true, "normalized": true}
+        },
+        "eligibility": "eligible",
+        "language_errors": ["ingenieur", "Developpement", "amelioration", "performences", "modele"]
+      }
+    },
+    {
+      "id": "ae07-constraints-and-missing-language",
+      "cv": {
+        "text": "Rania Exemple\nrania@example.com | +216 20 000 007\nFORMATION\nMastère professionnel en cybersécurité - ESPRIT-X\nCOMPETENCES\nLinux, Wireshark, tests d'intrusion",
+        "education": [{"title": "Mastère professionnel en cybersécurité", "organization": "ESPRIT-X"}],
+        "skills": ["Linux", "Wireshark", "tests d'intrusion"],
+        "languages": []
+      },
+      "offer": {
+        "education": "Bac+5",
+        "constraints": ["Permis B souhaité", "Mobilité nationale requise"],
+        "requirements": [
+          {"name": "Linux", "category": "technical", "strength": "mandatory"},
+          {"name": "pentest", "category": "technical", "strength": "mandatory"},
+          {"name": "français", "category": "language", "strength": "mandatory"}
+        ]
+      },
+      "gold": {
+        "keywords": {
+          "Linux": {"lexical": true, "normalized": true},
+          "pentest": {"lexical": false, "normalized": true},
+          "français": {"lexical": false, "normalized": false}
+        },
+        "eligibility": "a_verifier",
+        "language_errors": []
+      }
+    },
+    {
+      "id": "ae08-broader-is-not-equal",
+      "cv": {
+        "text": "Mehdi Fictif\nmehdi@example.com | +216 20 000 008\nFORMATION\nCycle ingénieur en data science - SUP-X\nPROJETS\nClassification d'images avec TensorFlow\nCOMPETENCES\nMachine Learning, TensorFlow, Power-BI",
+        "education": [{"title": "Cycle ingénieur en data science", "organization": "SUP-X"}],
+        "projects": [{"title": "Classification d'images", "description": "Classification d'images avec TensorFlow", "technologies": ["TensorFlow"]}],
+        "skills": ["Machine Learning", "TensorFlow", "Power-BI"],
+        "languages": []
+      },
+      "offer": {
+        "education": "Bac+5",
+        "requirements": [
+          {"name": "Deep Learning", "category": "technical", "strength": "mandatory"},
+          {"name": "PyTorch", "category": "technical", "strength": "optional"},
+          {"name": "Power BI", "category": "technical", "strength": "mandatory"}
+        ]
+      },
+      "gold": {
+        "keywords": {
+          "Deep Learning": {"lexical": false, "normalized": false},
+          "PyTorch": {"lexical": false, "normalized": false},
+          "Power BI": {"lexical": false, "normalized": true}
+        },
+        "eligibility": "a_verifier",
+        "language_errors": []
+      }
+    }
+  ]
+}

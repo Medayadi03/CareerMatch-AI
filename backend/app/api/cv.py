@@ -13,6 +13,7 @@ from app.api.documents import parse_upload
 from app.core.config import Settings
 from app.documents.layout import inspect_layout
 from app.extraction.extractor import extract_with_llm
+from app.extraction.models import LlmExtraction
 from app.extraction.store import AnalysisStore
 from app.extraction.view import CvDetails, CvResult, UnknownRef, build_details, build_result
 from app.llm.routing import CascadeRouter
@@ -61,7 +62,7 @@ async def extract_cv(
     )
     layout = inspect_layout(parsed.document)
     lines = {line.id: line for page in layout.pages for line in page.lines}
-    store: AnalysisStore = request.app.state.analyses
+    store: AnalysisStore[LlmExtraction] = request.app.state.analyses
     document_id = store.put(extraction, lines)
     response.headers["Cache-Control"] = "no-store"
     return build_result(extraction, document_id, f"/api/v1/cv/{document_id}/details")
@@ -88,7 +89,7 @@ async def cv_details(
         str | None, Query(description="Élément à vérifier, copié depuis le résultat")
     ] = None,
 ) -> CvDetails:
-    store: AnalysisStore = request.app.state.analyses
+    store: AnalysisStore[LlmExtraction] = request.app.state.analyses
     stored = store.get(document_id)
     if stored is None:
         raise HTTPException(
@@ -96,7 +97,7 @@ async def cv_details(
             detail={"code": "unknown_analysis", "message": "Analyse inconnue ou expirée."},
         )
     try:
-        details = build_details(stored.extraction, stored.lines, document_id, ref)
+        details = build_details(stored.value, stored.lines, document_id, ref)
     except UnknownRef:
         raise HTTPException(
             404, detail={"code": "unknown_ref", "message": f"Élément introuvable : {ref}"}

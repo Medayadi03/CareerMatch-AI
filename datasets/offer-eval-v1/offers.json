@@ -1,0 +1,203 @@
+{
+  "corpus": "offer-eval-v1",
+  "note": "Synthetic offers (fictitious companies). Formats vary on purpose: headed sections, inline labels, a single paragraph, parenthesised cues, distractor tools in benefits.",
+  "offers": [
+    {
+      "id": "of01-fr-ia-sections",
+      "text": "Stage PFE – Ingénieur Data & IA (H/F)\nOrbitalis – Tunis, Tunisie\nStage de 6 mois, hybride\n\nQui sommes-nous ?\nOrbitalis développe des solutions de vision par ordinateur pour l'industrie.\n\nVos missions :\n- Entraîner des modèles de détection avec PyTorch et OpenCV\n- Industrialiser les pipelines avec Airflow\n- Présenter les résultats aux équipes métier\n\nProfil recherché :\n- Étudiant en dernière année d'école d'ingénieur (Bac+5)\n- Maîtrise de Python\n- Bonnes bases en Deep Learning et en Computer Vision\n- Français et anglais courants\n- Rigueur et curiosité\n\nAtouts :\n- Expérience avec YOLO\n- Connaissance de Docker\n\nAvantages :\n- Gratification, horaires flexibles",
+      "gold": {
+        "title": "Ingénieur Data & IA",
+        "company": "Orbitalis",
+        "location": "Tunis, Tunisie",
+        "contract_type": "Stage",
+        "experience_years_min": null,
+        "mandatory": [
+          "Python",
+          "Deep Learning",
+          "Computer Vision",
+          "français",
+          "anglais",
+          "rigueur",
+          "curiosité"
+        ],
+        "optional": [
+          "YOLO",
+          "Docker"
+        ],
+        "mentioned": [
+          "PyTorch",
+          "OpenCV",
+          "Airflow"
+        ]
+      }
+    },
+    {
+      "id": "of02-en-backend-nice-to-have",
+      "text": "Backend Engineering Intern\nCloudmint – Remote (EU time zones)\nInternship, 6 months\n\nAbout us\nCloudmint builds billing software for small businesses.\n\nWhat you'll do\n- Build REST APIs in Go and PostgreSQL\n- Write tests and review code\n\nRequirements\n- Currently enrolled in a Master's degree in Computer Science\n- Solid knowledge of Java or Kotlin\n- Experience with SQL\n- Fluent English\n- Good communication skills\n\nNice to have\n- Kafka\n- Kubernetes or Helm\n\nWhat we offer\n- MacBook Pro, Slack and Notion subscriptions",
+      "gold": {
+        "title": "Backend Engineering Intern",
+        "company": "Cloudmint",
+        "location": "Remote",
+        "contract_type": "Internship",
+        "experience_years_min": null,
+        "mandatory": [
+          "Java",
+          "Kotlin",
+          "SQL",
+          "English",
+          "communication skills"
+        ],
+        "optional": [
+          "Kafka",
+          "Kubernetes",
+          "Helm"
+        ],
+        "mentioned": [
+          "Go",
+          "PostgreSQL"
+        ]
+      }
+    },
+    {
+      "id": "of03-fr-analyst-inline-labels",
+      "text": "Data Analyst junior – CDI\nGroupe Médina Retail, Sousse\nPoste en CDI à pourvoir dès que possible.\nExpérience : 1 an minimum en analyse de données.\nCompétences requises : SQL, Power BI, Excel\nCompétences appréciées : Python, DAX\nLangues : français et arabe obligatoires, anglais souhaité\nQualités : sens de l'analyse, autonomie",
+      "gold": {
+        "title": "Data Analyst junior",
+        "company": "Groupe Médina Retail",
+        "location": "Sousse",
+        "contract_type": "CDI",
+        "experience_years_min": 1,
+        "mandatory": [
+          "SQL",
+          "Power BI",
+          "Excel",
+          "français",
+          "arabe",
+          "sens de l'analyse",
+          "autonomie"
+        ],
+        "optional": [
+          "Python",
+          "DAX",
+          "anglais"
+        ],
+        "mentioned": []
+      }
+    },
+    {
+      "id": "of04-fr-devops-paragraph",
+      "text": "Alternance – Ingénieur DevOps\nTechnova recrute un alternant DevOps pour son site de Sfax pour une durée de 24 mois. Vous maîtrisez Linux et Git, et vous avez déjà utilisé Jenkins ou GitLab CI. La connaissance de Terraform est un plus. Anglais technique requis.",
+      "gold": {
+        "title": "Ingénieur DevOps",
+        "company": "Technova",
+        "location": "Sfax",
+        "contract_type": "Alternance",
+        "experience_years_min": null,
+        "mandatory": [
+          "Linux",
+          "Git",
+          "anglais",
+          "Jenkins",
+          "GitLab CI"
+        ],
+        "optional": [
+          "Terraform"
+        ],
+        "mentioned": []
+      }
+    },
+    {
+      "id": "of05-en-ml-must-bonus",
+      "text": "Junior Machine Learning Engineer\nHelix Bio — Paris, France — Full-time, hybrid\n\nThe role\nYou will train and monitor models that predict protein properties.\n\nMust have:\n- 1-2 years of experience in machine learning\n- Python, scikit-learn, pandas\n- Statistics\n\nBonus:\n- MLflow\n- Experience with AWS\n\nBenefits\n- Health insurance, gym membership",
+      "gold": {
+        "title": "Junior Machine Learning Engineer",
+        "company": "Helix Bio",
+        "location": "Paris, France",
+        "contract_type": "Full-time",
+        "experience_years_min": 1,
+        "mandatory": [
+          "Python",
+          "scikit-learn",
+          "pandas",
+          "Statistics",
+          "machine learning"
+        ],
+        "optional": [
+          "MLflow",
+          "AWS"
+        ],
+        "mentioned": []
+      }
+    },
+    {
+      "id": "of06-fr-web-parenthesis-cues",
+      "text": "Stage développeur Front-end\nPixelia Studio – Monastir\nStage de 4 mois\n\nProfil :\n- React (obligatoire)\n- TypeScript (souhaité)\n- HTML et CSS\n- Figma (un plus)\n- Travail en équipe",
+      "gold": {
+        "title": "développeur Front-end",
+        "company": "Pixelia Studio",
+        "location": "Monastir",
+        "contract_type": "Stage",
+        "experience_years_min": null,
+        "mandatory": [
+          "React",
+          "HTML",
+          "CSS",
+          "Travail en équipe"
+        ],
+        "optional": [
+          "TypeScript",
+          "Figma"
+        ],
+        "mentioned": []
+      }
+    },
+    {
+      "id": "of07-en-data-eng-pluses",
+      "text": "Data Engineer (2+ years)\nNorthwind Logistics – Lyon, France\nPermanent contract\n\nYour responsibilities\n- Maintain batch pipelines on Spark and Snowflake\n- Model data with dbt\n\nWhat we're looking for\n- 2+ years of experience as a data engineer\n- Strong SQL and Python\n- Spark\n\nPluses\n- Kafka\n- Terraform\n\nPerks\n- Remote days, Spotify Premium, Jira training",
+      "gold": {
+        "title": "Data Engineer",
+        "company": "Northwind Logistics",
+        "location": "Lyon, France",
+        "contract_type": "Permanent contract",
+        "experience_years_min": 2,
+        "mandatory": [
+          "SQL",
+          "Python",
+          "Spark"
+        ],
+        "optional": [
+          "Kafka",
+          "Terraform"
+        ],
+        "mentioned": [
+          "Snowflake",
+          "dbt"
+        ]
+      }
+    },
+    {
+      "id": "of08-fr-cyber-prerequis",
+      "text": "Stage – Analyste Cybersécurité SOC\nSentinel Maghreb – Ariana\nDurée : 6 mois\n\nMissions\n- Surveiller les alertes sur Splunk\n- Analyser le trafic réseau avec Wireshark\n\nPrérequis\n- Formation Bac+5 en sécurité informatique\n- Connaissances en réseaux TCP/IP\n- Linux\n\nAtouts\n- Certification CEH\n- Python pour l'automatisation",
+      "gold": {
+        "title": "Analyste Cybersécurité SOC",
+        "company": "Sentinel Maghreb",
+        "location": "Ariana",
+        "contract_type": "Stage",
+        "experience_years_min": null,
+        "mandatory": [
+          "TCP/IP",
+          "Linux",
+          "réseaux"
+        ],
+        "optional": [
+          "CEH",
+          "Python"
+        ],
+        "mentioned": [
+          "Splunk",
+          "Wireshark"
+        ]
+      }
+    }
+  ]
+}

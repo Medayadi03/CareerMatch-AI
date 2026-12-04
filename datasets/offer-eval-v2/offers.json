@@ -1,0 +1,86 @@
+{
+  "corpus": "offer-eval-v2",
+  "note": "Synthetic offers (fictitious companies) built to trap requirement extraction: generic words, fragments, deliverables, constraints, benefits, company stack, synonyms and translations. Gold written by the assistant on 2026-12-03 from the offer text only; to be reviewed by a human before being used as a reference.",
+  "annotator": "assistant-draft",
+  "revisions": ["2026-12-03: ov02 'unit tests' moved from traps to mentioned (a real skill named in the missions); 'GitLab CI' added to mandatory ('Git and/or GitLab CI' names two alternatives, like 'Java or Kotlin')."],
+  "offers": [
+    {
+      "id": "ov01-fr-generic-fragments",
+      "text": "Stage PFE – Développeur Data (H/F)\nNeoLytics – Sousse, Tunisie\n\nVos missions :\n- Participer au développement de nouvelles fonctionnalités\n- Concevoir des tableaux de bord avec Power BI\n- Rédiger la documentation technique\n- Livrables : rapport de stage, code source et démonstration\n\nProfil recherché :\n- Étudiant(e) en Bac+5 informatique\n- Bonne connaissance des langages de programmation (Python, SQL, etc.)\n- Maîtrise des outils de développement et des nouvelles technologies\n- Apprentissage automatique et Machine Learning\n- Esprit d'analyse\n- Convention de stage obligatoire\n- Disponible à partir de février 2027\n\nAvantages :\n- MacBook Pro, abonnement Slack Premium",
+      "gold": {
+        "mandatory": ["Python", "SQL", "Machine Learning", "esprit d'analyse"],
+        "optional": [],
+        "mentioned": ["Power BI"],
+        "constraints": ["Convention de stage obligatoire", "Disponible à partir de février 2027"],
+        "deliverables": ["Rapport de stage", "Code source", "Démonstration"],
+        "education": true,
+        "traps": ["outils de développement", "nouvelles technologies", "langages de programmation", "développement", "documentation technique", "rapport de stage", "code source", "démonstration", "Convention de stage", "MacBook Pro", "Slack", "etc"]
+      }
+    },
+    {
+      "id": "ov02-en-constraints-stack",
+      "text": "Machine Learning Intern\nQuantaVerse – Tunis (on site)\n\nAbout us\nOur clients run SAP and Salesforce; our platform is built on AWS.\n\nResponsibilities\n- Build and evaluate NLP models with PyTorch\n- Write unit tests and technical reports\n\nRequirements\n- Strong Python skills\n- Natural language processing experience\n- Knowledge of Git and/or GitLab CI\n- Driving licence required\n- Must be available for 6 months\n- Fluent English\n\nNice to have\n- Hugging Face Transformers\n- Docker",
+      "gold": {
+        "mandatory": ["Python", "NLP", "Git", "GitLab CI", "anglais"],
+        "optional": ["Hugging Face", "Docker"],
+        "mentioned": ["PyTorch", "unit tests"],
+        "constraints": ["Driving licence required", "Must be available for 6 months"],
+        "deliverables": [],
+        "education": false,
+        "traps": ["SAP", "Salesforce", "AWS", "technical reports", "Driving licence", "and/or"]
+      }
+    },
+    {
+      "id": "ov03-fr-synonyms-translations",
+      "text": "Stage – Ingénieur IA générative\nAtlasMind – Tunis\n\nMissions :\n- Développer un assistant basé sur des grands modèles de langage (LLM)\n- Mettre en place un pipeline RAG avec LangChain\n\nCompétences requises :\n- Traitement automatique du langage (NLP)\n- Natural Language Processing\n- Python 3\n- JS ou TypeScript\n- Vision par ordinateur appréciée\n\nInformations :\n- Stage de 6 mois, hybride\n- Basé à Tunis",
+      "gold": {
+        "mandatory": ["NLP", "Python", "JavaScript", "TypeScript"],
+        "optional": ["Computer Vision"],
+        "mentioned": ["LLM", "RAG", "LangChain"],
+        "constraints": ["Basé à Tunis"],
+        "deliverables": [],
+        "education": false,
+        "traps": ["pipeline", "assistant"]
+      }
+    },
+    {
+      "id": "ov04-fr-paragraph-deliverables",
+      "text": "Offre de stage PFE chez Datavia (Sfax). Le stagiaire concevra une API REST avec FastAPI et une interface React. Les livrables attendus sont le code source, un guide d'installation et le rapport de PFE. Le candidat doit maîtriser Python et PostgreSQL ; une expérience avec Docker serait un plus. Permis B souhaité. Anglais technique exigé.",
+      "gold": {
+        "mandatory": ["Python", "PostgreSQL", "anglais"],
+        "optional": ["Docker"],
+        "mentioned": ["REST", "FastAPI", "React"],
+        "constraints": ["Permis B souhaité"],
+        "deliverables": ["Code source", "Guide d'installation", "Rapport de PFE"],
+        "education": false,
+        "traps": ["code source", "guide d'installation", "rapport de PFE", "Permis B", "API"]
+      }
+    },
+    {
+      "id": "ov05-en-generic-soft",
+      "text": "Software Engineering Intern\nBrightPath Labs – Remote\n\nWhat you'll do\n- Work on new features across the stack\n- Present your work at the end of the internship\n\nWhat we're looking for\n- Computer science student\n- Solid programming fundamentals\n- Experience with Java or Kotlin\n- Familiarity with modern tools and technologies\n- Good communication skills\n- Eligible to work in the EU\n\nPerks\n- Free GitHub Copilot and JetBrains licences",
+      "gold": {
+        "mandatory": ["Java", "Kotlin", "communication"],
+        "optional": [],
+        "mentioned": [],
+        "constraints": ["Eligible to work in the EU"],
+        "deliverables": [],
+        "education": true,
+        "traps": ["programming fundamentals", "modern tools", "technologies", "new features", "GitHub Copilot", "JetBrains", "stack"]
+      }
+    },
+    {
+      "id": "ov06-fr-dedup-levels",
+      "text": "Stage PFE Cybersécurité\nShieldCore – Ariana\n\nProfil recherché :\n- Connaissances en sécurité informatique et en cybersécurité\n- Maîtrise de Linux\n- Notions de Python appréciées\n- Certification CEH ou Security+ souhaitée\n- Français et anglais courants\n\nVos missions :\n- Réaliser des tests d'intrusion avec Burp Suite et Nmap\n- Rédiger les rapports d'audit\n\nConditions :\n- Durée : 6 mois\n- Mobilité nationale requise",
+      "gold": {
+        "mandatory": ["Cybersécurité", "Linux", "français", "anglais"],
+        "optional": ["Python", "CEH", "Security+"],
+        "mentioned": ["pentest", "Burp Suite", "Nmap"],
+        "constraints": ["Mobilité nationale requise"],
+        "deliverables": [],
+        "education": false,
+        "traps": ["rapports d'audit", "Mobilité nationale"]
+      }
+    }
+  ]
+}

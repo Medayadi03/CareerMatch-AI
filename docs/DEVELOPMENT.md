@@ -60,7 +60,7 @@ Les volumes sont conservés par `down`. `down -v` détruit les données locales 
 
 | Conteneur | Rôle actuel / futur |
 | --- | --- |
-| backend | API santé effective ; futures routes métier |
+| backend | API (CV, offres, ATS, matching) |
 | postgres | Provisionné, non utilisé ; futurs profils et analyses |
 | qdrant | Provisionné, non utilisé ; futurs index vectoriels |
 | redis | Provisionné, non utilisé ; futur cache |
@@ -115,3 +115,31 @@ docs/             Spécification, architecture, décisions, roadmap, suivi
 - `uv` absent : installer la version indiquée ou utiliser l'exécutable local ci-dessus.
 - Réseau restreint : les premiers téléchargements Python/npm/Docker nécessitent un accès aux registres. Ne pas modifier les lockfiles pour contourner un problème réseau.
 - Pas d'authentification en phase 0 : usage local uniquement, ne pas envoyer de CV réels.
+
+## Rechargement automatique en développement
+
+Le but : chaque modification est enregistrée et prise en compte par le backend qui tourne,
+sans reconstruire l'image.
+
+- **Enregistrement** : `.vscode/settings.json` règle `files.autoSave: afterDelay` avec un délai
+  de 1 s.
+- **Rechargement** : `compose.dev.yaml` monte `backend/app` en lecture seule dans le conteneur
+  et lance uvicorn avec `--reload`. Le détecteur par scrutation (StatReload) fonctionne sur les
+  dossiers Windows montés, sans dépendance ajoutée.
+- **Démarrage** : la tâche VS Code « CareerMatch : démarrer (rechargement auto) » se lance à
+  l'ouverture du dossier. VS Code demande une seule fois d'autoriser les tâches automatiques.
+  Commande équivalente :
+
+```
+docker compose -f compose.yaml -f compose.gpu.yaml -f compose.models-local.yaml -f compose.dev.yaml --profile hybrid up --build -d backend ollama
+```
+
+Limites :
+
+- chaque rechargement redémarre le serveur, ce qui efface les analyses gardées en mémoire
+  (identifiants `document_id`, `offer_id` et `match_id`) ;
+- la tâche de démarrage inclut `--build` pour installer les dépendances verrouillées
+  quand elles changent ; Docker réutilise les couches inchangées. Le rechargement Python
+  seul n'installe pas de dépendances. Après un changement de `pyproject.toml`/`uv.lock`
+  pendant une session, relancer cette commande ;
+- à ne pas utiliser en production.

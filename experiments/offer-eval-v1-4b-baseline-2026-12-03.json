@@ -1,0 +1,206 @@
+{
+  "corpus": "offer-eval-v1",
+  "offer_count": 8,
+  "model": "qwen3:4b-instruct",
+  "python": "3.12.12",
+  "summary": {
+    "mandatory": {
+      "tp": 38,
+      "fp": 1,
+      "fn": 1,
+      "precision": 0.9744,
+      "recall": 0.9744,
+      "f1": 0.9744
+    },
+    "optional": {
+      "tp": 17,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "mentioned": {
+      "tp": 9,
+      "fp": 1,
+      "fn": 0,
+      "precision": 0.9,
+      "recall": 1.0,
+      "f1": 0.9474
+    },
+    "any": {
+      "tp": 64,
+      "fp": 2,
+      "fn": 1,
+      "precision": 0.9697,
+      "recall": 0.9846,
+      "f1": 0.9771
+    },
+    "header": {
+      "tp": 32,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "years_accuracy": 1.0,
+    "wall_ms_mean": 10700.1,
+    "prompt_tokens_mean": 1351.6,
+    "completion_tokens_mean": 319.5
+  },
+  "per_offer": [
+    {
+      "id": "of01-fr-ia-sections",
+      "status": "completed",
+      "wall_ms": 27882.241,
+      "llm_calls": 4,
+      "prompt_tokens": 1779,
+      "completion_tokens": 412,
+      "rejected_values": 1,
+      "lexicon_additions": 0,
+      "f1": {
+        "mandatory": 1.0,
+        "optional": 1.0,
+        "mentioned": 1.0,
+        "any": 1.0
+      },
+      "errors": {}
+    },
+    {
+      "id": "of02-en-backend-nice-to-have",
+      "status": "completed",
+      "wall_ms": 11055.781,
+      "llm_calls": 4,
+      "prompt_tokens": 1687,
+      "completion_tokens": 442,
+      "rejected_values": 2,
+      "lexicon_additions": 0,
+      "f1": {
+        "mandatory": 1.0,
+        "optional": 1.0,
+        "mentioned": 0.8,
+        "any": 0.9523809523809523
+      },
+      "errors": {
+        "mentioned": {
+          "missed": [],
+          "extra": [
+            "tests"
+          ]
+        }
+      }
+    },
+    {
+      "id": "of03-fr-analyst-inline-labels",
+      "status": "completed",
+      "wall_ms": 8516.853,
+      "llm_calls": 2,
+      "prompt_tokens": 986,
+      "completion_tokens": 351,
+      "rejected_values": 0,
+      "lexicon_additions": 0,
+      "f1": {
+        "mandatory": 1.0,
+        "optional": 1.0,
+        "mentioned": 1.0,
+        "any": 1.0
+      },
+      "errors": {}
+    },
+    {
+      "id": "of04-fr-devops-paragraph",
+      "status": "completed",
+      "wall_ms": 5833.72,
+      "llm_calls": 2,
+      "prompt_tokens": 908,
+      "completion_tokens": 237,
+      "rejected_values": 1,
+      "lexicon_additions": 0,
+      "f1": {
+        "mandatory": 1.0,
+        "optional": 1.0,
+        "mentioned": 1.0,
+        "any": 1.0
+      },
+      "errors": {}
+    },
+    {
+      "id": "of05-en-ml-must-bonus",
+      "status": "degraded",
+      "wall_ms": 10267.277,
+      "llm_calls": 4,
+      "prompt_tokens": 1246,
+      "completion_tokens": 277,
+      "rejected_values": 0,
+      "lexicon_additions": 0,
+      "f1": {
+        "mandatory": 1.0,
+        "optional": 1.0,
+        "mentioned": 1.0,
+        "any": 1.0
+      },
+      "errors": {}
+    },
+    {
+      "id": "of06-fr-web-parenthesis-cues",
+      "status": "completed",
+      "wall_ms": 5083.659,
+      "llm_calls": 2,
+      "prompt_tokens": 885,
+      "completion_tokens": 202,
+      "rejected_values": 1,
+      "lexicon_additions": 0,
+      "f1": {
+        "mandatory": 1.0,
+        "optional": 1.0,
+        "mentioned": 1.0,
+        "any": 1.0
+      },
+      "errors": {}
+    },
+    {
+      "id": "of07-en-data-eng-pluses",
+      "status": "completed",
+      "wall_ms": 8468.532,
+      "llm_calls": 4,
+      "prompt_tokens": 1648,
+      "completion_tokens": 335,
+      "rejected_values": 1,
+      "lexicon_additions": 0,
+      "f1": {
+        "mandatory": 1.0,
+        "optional": 1.0,
+        "mentioned": 1.0,
+        "any": 1.0
+      },
+      "errors": {}
+    },
+    {
+      "id": "of08-fr-cyber-prerequis",
+      "status": "completed",
+      "wall_ms": 8492.783,
+      "llm_calls": 4,
+      "prompt_tokens": 1674,
+      "completion_tokens": 300,
+      "rejected_values": 0,
+      "lexicon_additions": 0,
+      "f1": {
+        "mandatory": 0.6666666666666666,
+        "optional": 1.0,
+        "mentioned": 1.0,
+        "any": 0.8571428571428571
+      },
+      "errors": {
+        "mandatory": {
+          "missed": [
+            "réseaux"
+          ],
+          "extra": [
+            "sécurité informatique"
+          ]
+        }
+      }
+    }
+  ]
+}
