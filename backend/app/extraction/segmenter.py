@@ -27,6 +27,18 @@ EXTRA_HEADINGS: dict[str, SectionKind] = {
     "activites extra-professionnelles": "associations",
     "extracurricular activities": "associations",
     "leadership": "associations",
+    "activities": "associations",
+    "activites": "associations",
+    "extracurricular": "associations",
+    "clubs": "associations",
+    "courses": "certifications",
+    "cours": "certifications",
+    "cours en ligne": "certifications",
+    "online courses": "certifications",
+    "trainings": "certifications",
+    "licenses": "certifications",
+    "honors": "awards",
+    "achievements": "awards",
     "hobbies": "interests",
     "objectif": "summary",
     "objectif professionnel": "summary",
@@ -35,8 +47,11 @@ EXTRA_HEADINGS: dict[str, SectionKind] = {
 }
 
 
-def heading_kind(text: str) -> SectionKind | None:
-    key = normalize_heading(text.strip().strip(":").strip())
+# 'Certifications and Languages', 'Leadership & Activities', 'Langues et loisirs'.
+COMPOSITE = re.compile(r"\s+(?:and|et|&)\s+|\s*[,/|]\s*")
+
+
+def _single_kind(key: str) -> SectionKind | None:
     key = re.sub(r"^[^\w]+|[^\w]+$", "", key)
     if key in EXTRA_HEADINGS:
         return EXTRA_HEADINGS[key]
@@ -44,6 +59,26 @@ def heading_kind(text: str) -> SectionKind | None:
     if mapped is None or mapped in {"identity", "unclassified"}:
         return None
     return mapped  # type: ignore[return-value]
+
+
+def heading_kinds(text: str) -> list[SectionKind]:
+    """Kinds named by a heading, in order. A composite heading names several, only when
+    EVERY part is a known heading: 'Certifications and Languages' -> [certifications,
+    languages]; 'Research and Development' -> [] (not two sections)."""
+    key = normalize_heading(text.strip().strip(":").strip())
+    whole = _single_kind(key)
+    if whole is not None:
+        return [whole]
+    parts = [part for part in COMPOSITE.split(key) if part]
+    kinds = [_single_kind(part) for part in parts]
+    if len(parts) < 2 or any(kind is None for kind in kinds):
+        return []
+    return list(dict.fromkeys(kind for kind in kinds if kind is not None))
+
+
+def heading_kind(text: str) -> SectionKind | None:
+    kinds = heading_kinds(text)
+    return kinds[0] if kinds else None
 
 
 class Section(BaseModel):
@@ -55,6 +90,8 @@ class Section(BaseModel):
     heading_font_size: float = 0
     # Lines kept inside the section that title a group of items ('Projets personnels').
     subheading_line_ids: list[str] = []
+    # Every kind its heading names: 'Certifications and Languages' also holds languages.
+    kinds: list[SectionKind] = []
 
 
 def _looks_like_unknown_heading(line: LayoutLine, body_size: float) -> bool:
@@ -76,8 +113,22 @@ def segment(layout: DocumentLayout) -> list[Section]:
         for line in page.lines:
             text = line.text.strip()
             label, separator, remainder = text.partition(":")
-            kind = heading_kind(text if not separator else label)
+            named = heading_kinds(text if not separator else label)
+            kind = named[0] if named else None
             inline_content = bool(separator and remainder.strip())
+            # Inside a composite section, 'Languages: Arabic, French' opens the part the
+            # heading announced ('Certifications and Languages'), as its own section.
+            if inline_content and kind and kind != current.kind and kind in current.kinds:
+                sections.append(current)
+                current = Section(
+                    index=len(sections),
+                    kind=kind,
+                    heading=label.strip(),
+                    heading_line_ids=[],
+                    lines=[line],
+                    kinds=current.kinds,
+                )
+                continue
             # "Technologies: x" inside an entry (or an unknown section that may hold entries),
             # or "Skills: x" inside skills, is a labelled detail line, not a new section.
             # Inside a real section, 'Label: content' is a labelled detail line: e.g. the
@@ -124,6 +175,7 @@ def segment(layout: DocumentLayout) -> list[Section]:
                 heading_line_ids=[] if inline_content else [line.id],
                 lines=[line] if inline_content else [],
                 heading_font_size=0 if inline_content else line.font_size,
+                kinds=named or [kind],
             )
     if current.lines or current.heading:
         sections.append(current)

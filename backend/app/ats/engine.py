@@ -156,6 +156,7 @@ def parsing_checks(extraction: LlmExtraction, lines: list[LayoutLine]) -> list[P
 
 
 def _weighted(keywords: list[KeywordResult], found: str) -> int | None:
+    keywords = [k for k in keywords if k.scored]  # same perimeter as the match score
     total = sum(KEYWORD_WEIGHT[k.strength] for k in keywords)
     if not total:
         return None
@@ -239,7 +240,7 @@ def evaluate_ats(
         items = cv_items(profile)
         keywords = keyword_results(offer.requirements, items)
         eligibility = screen(offer, profile, keywords, items)
-    mandatory = [k for k in keywords or [] if k.strength == "mandatory"]
+    mandatory = [k for k in keywords or [] if k.strength == "mandatory" and k.scored]
     report = AtsReport(
         ats_version=ATS_VERSION,
         language="en" if cv_language == "en" else "fr",

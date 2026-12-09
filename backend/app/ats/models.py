@@ -67,6 +67,11 @@ class KeywordResult(BaseModel):
     demonstrated: bool = Field(
         description="Named in an experience, project or association (not only a list)"
     )
+    scored: bool = Field(
+        default=True,
+        description="Counted in the match percentages: technologies, fields and languages; "
+        "a phrase outside the taxonomy is searched and shown, not counted (as in matching)",
+    )
 
 
 class EligibilityCriterion(BaseModel):

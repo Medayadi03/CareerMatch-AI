@@ -4,6 +4,14 @@
   dictionaries (CVs mix both), is not a technology or IT jargon, and is not a proper noun
   taken from the verified profile (names, companies, cities). Dictionary: pyspellchecker
   (MIT, word frequency lists, no statistical model). Grammar is NOT checked.
+- Deterministic NLP (user's choice, 2026-12-06), so a correct word is not "corrected":
+  - language of EACH line (function words, French accents), not only of the whole CV;
+    a correction is only proposed in the line's language ('observabilité' in a French
+    sentence never becomes English 'observability');
+  - derivational morphology: prefixes ('pretrained' = pre + trained, 'préentraîné') and
+    suffix families ('observabilité' <- 'observable', 'containerization' <- 'container');
+  - elisions ('l’apprentissage', 'd’images') are split before any check, and a
+    technology is never assembled from a function word ('et l' is not 'ETL').
 - Technologies: compared with their official spelling ('Pytorch' -> 'PyTorch',
   'Fast API' -> 'FastAPI', 'Kubernets' -> 'Kubernetes'). An ATS matching literal keywords
   may miss a misspelt one; a recruiter reads it as carelessness.
@@ -103,9 +111,44 @@ _SUFFIXES = (
 )  # fmt: skip
 
 
-def _known(word: str) -> bool:
+PREFIXES = (
+    "pre", "pré", "re", "ré", "post", "multi", "co", "auto", "sub", "sous", "non", "inter",
+    "over", "under", "un", "de", "dé", "sur", "micro", "macro", "hyper", "semi", "mini",
+    "self", "cross", "meta", "méta", "bi", "tri", "mono", "poly", "anti", "contre", "out",
+)  # fmt: skip
+# Derived word -> base it is built on ('observabilité' <- 'observable').
+DERIVATIONS = (
+    ("abilité", ("able",)), ("ibilité", ("ible",)), ("ité", ("e", "")), ("isation", ("iser", "")),
+    ("isations", ("iser", "")), ("ement", ("e", "")), ("ements", ("e", "")), ("iste", ("isme", "")),
+    ("ability", ("able",)), ("ibility", ("ible",)), ("ity", ("e", "")), ("ization", ("ize", "")),
+    ("isation", ("ise", "")), ("izations", ("ize", "")), ("ness", ("",)), ("ment", ("",)),
+    ("ments", ("",)), ("ly", ("",)), ("able", ("e", "")),
+)  # fmt: skip
+
+
+def _derived(lower: str) -> bool:
+    """Prefix + known word ('pretrained', 'préentraîné', 'multimodal'), or a regular
+    derivation of a known base ('observabilité', 'scalability')."""
+    for prefix in PREFIXES:
+        rest = lower[len(prefix) :].lstrip("-")
+        if lower.startswith(prefix) and len(rest) >= 4 and _known(rest, depth=1):
+            return True
+    for suffix, bases in DERIVATIONS:
+        stem = lower[: -len(suffix)]
+        if (
+            lower.endswith(suffix)
+            and len(stem) >= 3
+            and any(_in_dictionary(stem + b) for b in bases)
+        ):
+            return True
+    return False
+
+
+def _known(word: str, depth: int = 0) -> bool:
     lower = word.casefold()
     if _in_dictionary(lower):
+        return True
+    if depth == 0 and _derived(lower):
         return True
     for suffix, replacements in _SUFFIXES:
         if lower.endswith(suffix) and len(lower) - len(suffix) >= 3:
@@ -126,6 +169,27 @@ ENGLISH_STOPWORDS = {
     "the", "and", "with", "for", "of", "in", "on", "to", "at", "a", "an", "by", "from", "my",
     "is", "using",
 }  # fmt: skip
+
+
+def _function_word(token: str) -> bool:
+    low = token.casefold().strip("'’")
+    return len(low) == 1 or low in FRENCH_STOPWORDS or low in ENGLISH_STOPWORDS
+
+
+FRENCH_LETTERS = re.compile(r"[àâçéèêëîïôûùœ]", re.IGNORECASE)
+
+
+def line_language(text: str, default: str) -> str:
+    """Language of one line: function words first, French accents next, else the CV's.
+    'Developed a pipeline with pretrained CNNs' is English inside a French CV."""
+    words = [w.casefold() for w in re.findall(r"[A-Za-zÀ-ÿ]+", text)]
+    french = sum(w in FRENCH_STOPWORDS for w in words)
+    english = sum(w in ENGLISH_STOPWORDS for w in words)
+    if french != english:
+        return "fr" if french > english else "en"
+    if FRENCH_LETTERS.search(text):
+        return "fr"
+    return default
 
 
 def detect_language(lines: list[LayoutLine]) -> str:
@@ -192,6 +256,8 @@ def technology_spelling(lines: list[LayoutLine]) -> tuple[list[TechSpellingIssue
                 window = tokens[index : index + size]
                 if len(window) < size:
                     continue
+                if size > 1 and any(_function_word(t) for _, _, t in window):
+                    continue  # 'et l' + 'apprentissage' is French, not 'ETL'
                 surface = line.text[window[0][0] : window[-1][0] + len(window[-1][2])]
                 canonical = table.get(tech_key(surface))
                 if canonical is None:
@@ -256,13 +322,14 @@ def language_issues(
     for line in lines:
         if _SKIP_LINE.search(line.text):
             continue
+        language = line_language(line.text, cv_language)
         for match in _WORD.finditer(line.text):
             word = match.group()
             if f"{line.id}:{match.start()}" in skip_tokens:
                 continue
             for part in re.split(r"['’-]", word):
                 issue = _check_word(
-                    part, word, line, proper_nouns, tech_keys, match.start(), cv_language
+                    part, word, line, proper_nouns, tech_keys, match.start(), language
                 )
                 if issue and issue.word.casefold() not in seen:
                     seen.add(issue.word.casefold())
@@ -347,7 +414,12 @@ def _best_correction(lower: str, cv_language: str = "fr") -> str | None:
     accent-free form, in French or English ('databse' -> 'database'). When both languages
     give the same word up to accents ('expérience' / 'experience'), the CV's language wins."""
     plain = _strip_accents(lower)
-    order = (cv_language, "en" if cv_language == "fr" else "fr")
+    # A word written with French accents is French: never "corrected" into English
+    # ('observabilité' -> 'observability' was reported). Without accents, a CV mixes both
+    # languages ('databse' in a French line), the line's language first.
+    order: tuple[str, ...] = (
+        ("fr",) if plain != lower else (cv_language, "en" if cv_language == "fr" else "fr")
+    )
     for language in order:
         hit = plain_index(language).get(plain)
         if hit and hit[0] != lower:

@@ -164,7 +164,9 @@ def _languages(offer: OfferProfile, profile: CandidateProfile) -> EligibilityCri
 
 
 def _mandatory_skills(keywords: list[KeywordResult]) -> EligibilityCriterion:
-    mandatory = [k for k in keywords if k.strength == "mandatory" and k.category != "language"]
+    mandatory = [
+        k for k in keywords if k.strength == "mandatory" and k.category != "language" and k.scored
+    ]
     if not mandatory:
         return EligibilityCriterion(
             criterion="mandatory_skills",

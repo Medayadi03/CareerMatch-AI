@@ -1,0 +1,695 @@
+{
+  "corpus": "cv-eval-v1",
+  "cv_count": 5,
+  "metadata": {
+    "corpus_sha256": "7d48ba706dc3185645110b594d8bcc513006da6db023010101c0b5811a150481",
+    "implementation_sha256": "df20a4da5ff6b9db706fb6cdcc832b904ad86f4fcbe3514c592d5d4f8697817c",
+    "prompt_versions": {
+      "static": "sectioned-v5-static",
+      "per_task": "sectioned-v4"
+    },
+    "python": "3.12.12",
+    "models": {
+      "qwen2.5vl:3b": {
+        "digest": "fb90415cde1e",
+        "parent_model": "",
+        "format": "gguf",
+        "family": "qwen25vl",
+        "families": [
+          "qwen25vl"
+        ],
+        "parameter_size": "3.8B",
+        "quantization_level": "Q4_K_M",
+        "context_length": 128000,
+        "embedding_length": 2048
+      },
+      "bge-m3:latest": {
+        "digest": "790764642607",
+        "parent_model": "",
+        "format": "gguf",
+        "family": "bert",
+        "families": [
+          "bert"
+        ],
+        "parameter_size": "566.70M",
+        "quantization_level": "F16",
+        "context_length": 8192,
+        "embedding_length": 1024
+      },
+      "qwen3:4b-instruct": {
+        "digest": "0edcdef34593",
+        "parent_model": "",
+        "format": "gguf",
+        "family": "qwen3",
+        "families": [
+          "qwen3"
+        ],
+        "parameter_size": "4.0B",
+        "quantization_level": "Q4_K_M",
+        "context_length": 262144,
+        "embedding_length": 2560
+      },
+      "deepseek-r1:8b": {
+        "digest": "6995872bfe4c",
+        "parent_model": "",
+        "format": "gguf",
+        "family": "qwen3",
+        "families": [
+          "qwen3"
+        ],
+        "parameter_size": "8.2B",
+        "quantization_level": "Q4_K_M",
+        "context_length": 131072,
+        "embedding_length": 4096
+      },
+      "qwen2.5-coder:7b": {
+        "digest": "dae161e27b0e",
+        "parent_model": "",
+        "format": "gguf",
+        "family": "qwen2",
+        "families": [
+          "qwen2"
+        ],
+        "parameter_size": "7.6B",
+        "quantization_level": "Q4_K_M",
+        "context_length": 32768,
+        "embedding_length": 3584
+      },
+      "qwen3:8b": {
+        "digest": "500a1f067a9f",
+        "parent_model": "",
+        "format": "gguf",
+        "family": "qwen3",
+        "families": [
+          "qwen3"
+        ],
+        "parameter_size": "8.2B",
+        "quantization_level": "Q4_K_M",
+        "context_length": 40960,
+        "embedding_length": 4096
+      }
+    },
+    "ollama_version": "0.32.15"
+  },
+  "runs": [
+    {
+      "config": "4b-static",
+      "models": [
+        "qwen3:4b-instruct"
+      ],
+      "style": "static",
+      "warm_up": [
+        {
+          "model": "qwen3:4b-instruct",
+          "status": "ok",
+          "wall_ms": 3.9,
+          "load_ms": 0.0
+        }
+      ],
+      "summary": {
+        "overall": {
+          "tp": 292,
+          "fp": 4,
+          "fn": 6,
+          "precision": 0.9865,
+          "recall": 0.9799,
+          "f1": 0.9832
+        },
+        "categories": {
+          "identity": {
+            "tp": 16,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "contacts": {
+            "tp": 12,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "presentation": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "entries": {
+            "tp": 25,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "entry_fields": {
+            "tp": 65,
+            "fp": 0,
+            "fn": 1,
+            "precision": 1.0,
+            "recall": 0.9848,
+            "f1": 0.9924
+          },
+          "technologies": {
+            "tp": 31,
+            "fp": 4,
+            "fn": 5,
+            "precision": 0.8857,
+            "recall": 0.8611,
+            "f1": 0.8732
+          },
+          "subsections": {
+            "tp": 5,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "skills": {
+            "tp": 36,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "skill_categories": {
+            "tp": 36,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "skill_assertions": {
+            "tp": 36,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "languages": {
+            "tp": 22,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "certifications": {
+            "tp": 6,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          }
+        },
+        "wall_ms_per_cv": {
+          "p50": 33553.5,
+          "p95": 38384.7
+        },
+        "llm_calls_per_cv": 6,
+        "prompt_tokens_per_cv": 5683.4,
+        "completion_tokens_per_cv": 966.2,
+        "prefill_ms_per_cv": 500.4,
+        "escalated_sections": 0,
+        "fallback_sections": 0,
+        "warm_pass": {
+          "wall_ms_total": 194.8,
+          "cache_hit_rate": 1.0,
+          "provider_requests": 0
+        }
+      },
+      "per_cv": [
+        {
+          "id": "cv01-fr-data-classique",
+          "status": "completed",
+          "fallback_sections": 0,
+          "llm_calls": 6,
+          "prompt_tokens": 5771,
+          "completion_tokens": 1125,
+          "prefill_ms": 718.848,
+          "escalated_sections": 0,
+          "rejected_values": 1,
+          "wall_ms": 33553.5,
+          "f1": 0.9921,
+          "categories": {
+            "identity": {
+              "tp": 4,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "contacts": {
+              "tp": 3,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "entries": {
+              "tp": 6,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "entry_fields": {
+              "tp": 14,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "technologies": {
+              "tp": 9,
+              "fp": 0,
+              "fn": 1,
+              "precision": 1.0,
+              "recall": 0.9,
+              "f1": 0.9474
+            },
+            "skills": {
+              "tp": 7,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "skill_categories": {
+              "tp": 7,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "skill_assertions": {
+              "tp": 7,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "languages": {
+              "tp": 6,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            }
+          }
+        },
+        {
+          "id": "cv06-en-ml-subsections-current",
+          "status": "completed",
+          "fallback_sections": 0,
+          "llm_calls": 6,
+          "prompt_tokens": 5734,
+          "completion_tokens": 1120,
+          "prefill_ms": 712.228,
+          "escalated_sections": 0,
+          "rejected_values": 3,
+          "wall_ms": 38384.7,
+          "f1": 0.9669,
+          "categories": {
+            "identity": {
+              "tp": 3,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "contacts": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "presentation": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "entries": {
+              "tp": 6,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "entry_fields": {
+              "tp": 19,
+              "fp": 0,
+              "fn": 1,
+              "precision": 1.0,
+              "recall": 0.95,
+              "f1": 0.9744
+            },
+            "technologies": {
+              "tp": 7,
+              "fp": 2,
+              "fn": 2,
+              "precision": 0.7778,
+              "recall": 0.7778,
+              "f1": 0.7778
+            },
+            "subsections": {
+              "tp": 5,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "skills": {
+              "tp": 8,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "skill_categories": {
+              "tp": 8,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "skill_assertions": {
+              "tp": 8,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "languages": {
+              "tp": 6,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            }
+          }
+        },
+        {
+          "id": "cv08-en-cloud-certs",
+          "status": "completed",
+          "fallback_sections": 0,
+          "llm_calls": 6,
+          "prompt_tokens": 5633,
+          "completion_tokens": 925,
+          "prefill_ms": 521.334,
+          "escalated_sections": 0,
+          "rejected_values": 0,
+          "wall_ms": 37007.4,
+          "f1": 0.9739,
+          "categories": {
+            "identity": {
+              "tp": 3,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "contacts": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "entries": {
+              "tp": 4,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "entry_fields": {
+              "tp": 10,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "technologies": {
+              "tp": 7,
+              "fp": 1,
+              "fn": 2,
+              "precision": 0.875,
+              "recall": 0.7778,
+              "f1": 0.8235
+            },
+            "skills": {
+              "tp": 8,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "skill_categories": {
+              "tp": 8,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "skill_assertions": {
+              "tp": 8,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "certifications": {
+              "tp": 6,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            }
+          }
+        },
+        {
+          "id": "cv09-fr-bi-associatif",
+          "status": "completed",
+          "fallback_sections": 0,
+          "llm_calls": 6,
+          "prompt_tokens": 5702,
+          "completion_tokens": 893,
+          "prefill_ms": 289.57,
+          "escalated_sections": 0,
+          "rejected_values": 0,
+          "wall_ms": 21814.2,
+          "f1": 1.0,
+          "categories": {
+            "identity": {
+              "tp": 3,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "contacts": {
+              "tp": 3,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "presentation": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "entries": {
+              "tp": 5,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "entry_fields": {
+              "tp": 12,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "technologies": {
+              "tp": 3,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "skills": {
+              "tp": 7,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "skill_categories": {
+              "tp": 7,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "skill_assertions": {
+              "tp": 7,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "languages": {
+              "tp": 6,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            }
+          }
+        },
+        {
+          "id": "cv10-en-security-minimal",
+          "status": "completed",
+          "fallback_sections": 0,
+          "llm_calls": 6,
+          "prompt_tokens": 5577,
+          "completion_tokens": 768,
+          "prefill_ms": 259.908,
+          "escalated_sections": 0,
+          "rejected_values": 0,
+          "wall_ms": 19616.4,
+          "f1": 0.9892,
+          "categories": {
+            "identity": {
+              "tp": 3,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "contacts": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "entries": {
+              "tp": 4,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "entry_fields": {
+              "tp": 10,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "technologies": {
+              "tp": 5,
+              "fp": 1,
+              "fn": 0,
+              "precision": 0.8333,
+              "recall": 1.0,
+              "f1": 0.9091
+            },
+            "skills": {
+              "tp": 6,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "skill_categories": {
+              "tp": 6,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "skill_assertions": {
+              "tp": 6,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "languages": {
+              "tp": 4,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

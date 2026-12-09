@@ -17,9 +17,11 @@ from app.extraction.models import (
     Certification,
     DateRange,
     Entry,
+    JudgeSummary,
     LlmExtraction,
     SectionOutline,
     SectionTrace,
+    judge_summary,
 )
 
 ENTRY_KINDS = ("education", "experience", "projects", "associations")
@@ -99,6 +101,9 @@ class CvResult(BaseModel):
     details_url: str
     candidate: Candidate
     sections: list[Section]
+    skill_judge: JudgeSummary | None = Field(
+        default=None, description="Skills the judge removed as noise or kept (outside taxonomy)"
+    )
 
 
 def _dates(value: DateRange | None) -> Dates | None:
@@ -192,7 +197,12 @@ def build_result(extraction: LlmExtraction, document_id: str, details_url: str) 
     candidate = Candidate(**identity.model_dump(include=set(Candidate.model_fields) - {"ref"}))
     # Contact-only sections are shown on the candidate, not repeated as empty sections.
     shown = [s for s in sections if s.type not in {"contact"} and _has_content(s)]
+    judged = judge_summary(
+        extraction.judged_out,
+        [(s.name, s.skill_score) for s in profile.skills if s.skill_score is not None],
+    )
     return CvResult(
+        skill_judge=judged,
         document_id=document_id,
         status=extraction.status,
         model=extraction.model,

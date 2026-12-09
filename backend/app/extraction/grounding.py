@@ -111,3 +111,23 @@ def join_lines(texts: list[str]) -> str:
         else:
             result = f"{result} {text}".strip()
     return result
+
+
+# Tools that are also ordinary words (2026-12-08: 'Mettre en place un tableau de bord' gave
+# the BI tool Tableau in an offer; same rule for the CV). Written in lower case, or inside
+# a fixed phrase, the word is meant;
+# the tool is written with its capital ('Tableau, Power BI'). Explicit list on purpose:
+# 'python' or 'docker' in lower case still name the tools in offers.
+COMMON_WORD_TOOLS = frozenset(
+    {"tableau", "spark", "rust", "helm", "flask", "snowflake", "prometheus"}
+)
+FIXED_PHRASES = re.compile(r"\btableaux? de bord\b", re.IGNORECASE)
+
+
+def is_common_word_use(name: str, line: str) -> bool:
+    """True when every occurrence of `name` in `line` is the ordinary word, not the tool."""
+    if norm(name) not in COMMON_WORD_TOOLS:
+        return False
+    text = FIXED_PHRASES.sub(" ", line)
+    occurrences = re.finditer(rf"(?<!\w){re.escape(name)}(?!\w)", text, re.IGNORECASE)
+    return not any(match.group()[0].isupper() for match in occurrences)

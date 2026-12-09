@@ -21,7 +21,14 @@ from app.documents.models import ParsedDocument
 from app.documents.profile import extract_contacts
 from app.documents.structured import extract_structure
 from app.extraction.entries import DATE_SPAN, verify_entries
-from app.extraction.grounding import cefr_level, find_lines, join_lines, norm, parse_dates
+from app.extraction.grounding import (
+    cefr_level,
+    find_lines,
+    is_common_word_use,
+    join_lines,
+    norm,
+    parse_dates,
+)
 from app.extraction.models import (
     ENTRY_KINDS,
     CandidateProfile,
@@ -251,6 +258,10 @@ def verify_skills(
         ][:1]
         if not found:
             rejections.append(Rejection(field="skill", reason="not_in_source"))
+            continue
+        if is_common_word_use(item.name, lines[found[0]].text):
+            # 'tableaux de bord' or 'tableau croisé' in a skills list: the word, not Tableau.
+            rejections.append(Rejection(field="skill", reason="common_word"))
             continue
         if key in skills:
             continue

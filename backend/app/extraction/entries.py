@@ -12,7 +12,7 @@ from typing import Literal
 
 from app.documents.layout import LayoutLine
 from app.documents.structured import CANONICAL, TECH_PATTERN
-from app.extraction.grounding import find_lines, join_lines, norm, parse_dates
+from app.extraction.grounding import find_lines, is_common_word_use, join_lines, norm, parse_dates
 from app.extraction.models import EntriesDraft, Entry, FieldOrigin, LineLabel, Rejection
 from app.extraction.prompts import render_line
 
@@ -195,6 +195,64 @@ def _subheading_index(label: LineLabel, lines: list[LayoutLine], cursor: int) ->
     return index
 
 
+_ROLE_SEPARATOR = re.compile(r"\s+:\s+")
+
+
+def _add_parallel_items(
+    items: list[tuple[int, LineLabel, list[str]]],
+    lines: list[LayoutLine],
+    subheadings: dict[int, Literal["layout", "llm"]],
+) -> list[tuple[int, LineLabel, list[str]]]:
+    """Item heads the model folded into the previous item (deterministic).
+
+    A line styled like an item title (bold, same size) that carries its own date, on the
+    line or right below, is a new item: 'Treasurer : IEEE Branch  Jan 2026' then
+    'Treasurer : CS Meeting  Nov 2026' are two roles, not one role and its description
+    (observed on a one-line-per-role activities section)."""
+    anchors = {anchor for anchor, _, _ in items}
+    added: list[tuple[int, LineLabel, list[str]]] = []
+    for anchor, _, _ in items:
+        title = lines[anchor]
+        stop = min([i for i in (anchors | set(subheadings)) if i > anchor] + [len(lines)])
+        title_dated = bool(DATE_SPAN.search(title.text)) or (
+            anchor + 1 < stop and is_date_only(lines[anchor + 1])
+        )
+        # Only a dated bold title sets the pattern: a bold organization line under an
+        # undated degree title is a header, not a new item.
+        if not title.bold or not title_dated:
+            continue
+        for index in range(anchor + 1, stop):
+            line = lines[index]
+            text = line.text.strip()
+            dated = bool(DATE_SPAN.search(text)) or (
+                index + 1 < stop and is_date_only(lines[index + 1])
+            )
+            if (
+                not line.bold
+                or abs(line.font_size - title.font_size) > 0.5
+                or is_date_only(line)
+                or BULLET_START.match(text)
+                or TECH_LABEL.match(text)
+                or not dated
+            ):
+                continue
+            head = DATE_SPAN.sub(" ", text).strip()
+            parts = _ROLE_SEPARATOR.split(head, maxsplit=1)
+            if len(parts) < 2:
+                parts = heading_segments(line)[:2] or [head]
+            label = LineLabel(
+                line=index + 1,
+                type="new_item",
+                title=parts[0],
+                organization=parts[1] if len(parts) > 1 else None,
+                location=None,
+                dates=None,
+                technologies=[],
+            )
+            added.append((index, label, []))
+    return sorted(items + added, key=lambda item: item[0])
+
+
 def verify_entries(
     draft: EntriesDraft,
     lines: list[LayoutLine],
@@ -264,6 +322,7 @@ def verify_entries(
         return [], subheadings
     if loose_techs:
         items[0][2].extend(loose_techs)
+    items = _add_parallel_items(items, lines, subheadings)
     # Item spans stop at the next item OR the next sub-heading.
     boundaries = sorted({anchor for anchor, _, _ in items} | set(subheadings) | {len(lines)})
 
@@ -362,7 +421,12 @@ def verify_entries(
             key = norm(value)
             if not key or key in technologies:
                 continue
-            if find_lines(value, span, whole_word=True):
+            found = find_lines(value, span, whole_word=True)
+            written = [line.text for line in span if find_lines(value, [line], whole_word=True)]
+            if found and written and all(is_common_word_use(value, text) for text in written):
+                # 'Création d'un tableau de bord' names a dashboard, not the BI tool Tableau.
+                rejections.append(Rejection(field="technologies", reason="common_word"))
+            elif found:
                 technologies[key] = value.strip()
             elif find_lines(value, lines, whole_word=True):
                 rejections.append(Rejection(field="technologies", reason="outside_entry_span"))
@@ -371,6 +435,8 @@ def verify_entries(
         # Deterministic recall safety net for lines the model skipped.
         for line in span:
             for match in TECH_PATTERN.finditer(line.text):
+                if is_common_word_use(match.group(), line.text):
+                    continue
                 name = CANONICAL[match.group().casefold()]
                 technologies.setdefault(norm(name), name)
 

@@ -14,9 +14,9 @@ from dataclasses import dataclass
 
 from app.ats.models import EvidenceRef, KeywordResult, LexicalMatch, NormalizedMatch
 from app.ats.spelling import tech_key
-from app.extraction.grounding import norm
+from app.extraction.grounding import is_common_word_use, norm
 from app.extraction.models import CandidateProfile
-from app.matching.taxonomy import LANGUAGES, normalize_skill, spellings
+from app.matching.taxonomy import LANGUAGES, normalize_skill, requirement_kind, spellings
 from app.offers.models import Requirement
 
 PRACTICE = {"expérience", "projets", "associations"}
@@ -84,6 +84,23 @@ def cv_items(profile: CandidateProfile) -> list[CvItem]:
                 (skill.name,),
             )
         )
+    # A skill group title is written in the CV too ('AI Frameworks: PyTorch, ...'): an ATS
+    # reading the text sees it (2026-12-06, user report: 'AI frameworks' not found).
+    seen_groups: set[str] = set()
+    for index, skill in enumerate(profile.skills):
+        group = (skill.category or "").strip()
+        if group and group.casefold() not in seen_groups:
+            seen_groups.add(group.casefold())
+            items.append(
+                CvItem(
+                    "compétences",
+                    f"skills[{index}]",
+                    group,
+                    group,
+                    tuple(skill.evidence),
+                    (group,),
+                )
+            )
     for index, language in enumerate(profile.languages):
         text = f"{language.name} {language.level or ''}".strip()
         items.append(
@@ -123,7 +140,7 @@ def lexical_match(requirement: Requirement, items: list[CvItem]) -> LexicalMatch
     for item in items:
         for term in terms:
             found = _literal(term).search(item.text)
-            if found:
+            if found and not is_common_word_use(term, item.text):  # not 'tableau de bord'
                 form = form or found.group()
                 evidence.append(item.evidence(found.group()))
                 break
@@ -170,7 +187,8 @@ def normalized_match(requirement: Requirement, items: list[CvItem]) -> Normalize
             continue
         text = norm(item.text)
         # 2. The normalized name, or one of its aliases/translations, in the item's text.
-        if re.search(rf"(?<![\w+#]){re.escape(key)}(?![\w+#])", text):
+        common_word = is_common_word_use(target, item.text)  # 'tableau de bord' != Tableau
+        if not common_word and re.search(rf"(?<![\w+#]){re.escape(key)}(?![\w+#])", text):
             record(item, target, "identique" if key in offer_words else "alias_ou_traduction")
             continue
         alias = next(
@@ -185,7 +203,11 @@ def normalized_match(requirement: Requirement, items: list[CvItem]) -> Normalize
             record(item, alias, "alias_ou_traduction")
             continue
         # 3. Same letters, other spacing or punctuation: 'Fast API' for FastAPI.
-        spelled = _spelled_apart(item.text, target_key) if len(target_key) >= 4 else None
+        spelled = (
+            _spelled_apart(item.text, target_key)
+            if len(target_key) >= 4 and not common_word
+            else None
+        )
         if spelled:
             record(item, spelled, "ecriture")
     return NormalizedMatch(
@@ -211,6 +233,13 @@ def _spelled_apart(text: str, key: str) -> str | None:
 def keyword_results(requirements: list[Requirement], items: list[CvItem]) -> list[KeywordResult]:
     results: list[KeywordResult] = []
     for requirement in requirements:
+        if requirement.unverified:
+            continue  # read on an image by one engine only: maybe not in the offer at all
+        kind = (
+            "language" if requirement.category == "language" else requirement_kind(requirement.name)
+        )
+        if kind == "generic":
+            continue  # 'Engineering', 'Software': no keyword a screening would filter on
         lexical = lexical_match(requirement, items)
         normalized = normalized_match(requirement, items)
         if lexical.found and not normalized.found:
@@ -235,6 +264,7 @@ def keyword_results(requirements: list[Requirement], items: list[CvItem]) -> lis
                 lexical=lexical,
                 normalized_match=normalized,
                 demonstrated=any(e.section in PRACTICE for e in normalized.evidence),
+                scored=kind != "unknown" and requirement.category != "soft_skill",
             )
         )
     return results

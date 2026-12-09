@@ -154,6 +154,9 @@ class Skill(BaseModel):
     category: str | None = None
     assertion: Assertion = "claimed"
     evidence: list[str] = Field(min_length=1)
+    skill_score: float | None = Field(
+        default=None, description="Skill judge probability, for names outside the taxonomy"
+    )
 
 
 class Language(BaseModel):
@@ -229,7 +232,9 @@ class CandidateProfile(BaseModel):
 
 class Rejection(BaseModel):
     field: str
-    reason: Literal["not_in_source", "outside_entry_span", "empty_item", "is_subheading"]
+    reason: Literal[
+        "not_in_source", "outside_entry_span", "empty_item", "is_subheading", "common_word"
+    ]
 
 
 class SectionTrace(BaseModel):
@@ -266,6 +271,31 @@ class ExtractionTotals(BaseModel):
     wall_ms: float
 
 
+class JudgedTerm(BaseModel):
+    """A term the skill judge set aside as noise (kept here, with its score, for review)."""
+
+    term: str
+    score: float = Field(ge=0, le=1)
+    reason: str
+
+
+class JudgeSummary(BaseModel):
+    """What the skill judge decided on names outside the taxonomy, shown on the page."""
+
+    removed: list[JudgedTerm] = Field(description="Read as noise: not used anywhere")
+    kept: list[JudgedTerm] = Field(description="Outside the taxonomy, kept as skills")
+
+
+def judge_summary(removed: list[JudgedTerm], kept: list[tuple[str, float]]) -> JudgeSummary | None:
+    """None when the judge set nothing aside and kept nothing new (nothing to show)."""
+    if not removed and not kept:
+        return None
+    return JudgeSummary(
+        removed=removed,
+        kept=[JudgedTerm(term=t, score=s, reason="compétence selon le juge") for t, s in kept],
+    )
+
+
 class LlmExtraction(BaseModel):
     method: Literal["sectioned-llm-v1"] = "sectioned-llm-v1"
     model: str
@@ -274,6 +304,9 @@ class LlmExtraction(BaseModel):
     profile: CandidateProfile
     sections: list[SectionTrace]
     totals: ExtractionTotals
+    judged_out: list[JudgedTerm] = Field(
+        default_factory=list, description="Skills the skill judge read as noise"
+    )
     warnings: list[str] = Field(
         default_factory=lambda: [
             "values_verified_against_source_relationships_require_review",
