@@ -41,6 +41,11 @@ plugins = ["pydantic.mypy"]
 module = ["pymupdf", "pymupdf.*"]
 ignore_missing_imports = true
 
+# Optional `train` group (scripts/train_skill_judge.py): absent from the default sync.
+[[tool.mypy.overrides]]
+module = ["sklearn", "sklearn.*"]
+ignore_missing_imports = true
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
