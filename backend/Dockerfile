@@ -17,7 +17,8 @@ RUN apt-get update \
     && apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-fra tesseract-ocr-eng \
     && rm -rf /var/lib/apt/lists/*
 COPY backend/pyproject.toml backend/uv.lock ./
-RUN uv sync --locked --no-dev --no-install-project && useradd --create-home --uid 10001 appuser
+RUN uv sync --locked --no-dev --no-install-project && useradd --create-home --uid 10001 appuser \
+    && mkdir -p /var/cache/careermatch && chown appuser /var/cache/careermatch
 COPY backend/app ./app
 COPY --from=web /web/dist ./web
 USER appuser

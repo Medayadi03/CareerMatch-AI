@@ -10,6 +10,7 @@ from typing import TypeVar
 
 from pydantic import BaseModel
 
+from app.cache import CacheBackends
 from app.core.config import Settings
 from app.llm.gateway import LlmGateway, gateway_from_settings
 from app.llm.types import CallRecord, ChatMessage
@@ -60,12 +61,15 @@ class CascadeRouter:
         return None, records, None
 
 
-def router_from_settings(settings: Settings) -> CascadeRouter:
-    tiers = [gateway_from_settings(settings)]
+def router_from_settings(
+    settings: Settings, backends: CacheBackends | None = None
+) -> CascadeRouter:
+    tiers = [gateway_from_settings(settings, backends)]
     if settings.llm_fallback_model and settings.llm_fallback_model != settings.ollama_model:
         tiers.append(
             gateway_from_settings(
-                settings.model_copy(update={"ollama_model": settings.llm_fallback_model})
+                settings.model_copy(update={"ollama_model": settings.llm_fallback_model}),
+                backends,
             )
         )
     return CascadeRouter(tiers)

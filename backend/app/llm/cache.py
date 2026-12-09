@@ -1,11 +1,17 @@
-"""Exact-match response cache keyed by everything that can change the output."""
+"""Exact-match response cache keyed by everything that can change the output.
+
+Values are validated JSON strings, never raw provider envelopes. Prompts can hold CV text,
+so responses are private: memory (L1) and, when configured, local Redis (L2) with the
+1-hour expiry; never disk. Keys are SHA-256 digests (see app/cache/tiers.py).
+"""
 
 import hashlib
 import json
-from collections import OrderedDict
-from threading import Lock
 
+from app.cache.tiers import MemoryTier, TieredCache
 from app.llm.types import CompletionRequest
+
+NAMESPACE = "llm:v1"
 
 
 def cache_key(request: CompletionRequest, prompt_version: str) -> str:
@@ -16,32 +22,22 @@ def cache_key(request: CompletionRequest, prompt_version: str) -> str:
 
 
 class ResponseCache:
-    """Process-local LRU. Values are validated JSON strings, never raw provider envelopes.
-
-    Deliberately not persisted: CV-derived content must not outlive the process
-    until retention/deletion rules exist (see AGENTS.md).
-    """
-
-    def __init__(self, max_entries: int = 512) -> None:
+    def __init__(self, max_entries: int = 512, tiered: TieredCache | None = None) -> None:
         self.max_entries = max_entries
-        self._items: OrderedDict[str, str] = OrderedDict()
-        self._lock = Lock()
+        self.tiered = (
+            tiered if tiered is not None else TieredCache(NAMESPACE, MemoryTier(max_entries))
+        )
 
     def get(self, key: str) -> str | None:
-        with self._lock:
-            value = self._items.get(key)
-            if value is not None:
-                self._items.move_to_end(key)
-            return value
+        if self.max_entries <= 0:
+            return None
+        value = self.tiered.get(key)
+        return value.decode("utf-8") if value is not None else None
 
     def put(self, key: str, value: str) -> None:
         if self.max_entries <= 0:
             return
-        with self._lock:
-            self._items[key] = value
-            self._items.move_to_end(key)
-            while len(self._items) > self.max_entries:
-                self._items.popitem(last=False)
+        self.tiered.put(key, value.encode("utf-8"), public=False)
 
     def __len__(self) -> int:
-        return len(self._items)
+        return len(self.tiered.memory)

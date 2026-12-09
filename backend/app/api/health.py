@@ -22,3 +22,11 @@ def ready(request: Request, response: Response) -> HealthResponse:
         response.status_code = 503
         return HealthResponse(status="not_ready")
     return HealthResponse(status="ready")
+
+
+@router.get("/cache")
+def cache_stats(request: Request, response: Response) -> dict[str, object]:
+    """Counters only (hits per tier, misses, errors): never a key or a value."""
+    response.headers["Cache-Control"] = "no-store"
+    summary: dict[str, object] = request.app.state.caches.summary()
+    return summary

@@ -15,11 +15,12 @@ from typing import TYPE_CHECKING, TypeVar
 
 from pydantic import BaseModel, ValidationError
 
-from app.llm.cache import ResponseCache, cache_key
+from app.llm.cache import NAMESPACE, ResponseCache, cache_key
 from app.llm.providers import LlmProvider, ProviderError
 from app.llm.types import CallRecord, ChatMessage, CompletionRequest
 
 if TYPE_CHECKING:
+    from app.cache import CacheBackends
     from app.core.config import Settings
 
 T = TypeVar("T", bound=BaseModel)
@@ -157,11 +158,18 @@ class LlmGateway:
         return None, self._record(record)
 
 
-def gateway_from_settings(settings: "Settings") -> LlmGateway:
+def gateway_from_settings(
+    settings: "Settings", backends: "CacheBackends | None" = None
+) -> LlmGateway:
     from app.llm.providers import OllamaProvider
 
+    tiered = (
+        backends.cache(f"{NAMESPACE}:{settings.ollama_model}", settings.llm_cache_entries)
+        if backends is not None
+        else None
+    )
     return LlmGateway(
         OllamaProvider(settings.ollama_url, settings.llm_request_timeout_seconds),
         settings.ollama_model,
-        ResponseCache(settings.llm_cache_entries),
+        ResponseCache(settings.llm_cache_entries, tiered),
     )
