@@ -240,3 +240,60 @@ export interface SearchResult {
   hits: PassageHit[]
   elapsed_ms: number
 }
+
+// ---------- internship search agent (/api/v1/search/internships) ----------
+export interface SourceOffer {
+  source: 'pfebooks'
+  url: string
+  title: string
+  company: string | null
+  location: string | null
+  category: string | null
+  types: string[]
+  published: string | null
+  text: string
+  logo: string | null
+}
+
+export interface OfferVerdict {
+  status: 'completed' | 'degraded' | 'unavailable' | 'error'
+  score: number | null
+  verdict: MatchResult['verdict'] | null
+  assessable: boolean
+  mandatory: string | null
+  strengths: string[]
+  gaps: string[]
+  error: string | null
+  elapsed_ms: number
+}
+
+export interface SearchHit {
+  rank: number
+  offer: SourceOffer
+  prefilter: number
+  query_terms: string[]
+  cv_skills: string[]
+  analysis: OfferVerdict | null
+}
+
+export interface AgentStep { node: string; detail: string; elapsed_ms: number }
+
+export interface InternshipSearch {
+  mode: 'query' | 'profile'
+  query: string
+  location: string
+  expanded: string[]
+  found: number
+  analysed: number
+  hits: SearchHit[]
+  linkedin: { url: string; note: string }
+  steps: AgentStep[]
+  limits: string[]
+}
+
+export type SearchEvent =
+  | { type: 'step'; step: AgentStep }
+  | { type: 'candidates'; found: number; queued: string[]; hits: SearchHit[] }
+  | { type: 'analysed'; url: string; analysis: OfferVerdict; logo: string | null }
+  | { type: 'done'; result: InternshipSearch }
+  | { type: 'error'; message: string }

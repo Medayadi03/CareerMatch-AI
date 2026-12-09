@@ -1,6 +1,6 @@
 // Typed client of the CareerMatch backend. Nothing is stored in the browser: the CV and the
 // offer stay in memory on the page and in the backend's short-lived analysis store.
-import type { AtsReport, CvResult, MatchResult, OfferResult, SearchResult, SemanticReport } from './types'
+import type { AtsReport, CvResult, MatchResult, OfferResult, SearchEvent, SearchResult, SemanticReport } from './types'
 
 // Unset (npm run dev): the backend on localhost:8000. Empty (Docker build): same origin.
 export const apiUrl = (import.meta.env.VITE_API_URL ?? 'http://localhost:8000').replace(/\/$/, '')
@@ -89,4 +89,49 @@ export function semanticMatch(cvId: string, offerId: string): Promise<SemanticRe
 
 export function searchCv(cvId: string, query: string): Promise<SearchResult> {
   return call('/api/v1/semantic/search', json({ cv_id: cvId, query }), 60_000)
+}
+
+// Same search, streamed as NDJSON (one JSON event per line): the page shows the candidate
+// offers at once, then each score as soon as the local LLM has read that offer.
+export async function streamInternships(
+  cvId: string,
+  query: string | null,
+  location: string,
+  onEvent: (event: SearchEvent) => void,
+): Promise<void> {
+  const controller = new AbortController()
+  const timeout = window.setTimeout(() => controller.abort(), 600_000)
+  try {
+    const response = await fetch(`${apiUrl}/api/v1/search/internships/stream`, {
+      ...json({ cv_id: cvId, query, location }),
+      signal: controller.signal,
+    })
+    if (!response.ok || !response.body) {
+      const body: unknown = await response.json().catch(() => null)
+      const detail = body && typeof body === 'object' && 'detail' in body ? body.detail : null
+      const message = detail && typeof detail === 'object' && 'message' in detail
+        ? String(detail.message)
+        : `Erreur ${response.status}`
+      throw new ApiError(response.status, message)
+    }
+    const reader = response.body.pipeThrough(new TextDecoderStream()).getReader()
+    let buffer = ''
+    for (;;) {
+      const { value, done } = await reader.read()
+      if (done) break
+      buffer += value
+      const lines = buffer.split('\n')
+      buffer = lines.pop() ?? ''
+      for (const line of lines) if (line.trim()) onEvent(JSON.parse(line) as SearchEvent)
+    }
+    if (buffer.trim()) onEvent(JSON.parse(buffer) as SearchEvent)
+  } catch (error) {
+    if (error instanceof DOMException && error.name === 'AbortError') {
+      throw new ApiError(0, 'La recherche a dépassé 10 minutes. Réessayez.')
+    }
+    if (error instanceof ApiError) throw error
+    throw new ApiError(0, 'Serveur injoignable : vérifiez que le backend est démarré.')
+  } finally {
+    window.clearTimeout(timeout)
+  }
 }

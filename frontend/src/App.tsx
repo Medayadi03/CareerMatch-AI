@@ -7,6 +7,7 @@ import Home from './pages/Home'
 import JobSearch from './pages/JobSearch'
 import OfferMatch, { type Analysis } from './pages/OfferMatch'
 import { useRoute } from './routes'
+import { useInternshipSearch } from './useInternshipSearch'
 import type { AtsReport, CvResult } from './types'
 
 const MAX_BYTES = 10 * 1024 * 1024
@@ -26,6 +27,7 @@ export default function App() {
   const [analysis, setAnalysis] = useState<Analysis | null>(null)
   const [offerBusy, setOfferBusy] = useState(false)
   const [offerError, setOfferError] = useState<string | null>(null)
+  const search = useInternshipSearch(cv?.document_id ?? null)
 
   useEffect(() => {
     let active = true
@@ -109,7 +111,14 @@ export default function App() {
         {route === 'offre' && (
           <OfferMatch hasCv={cv !== null} busy={offerBusy} error={offerError} analysis={analysis} onSubmit={onOffer} />
         )}
-        {route === 'recherche' && <JobSearch suggestions={suggestions} />}
+        {route === 'recherche' && (
+          <JobSearch
+            cvId={cv?.document_id ?? null}
+            suggestions={suggestions}
+            onAnalyse={(text) => { go('offre'); void onOffer({ kind: 'texte', text }) }}
+            search={search}
+          />
+        )}
         {route === 'coach' && <Coach />}
       </main>
       <footer className="footer">
