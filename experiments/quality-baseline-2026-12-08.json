@@ -1,0 +1,205 @@
+{
+ "terms": {
+  "regles": {
+   "n": 189,
+   "tp": 115,
+   "fp": 5,
+   "fn": 22,
+   "tn": 47,
+   "precision": 0.958,
+   "recall": 0.839,
+   "f1": 0.895,
+   "noise_rejected": 0.904,
+   "ms_per_term": 0.099,
+   "errors": {
+    "bruit_garde": [
+     "and/or",
+     "API",
+     "Durée 6 mois",
+     "LangGieech",
+     "Profils 2 stagiaires"
+    ],
+    "competence_rejetee": [
+     "unit tests",
+     "Bash",
+     "Cisco",
+     "CTFd",
+     "Dagster",
+     "Dart",
+     "Docker Compose",
+     "Firebase",
+     "Firebase Cloud Messaging",
+     "Flutter",
+     "Jest",
+     "Jetpack Compose",
+     "Keycloak",
+     "Make",
+     "Polars",
+     "React Native",
+     "Snort",
+     "Supabase",
+     "Talend",
+     "Unity",
+     "Zabbix",
+     "Zapier"
+    ]
+   }
+  }
+ },
+ "retrieval": {
+  "queries": 121,
+  "bm25": {
+   "nom": {
+    "n": 71,
+    "r1": 0.563,
+    "r3": 0.986,
+    "mrr": 0.776,
+    "ndcg5": 0.835
+   },
+   "tout": {
+    "n": 121,
+    "r1": 0.521,
+    "r3": 0.959,
+    "mrr": 0.74,
+    "ndcg5": 0.806
+   },
+   "alias": {
+    "n": 20,
+    "r1": 0.55,
+    "r3": 0.95,
+    "mrr": 0.762,
+    "ndcg5": 0.824
+   },
+   "domaine": {
+    "n": 30,
+    "r1": 0.4,
+    "r3": 0.9,
+    "mrr": 0.642,
+    "ndcg5": 0.726
+   }
+  },
+  "dense": {
+   "nom": {
+    "n": 71,
+    "r1": 0.493,
+    "r3": 0.986,
+    "mrr": 0.738,
+    "ndcg5": 0.807
+   },
+   "tout": {
+    "n": 121,
+    "r1": 0.38,
+    "r3": 0.81,
+    "mrr": 0.62,
+    "ndcg5": 0.663
+   },
+   "alias": {
+    "n": 20,
+    "r1": 0.35,
+    "r3": 0.95,
+    "mrr": 0.66,
+    "ndcg5": 0.748
+   },
+   "domaine": {
+    "n": 30,
+    "r1": 0.133,
+    "r3": 0.3,
+    "mrr": 0.314,
+    "ndcg5": 0.268
+   }
+  },
+  "rrf": {
+   "nom": {
+    "n": 71,
+    "r1": 0.563,
+    "r3": 1.0,
+    "mrr": 0.777,
+    "ndcg5": 0.836
+   },
+   "tout": {
+    "n": 121,
+    "r1": 0.471,
+    "r3": 0.86,
+    "mrr": 0.676,
+    "ndcg5": 0.706
+   },
+   "alias": {
+    "n": 20,
+    "r1": 0.55,
+    "r3": 1.0,
+    "mrr": 0.767,
+    "ndcg5": 0.827
+   },
+   "domaine": {
+    "n": 30,
+    "r1": 0.2,
+    "r3": 0.433,
+    "mrr": 0.375,
+    "ndcg5": 0.319
+   }
+  },
+  "production": {
+   "nom": {
+    "n": 71,
+    "r1": 0.563,
+    "r3": 0.986,
+    "mrr": 0.776,
+    "ndcg5": 0.835
+   },
+   "tout": {
+    "n": 121,
+    "r1": 0.537,
+    "r3": 0.959,
+    "mrr": 0.749,
+    "ndcg5": 0.811
+   },
+   "alias": {
+    "n": 20,
+    "r1": 0.55,
+    "r3": 0.95,
+    "mrr": 0.762,
+    "ndcg5": 0.824
+   },
+   "domaine": {
+    "n": 30,
+    "r1": 0.467,
+    "r3": 0.9,
+    "mrr": 0.675,
+    "ndcg5": 0.745
+   }
+  }
+ },
+ "latency": {
+  "embed_cv_cold_s": {
+   "n": 10,
+   "p50": 0.3353,
+   "p95": 0.3999
+  },
+  "embed_cv_warm_s": {
+   "n": 10,
+   "p50": 0.0,
+   "p95": 0.0
+  },
+  "search_query_s": {
+   "n": 30,
+   "p50": 0.0159,
+   "p95": 0.1155
+  },
+  "match_s": {
+   "n": 10,
+   "p50": 0.0034,
+   "p95": 0.017
+  },
+  "offer_extract_cold_s": {
+   "n": 6,
+   "p50": 6.8897,
+   "p95": 19.3769
+  },
+  "offer_extract_warm_s": {
+   "n": 6,
+   "p50": 0.0114,
+   "p95": 0.0162
+  },
+  "llm_cache_hit_rate_warm": 1.0
+ }
+}

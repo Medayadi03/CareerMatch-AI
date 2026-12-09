@@ -1,0 +1,1752 @@
+{
+ "corpus": "skill-eval-v1",
+ "note": "Synthetic terms, no personal data. Built by scripts/build_skill_eval.py.",
+ "labels": [
+  "technology",
+  "domain",
+  "soft_skill",
+  "language",
+  "noise"
+ ],
+ "terms": [
+  {
+   "term": "Computer Vision",
+   "label": "domain",
+   "sources": [
+    "offer-eval-v1:gold",
+    "offer-eval-v2:gold"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "Cybersécurité",
+   "label": "domain",
+   "sources": [
+    "offer-eval-v2:gold"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "Deep Learning",
+   "label": "domain",
+   "sources": [
+    "offer-eval-v1:gold"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "fine-tuning",
+   "label": "domain",
+   "sources": [
+    "curated: adaptation de modèles"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "LLM",
+   "label": "domain",
+   "sources": [
+    "offer-eval-v2:gold"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "LLM Evaluation",
+   "label": "domain",
+   "sources": [
+    "curated: évaluation de modèles de langage"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "machine learning",
+   "label": "domain",
+   "sources": [
+    "offer-eval-v1:gold",
+    "offer-eval-v2:gold"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "MLOps",
+   "label": "domain",
+   "sources": [
+    "curated: industrialisation du ML"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "NLP",
+   "label": "domain",
+   "sources": [
+    "offer-eval-v2:gold"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "pentest",
+   "label": "domain",
+   "sources": [
+    "offer-eval-v2:gold"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "prompt engineering",
+   "label": "domain",
+   "sources": [
+    "curated: conception de prompts"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "RAG",
+   "label": "domain",
+   "sources": [
+    "offer-eval-v2:gold"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "réseaux",
+   "label": "domain",
+   "sources": [
+    "offer-eval-v1:gold"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "Statistics",
+   "label": "domain",
+   "sources": [
+    "offer-eval-v1:gold"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "unit tests",
+   "label": "domain",
+   "sources": [
+    "offer-eval-v2:gold"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "anglais",
+   "label": "language",
+   "sources": [
+    "offer-eval-v1:gold",
+    "offer-eval-v2:gold"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "arabe",
+   "label": "language",
+   "sources": [
+    "offer-eval-v1:gold"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "English",
+   "label": "language",
+   "sources": [
+    "offer-eval-v1:gold"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "français",
+   "label": "language",
+   "sources": [
+    "offer-eval-v1:gold",
+    "offer-eval-v2:gold"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "and/or",
+   "label": "noise",
+   "sources": [
+    "offer-eval-v2:trap"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "API",
+   "label": "noise",
+   "sources": [
+    "offer-eval-v2:trap"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "appels d'offres",
+   "label": "noise",
+   "sources": [
+    "curated: objet métier de la description"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "assistant",
+   "label": "noise",
+   "sources": [
+    "offer-eval-v2:trap"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "Bac+5",
+   "label": "noise",
+   "sources": [
+    "curated: diplôme, pas une compétence"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "besoins métier",
+   "label": "noise",
+   "sources": [
+    "curated: formule d'annonce"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "bonne humeur",
+   "label": "noise",
+   "sources": [
+    "curated: formule d'annonce"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "catalogue de services",
+   "label": "noise",
+   "sources": [
+    "curated: nom de la description d'une fiche projet"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "code source",
+   "label": "noise",
+   "sources": [
+    "offer-eval-v2:trap"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "commercial",
+   "label": "noise",
+   "sources": [
+    "curated: adjectif de la description"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "Convention de stage",
+   "label": "noise",
+   "sources": [
+    "offer-eval-v2:trap"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "Copilote IA",
+   "label": "noise",
+   "sources": [
+    "curated: titre du projet, pas une compétence"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "coplote",
+   "label": "noise",
+   "sources": [
+    "curated: lecture OCR de « copilote »"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "documentation technique",
+   "label": "noise",
+   "sources": [
+    "offer-eval-v2:trap"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "Driving licence",
+   "label": "noise",
+   "sources": [
+    "offer-eval-v2:trap"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "Durée 6 mois",
+   "label": "noise",
+   "sources": [
+    "curated: pied de fiche"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "démonstration",
+   "label": "noise",
+   "sources": [
+    "offer-eval-v2:trap"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "développement",
+   "label": "noise",
+   "sources": [
+    "offer-eval-v2:trap"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "Engineering",
+   "label": "noise",
+   "sources": [
+    "curated: terme générique"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "environnement dynamique",
+   "label": "noise",
+   "sources": [
+    "curated: formule d'annonce"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "etc",
+   "label": "noise",
+   "sources": [
+    "offer-eval-v2:trap"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "Ftd)",
+   "label": "noise",
+   "sources": [
+    "curated: bruit OCR (FastAPI flou)"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "Gcirert",
+   "label": "noise",
+   "sources": [
+    "curated: bruit OCR (Qdrant flou)"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "guide d'installation",
+   "label": "noise",
+   "sources": [
+    "offer-eval-v2:trap"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "langages de programmation",
+   "label": "noise",
+   "sources": [
+    "offer-eval-v2:trap"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "LangGieech",
+   "label": "noise",
+   "sources": [
+    "curated: bruit OCR (LangGraph flou)"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "liste de questions",
+   "label": "noise",
+   "sources": [
+    "curated: nom de la description d'une fiche projet"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "Mobilité nationale",
+   "label": "noise",
+   "sources": [
+    "offer-eval-v2:trap"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "Moca»",
+   "label": "noise",
+   "sources": [
+    "curated: bruit OCR (Node.js flou)"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "modern tools",
+   "label": "noise",
+   "sources": [
+    "offer-eval-v2:trap"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "new features",
+   "label": "noise",
+   "sources": [
+    "offer-eval-v2:trap"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "nouvelles technologies",
+   "label": "noise",
+   "sources": [
+    "offer-eval-v2:trap"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "outils de développement",
+   "label": "noise",
+   "sources": [
+    "offer-eval-v2:trap"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "Permis B",
+   "label": "noise",
+   "sources": [
+    "offer-eval-v2:trap"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "pipeline",
+   "label": "noise",
+   "sources": [
+    "offer-eval-v2:trap"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "Pistedoree Veh",
+   "label": "noise",
+   "sources": [
+    "curated: bruit OCR (Plateforme Web flou)"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "Plateforme Web",
+   "label": "noise",
+   "sources": [
+    "curated: pied de fiche"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "Profils 2 stagiaires",
+   "label": "noise",
+   "sources": [
+    "curated: pied de fiche"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "programming fundamentals",
+   "label": "noise",
+   "sources": [
+    "offer-eval-v2:trap"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "projet ambitieux",
+   "label": "noise",
+   "sources": [
+    "curated: formule d'annonce"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "propositions commerciales",
+   "label": "noise",
+   "sources": [
+    "curated: titre du projet"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "rapport de PFE",
+   "label": "noise",
+   "sources": [
+    "offer-eval-v2:trap"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "rapport de stage",
+   "label": "noise",
+   "sources": [
+    "offer-eval-v2:trap"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "rapports d'audit",
+   "label": "noise",
+   "sources": [
+    "offer-eval-v2:trap"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "Software",
+   "label": "noise",
+   "sources": [
+    "curated: terme générique"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "solution innovante",
+   "label": "noise",
+   "sources": [
+    "curated: formule d'annonce"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "stack",
+   "label": "noise",
+   "sources": [
+    "offer-eval-v2:trap"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "Techeob pies",
+   "label": "noise",
+   "sources": [
+    "curated: bruit OCR (Technologies flou)"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "technical reports",
+   "label": "noise",
+   "sources": [
+    "offer-eval-v2:trap"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "technologies",
+   "label": "noise",
+   "sources": [
+    "offer-eval-v2:trap"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "trame de réponse",
+   "label": "noise",
+   "sources": [
+    "curated: nom de la description d'une fiche projet"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "équipe commerciale",
+   "label": "noise",
+   "sources": [
+    "curated: objet métier de la description"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "autonomie",
+   "label": "soft_skill",
+   "sources": [
+    "offer-eval-v1:gold"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "communication",
+   "label": "soft_skill",
+   "sources": [
+    "offer-eval-v2:gold"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "communication skills",
+   "label": "soft_skill",
+   "sources": [
+    "offer-eval-v1:gold"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "curiosité",
+   "label": "soft_skill",
+   "sources": [
+    "offer-eval-v1:gold"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "esprit d'analyse",
+   "label": "soft_skill",
+   "sources": [
+    "offer-eval-v2:gold"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "rigueur",
+   "label": "soft_skill",
+   "sources": [
+    "offer-eval-v1:gold"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "sens de l'analyse",
+   "label": "soft_skill",
+   "sources": [
+    "offer-eval-v1:gold"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "Travail en équipe",
+   "label": "soft_skill",
+   "sources": [
+    "offer-eval-v1:gold"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "Airflow",
+   "label": "technology",
+   "sources": [
+    "cv-eval-v1:technologies",
+    "offer-eval-v1:gold"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "Angular",
+   "label": "technology",
+   "sources": [
+    "cv-eval-v1:skills",
+    "cv-eval-v1:technologies"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "Ansible",
+   "label": "technology",
+   "sources": [
+    "cv-eval-v1:skills"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "ArgoCD",
+   "label": "technology",
+   "sources": [
+    "curated: déploiement continu"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "AWS",
+   "label": "technology",
+   "sources": [
+    "cv-eval-v1:skills",
+    "cv-eval-v1:technologies",
+    "offer-eval-v1:gold",
+    "offer-eval-v2:trap"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "AWS Lambda",
+   "label": "technology",
+   "sources": [
+    "cv-eval-v1:technologies"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "Azure",
+   "label": "technology",
+   "sources": [
+    "cv-eval-v1:skills"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "Bash",
+   "label": "technology",
+   "sources": [
+    "cv-eval-v1:skills"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "Burp Suite",
+   "label": "technology",
+   "sources": [
+    "cv-eval-v1:skills",
+    "offer-eval-v2:gold"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "C",
+   "label": "technology",
+   "sources": [
+    "cv-eval-v1:skills",
+    "cv-eval-v1:technologies"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "C#",
+   "label": "technology",
+   "sources": [
+    "cv-eval-v1:technologies"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "CamemBERT",
+   "label": "technology",
+   "sources": [
+    "cv-eval-v1:technologies"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "CEH",
+   "label": "technology",
+   "sources": [
+    "offer-eval-v1:gold",
+    "offer-eval-v2:gold"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "Cisco",
+   "label": "technology",
+   "sources": [
+    "cv-eval-v1:skills",
+    "cv-eval-v1:technologies"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "CSS",
+   "label": "technology",
+   "sources": [
+    "cv-eval-v1:skills",
+    "offer-eval-v1:gold"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "CTFd",
+   "label": "technology",
+   "sources": [
+    "cv-eval-v1:technologies"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "Dagster",
+   "label": "technology",
+   "sources": [
+    "curated: orchestrateur de données"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "Dart",
+   "label": "technology",
+   "sources": [
+    "cv-eval-v1:skills"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "DAX",
+   "label": "technology",
+   "sources": [
+    "cv-eval-v1:skills",
+    "cv-eval-v1:technologies",
+    "offer-eval-v1:gold"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "dbt",
+   "label": "technology",
+   "sources": [
+    "offer-eval-v1:gold"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "Docker",
+   "label": "technology",
+   "sources": [
+    "cv-eval-v1:skills",
+    "cv-eval-v1:technologies",
+    "offer-eval-v1:gold",
+    "offer-eval-v2:gold"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "Docker Compose",
+   "label": "technology",
+   "sources": [
+    "cv-eval-v1:technologies"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "DuckDB",
+   "label": "technology",
+   "sources": [
+    "curated: base analytique"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "EfficientNet",
+   "label": "technology",
+   "sources": [
+    "cv-eval-v1:technologies"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "Excel",
+   "label": "technology",
+   "sources": [
+    "offer-eval-v1:gold"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "FAISS",
+   "label": "technology",
+   "sources": [
+    "cv-eval-v1:technologies"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "FastAPI",
+   "label": "technology",
+   "sources": [
+    "cv-eval-v1:technologies",
+    "offer-eval-v2:gold"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "Figma",
+   "label": "technology",
+   "sources": [
+    "offer-eval-v1:gold"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "Firebase",
+   "label": "technology",
+   "sources": [
+    "cv-eval-v1:skills",
+    "cv-eval-v1:technologies"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "Firebase Cloud Messaging",
+   "label": "technology",
+   "sources": [
+    "cv-eval-v1:technologies"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "Flask",
+   "label": "technology",
+   "sources": [
+    "cv-eval-v1:technologies"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "Flutter",
+   "label": "technology",
+   "sources": [
+    "cv-eval-v1:skills",
+    "cv-eval-v1:technologies"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "Git",
+   "label": "technology",
+   "sources": [
+    "cv-eval-v1:skills",
+    "offer-eval-v1:gold",
+    "offer-eval-v2:gold"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "GitHub Actions",
+   "label": "technology",
+   "sources": [
+    "cv-eval-v1:skills"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "GitHub Copilot",
+   "label": "technology",
+   "sources": [
+    "offer-eval-v2:trap"
+   ],
+   "contextual": true
+  },
+  {
+   "term": "GitLab CI",
+   "label": "technology",
+   "sources": [
+    "cv-eval-v1:technologies",
+    "offer-eval-v1:gold",
+    "offer-eval-v2:gold"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "Go",
+   "label": "technology",
+   "sources": [
+    "cv-eval-v1:skills",
+    "cv-eval-v1:technologies",
+    "offer-eval-v1:gold"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "Gradio",
+   "label": "technology",
+   "sources": [
+    "cv-eval-v1:technologies"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "gRPC",
+   "label": "technology",
+   "sources": [
+    "cv-eval-v1:skills",
+    "cv-eval-v1:technologies"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "Helm",
+   "label": "technology",
+   "sources": [
+    "cv-eval-v1:technologies",
+    "offer-eval-v1:gold"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "HTML",
+   "label": "technology",
+   "sources": [
+    "cv-eval-v1:skills",
+    "offer-eval-v1:gold"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "Hugging Face",
+   "label": "technology",
+   "sources": [
+    "offer-eval-v2:gold"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "Java",
+   "label": "technology",
+   "sources": [
+    "cv-eval-v1:skills",
+    "offer-eval-v1:gold",
+    "offer-eval-v2:gold"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "JavaScript",
+   "label": "technology",
+   "sources": [
+    "cv-eval-v1:skills",
+    "offer-eval-v2:gold"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "Jenkins",
+   "label": "technology",
+   "sources": [
+    "offer-eval-v1:gold"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "Jest",
+   "label": "technology",
+   "sources": [
+    "cv-eval-v1:technologies"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "JetBrains",
+   "label": "technology",
+   "sources": [
+    "offer-eval-v2:trap"
+   ],
+   "contextual": true
+  },
+  {
+   "term": "Jetpack Compose",
+   "label": "technology",
+   "sources": [
+    "cv-eval-v1:technologies"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "Kafka",
+   "label": "technology",
+   "sources": [
+    "offer-eval-v1:gold"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "Keycloak",
+   "label": "technology",
+   "sources": [
+    "curated: gestion d'identité"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "Kotlin",
+   "label": "technology",
+   "sources": [
+    "cv-eval-v1:skills",
+    "cv-eval-v1:technologies",
+    "offer-eval-v1:gold",
+    "offer-eval-v2:gold"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "Kubernetes",
+   "label": "technology",
+   "sources": [
+    "cv-eval-v1:skills",
+    "cv-eval-v1:technologies",
+    "offer-eval-v1:gold"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "LangChain",
+   "label": "technology",
+   "sources": [
+    "cv-eval-v1:technologies",
+    "offer-eval-v2:gold"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "LangGraph",
+   "label": "technology",
+   "sources": [
+    "curated: framework d'agents LLM"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "Laravel",
+   "label": "technology",
+   "sources": [
+    "cv-eval-v1:skills",
+    "cv-eval-v1:technologies"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "LightGBM",
+   "label": "technology",
+   "sources": [
+    "cv-eval-v1:technologies"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "Linux",
+   "label": "technology",
+   "sources": [
+    "cv-eval-v1:skills",
+    "offer-eval-v1:gold",
+    "offer-eval-v2:gold"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "Llama 3",
+   "label": "technology",
+   "sources": [
+    "cv-eval-v1:technologies"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "LlamaIndex",
+   "label": "technology",
+   "sources": [
+    "curated: framework RAG"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "MacBook Pro",
+   "label": "technology",
+   "sources": [
+    "offer-eval-v2:trap"
+   ],
+   "contextual": true
+  },
+  {
+   "term": "Make",
+   "label": "technology",
+   "sources": [
+    "curated: outil d'automatisation"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "MediaPipe",
+   "label": "technology",
+   "sources": [
+    "cv-eval-v1:skills",
+    "cv-eval-v1:technologies"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "MLflow",
+   "label": "technology",
+   "sources": [
+    "cv-eval-v1:skills",
+    "offer-eval-v1:gold"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "MobileNetV3",
+   "label": "technology",
+   "sources": [
+    "cv-eval-v1:technologies"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "MongoDB",
+   "label": "technology",
+   "sources": [
+    "cv-eval-v1:technologies"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "MySQL",
+   "label": "technology",
+   "sources": [
+    "cv-eval-v1:skills",
+    "cv-eval-v1:technologies"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "n8n",
+   "label": "technology",
+   "sources": [
+    "curated: outil d'automatisation"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "Nmap",
+   "label": "technology",
+   "sources": [
+    "cv-eval-v1:skills",
+    "offer-eval-v2:gold"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "Node.js",
+   "label": "technology",
+   "sources": [
+    "cv-eval-v1:skills",
+    "cv-eval-v1:technologies"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "Ollama",
+   "label": "technology",
+   "sources": [
+    "curated: serveur de modèles local"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "ONNX Runtime",
+   "label": "technology",
+   "sources": [
+    "cv-eval-v1:skills",
+    "cv-eval-v1:technologies"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "OpenCV",
+   "label": "technology",
+   "sources": [
+    "cv-eval-v1:skills",
+    "cv-eval-v1:technologies",
+    "offer-eval-v1:gold"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "Oracle",
+   "label": "technology",
+   "sources": [
+    "cv-eval-v1:skills"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "OSPF",
+   "label": "technology",
+   "sources": [
+    "cv-eval-v1:skills"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "pandas",
+   "label": "technology",
+   "sources": [
+    "offer-eval-v1:gold"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "PHP",
+   "label": "technology",
+   "sources": [
+    "cv-eval-v1:skills"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "Pinecone",
+   "label": "technology",
+   "sources": [
+    "curated: base vectorielle"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "Polars",
+   "label": "technology",
+   "sources": [
+    "curated: bibliothèque de données"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "PostgreSQL",
+   "label": "technology",
+   "sources": [
+    "cv-eval-v1:skills",
+    "cv-eval-v1:technologies",
+    "offer-eval-v1:gold",
+    "offer-eval-v2:gold"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "Power BI",
+   "label": "technology",
+   "sources": [
+    "cv-eval-v1:skills",
+    "cv-eval-v1:technologies",
+    "offer-eval-v1:gold",
+    "offer-eval-v2:gold"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "Prometheus",
+   "label": "technology",
+   "sources": [
+    "cv-eval-v1:technologies"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "Python",
+   "label": "technology",
+   "sources": [
+    "cv-eval-v1:skills",
+    "offer-eval-v1:gold",
+    "offer-eval-v2:gold"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "PyTorch",
+   "label": "technology",
+   "sources": [
+    "cv-eval-v1:skills",
+    "cv-eval-v1:technologies",
+    "offer-eval-v1:gold",
+    "offer-eval-v2:gold"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "Qdrant",
+   "label": "technology",
+   "sources": [
+    "curated: base vectorielle"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "R",
+   "label": "technology",
+   "sources": [
+    "cv-eval-v1:skills"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "React",
+   "label": "technology",
+   "sources": [
+    "cv-eval-v1:technologies",
+    "offer-eval-v1:gold",
+    "offer-eval-v2:gold"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "React Native",
+   "label": "technology",
+   "sources": [
+    "cv-eval-v1:skills",
+    "cv-eval-v1:technologies"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "Redis",
+   "label": "technology",
+   "sources": [
+    "cv-eval-v1:skills",
+    "cv-eval-v1:technologies"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "REST",
+   "label": "technology",
+   "sources": [
+    "offer-eval-v2:gold"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "Rust",
+   "label": "technology",
+   "sources": [
+    "cv-eval-v1:skills"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "S3",
+   "label": "technology",
+   "sources": [
+    "cv-eval-v1:technologies"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "Salesforce",
+   "label": "technology",
+   "sources": [
+    "offer-eval-v2:trap"
+   ],
+   "contextual": true
+  },
+  {
+   "term": "SAP",
+   "label": "technology",
+   "sources": [
+    "offer-eval-v2:trap"
+   ],
+   "contextual": true
+  },
+  {
+   "term": "scikit-learn",
+   "label": "technology",
+   "sources": [
+    "cv-eval-v1:technologies",
+    "offer-eval-v1:gold"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "Security+",
+   "label": "technology",
+   "sources": [
+    "offer-eval-v2:gold"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "Slack",
+   "label": "technology",
+   "sources": [
+    "offer-eval-v2:trap"
+   ],
+   "contextual": true
+  },
+  {
+   "term": "Snort",
+   "label": "technology",
+   "sources": [
+    "cv-eval-v1:skills",
+    "cv-eval-v1:technologies"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "Snowflake",
+   "label": "technology",
+   "sources": [
+    "offer-eval-v1:gold"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "spaCy",
+   "label": "technology",
+   "sources": [
+    "cv-eval-v1:skills"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "Spark",
+   "label": "technology",
+   "sources": [
+    "cv-eval-v1:skills",
+    "offer-eval-v1:gold"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "Splunk",
+   "label": "technology",
+   "sources": [
+    "cv-eval-v1:skills",
+    "cv-eval-v1:technologies",
+    "offer-eval-v1:gold"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "Spring Boot",
+   "label": "technology",
+   "sources": [
+    "cv-eval-v1:skills",
+    "cv-eval-v1:technologies"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "SQL",
+   "label": "technology",
+   "sources": [
+    "cv-eval-v1:skills",
+    "offer-eval-v1:gold",
+    "offer-eval-v2:gold"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "SQL Server",
+   "label": "technology",
+   "sources": [
+    "cv-eval-v1:skills",
+    "cv-eval-v1:technologies"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "SQLite",
+   "label": "technology",
+   "sources": [
+    "cv-eval-v1:technologies"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "Streamlit",
+   "label": "technology",
+   "sources": [
+    "cv-eval-v1:technologies"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "Supabase",
+   "label": "technology",
+   "sources": [
+    "curated: backend as a service"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "Tableau",
+   "label": "technology",
+   "sources": [
+    "cv-eval-v1:skills",
+    "cv-eval-v1:technologies"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "Talend",
+   "label": "technology",
+   "sources": [
+    "cv-eval-v1:skills",
+    "cv-eval-v1:technologies"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "TCP/IP",
+   "label": "technology",
+   "sources": [
+    "offer-eval-v1:gold"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "TensorFlow",
+   "label": "technology",
+   "sources": [
+    "cv-eval-v1:skills"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "TensorFlow Lite",
+   "label": "technology",
+   "sources": [
+    "cv-eval-v1:technologies"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "Terraform",
+   "label": "technology",
+   "sources": [
+    "cv-eval-v1:skills",
+    "cv-eval-v1:technologies",
+    "offer-eval-v1:gold"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "Transformers",
+   "label": "technology",
+   "sources": [
+    "cv-eval-v1:skills"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "TypeScript",
+   "label": "technology",
+   "sources": [
+    "offer-eval-v1:gold",
+    "offer-eval-v2:gold"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "Unity",
+   "label": "technology",
+   "sources": [
+    "cv-eval-v1:technologies"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "VLAN",
+   "label": "technology",
+   "sources": [
+    "cv-eval-v1:skills"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "vLLM",
+   "label": "technology",
+   "sources": [
+    "curated: serveur d'inférence"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "Vue.js",
+   "label": "technology",
+   "sources": [
+    "cv-eval-v1:skills",
+    "cv-eval-v1:technologies"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "Weaviate",
+   "label": "technology",
+   "sources": [
+    "curated: base vectorielle"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "Whisper",
+   "label": "technology",
+   "sources": [
+    "cv-eval-v1:technologies"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "Wireshark",
+   "label": "technology",
+   "sources": [
+    "cv-eval-v1:skills",
+    "cv-eval-v1:technologies",
+    "offer-eval-v1:gold"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "WooCommerce",
+   "label": "technology",
+   "sources": [
+    "cv-eval-v1:technologies"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "WordPress",
+   "label": "technology",
+   "sources": [
+    "cv-eval-v1:technologies"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "XGBoost",
+   "label": "technology",
+   "sources": [
+    "cv-eval-v1:technologies"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "YOLO",
+   "label": "technology",
+   "sources": [
+    "offer-eval-v1:gold"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "Zabbix",
+   "label": "technology",
+   "sources": [
+    "cv-eval-v1:technologies"
+   ],
+   "contextual": false
+  },
+  {
+   "term": "Zapier",
+   "label": "technology",
+   "sources": [
+    "curated: outil d'automatisation"
+   ],
+   "contextual": false
+  }
+ ]
+}
