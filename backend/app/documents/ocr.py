@@ -14,6 +14,7 @@ import re
 import shutil
 import subprocess
 import sys
+from collections.abc import Callable
 from pathlib import Path
 from time import perf_counter
 
@@ -37,6 +38,13 @@ class OcrInfo(BaseModel):
     mean_confidence: float | None
     low_confidence_lines: list[str]
     corrections: list[str] = []
+    unverified: list[str] = []  # technologies found in no lexicon: possible misreads
+    # Cross-validation with the VLM (app/offers/crossread.py); empty when it did not run.
+    vision_model: str | None = None
+    vision_error: str | None = None  # why the VLM was skipped (Tesseract alone then)
+    vision_ms: float | None = None
+    unconfirmed: list[str] = []  # read by the VLM alone: shown, not scored
+    witness_only: list[str] = []  # read by Tesseract alone: reported, not added
     wall_ms: float
 
 
@@ -151,17 +159,27 @@ def run_ocr(data: bytes, languages: str, timeout: float) -> OcrOutput:
 
 
 # Classic OCR confusions, undone only when they give back a known technology name.
-CONFUSIONS = (("l", "I"), ("I", "l"), ("1", "l"), ("0", "O"), ("O", "0"), ("rn", "m"), ("5", "S"))
+# Glyphs Tesseract confuses on blurred captures (observed: 'FastAPt' for FastAPI,
+# 'Kubemetes' for Kubernetes). A swap is kept only if it yields a known technology.
+CONFUSIONS = (
+    ("l", "I"), ("I", "l"), ("1", "l"), ("1", "I"), ("0", "O"), ("O", "0"), ("rn", "m"),
+    ("m", "rn"), ("5", "S"), ("t", "I"), ("I", "t"), ("cl", "d"), ("d", "cl"), ("vv", "w"),
+    ("8", "B"), ("6", "G"), ("u", "n"), ("n", "u"), ("ii", "u"), ("li", "h"),
+)  # fmt: skip
 _TOKEN = re.compile(r"[A-Za-z0-9][A-Za-z0-9.+#-]*[A-Za-z0-9+#]")
 # A bullet '•' read as another sign or as a lone 'e'/'o', before a capital: '+ Étudiant'.
 _MISREAD_BULLET = re.compile(r"^(?:[+*«»°¢©®]|[eo])\s+(?=[A-ZÀ-Ý])")
 
 
-def fix_ocr_text(text: str, lexicon: dict[str, str]) -> tuple[str, list[str]]:
+def fix_ocr_text(
+    text: str, lexicon: dict[str, str], fallback: Callable[[str], str | None] | None = None
+) -> tuple[str, list[str]]:
     """Deterministic post-correction (parent side). Returns (text, ['FastAPl -> FastAPI']).
 
     `lexicon` maps casefolded technology names to their spelling. A token is changed only
     if it is NOT a known name and ONE confusion makes it one; ordinary words are untouched.
+    `fallback` (optional) proposes the closest technology for a token no confusion fixes
+    (edit distance, dictionary words excluded): 'LangChian' -> LangChain.
     """
     corrections: list[str] = []
 
@@ -178,6 +196,10 @@ def fix_ocr_text(text: str, lexicon: dict[str, str]) -> tuple[str, list[str]]:
                     corrections.append(f"{token} -> {official}")
                     return official
                 start = token.find(wrong, start + 1)
+        closest = fallback(token) if fallback else None
+        if closest:
+            corrections.append(f"{token} -> {closest}")
+            return closest
         return token
 
     lines = []
