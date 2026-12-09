@@ -129,7 +129,7 @@ def contradiction_check(report: MatchReport) -> Callable[[str], bool]:
     close = {
         norm(item.canonical): {norm(name) for name in item.via}
         for item in report.requirements
-        if item.status == "transferable"
+        if item.status in {"transferable", "adaptable"}  # 'Keras absent, base : PyTorch'
     }
 
     def contradicts(text: str) -> bool:
@@ -145,15 +145,25 @@ def contradiction_check(report: MatchReport) -> Callable[[str], bool]:
 def _requirement_fact(item: RequirementMatch) -> str:
     where = " ; ".join(e.label for e in item.evidence[:2])
     head = f"[{STRENGTH_FR[item.strength]}] {item.canonical}"
+    if item.kind == "unknown":
+        found = f"trouvé : {where}" if where else "non trouvé dans le CV"
+        return f"{head} — terme non évalué (ni technologie ni domaine connus), {found}"
     if item.status == "used":
         return f"{head} — pratiqué : {where}"
     if item.status == "listed":
         studied = item.evidence and item.evidence[0].ref.startswith("education")
         return f"{head} — {'étudié en formation' if studied else 'déclaré'} : {where}"
+    if item.status == "certified":
+        return f"{head} — suivi en certification ou cours en ligne, non pratiqué : {where}"
     if item.status == "learning":
         return f"{head} — en cours d'apprentissage : {where}"
     if item.status == "via_domain":
         return f"{head} — domaine pratiqué via {', '.join(item.via)} : {where}"
+    if item.status == "adaptable":
+        field = "même domaine" if item.proximity == "same" else "domaine proche"
+        return (
+            f"{head} — absent ; adaptable : {field} pratiqué avec {', '.join(item.via)} ({where})"
+        )
     if item.status == "transferable":
         return f"{head} — absent ; outil proche : {', '.join(item.via)} ({where})"
     return f"{head} — absent du CV"
@@ -293,9 +303,15 @@ def build_facts(
         + (f" — {offer.company}" if offer.company else "")
         + (f" ({offer.contract_type})" if offer.contract_type else "")
         + (f"\nCANDIDAT : {cv.identity.headline}" if cv.identity.headline else "")
-        + f"\nSCORE CALCULÉ : {report.score}/100 (exigences {report.requirement_score}, "
-        f"alignement des domaines {report.domain_alignment}) ; "
-        f"VERDICT CALCULÉ : {report.verdict} ; "
+        + (
+            f"\nSCORE CALCULÉ : {report.score}/100 (exigences {report.requirement_score}, "
+            f"alignement des domaines {report.domain_alignment}"
+            + (f", domaine principal {report.main_domain}" if report.main_domain else "")
+            + ") ; "
+            if report.assessable
+            else "\nSCORE : non évaluable (l'offre ne nomme ni technologie ni domaine) ; "
+        )
+        + f"VERDICT CALCULÉ : {report.verdict} ; "
         f"obligatoires couvertes : {report.mandatory.covered}/{report.mandatory.total}"
         + (
             f"\nÉLIGIBILITÉ ATS : {STATUS_ATS_FR[ats.eligibility.status]}"

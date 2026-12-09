@@ -57,6 +57,18 @@ for kind, names in {
         "description du stage",
         "sujet du stage",
         "sujet",
+        "objectifs",
+        "objectif",
+        "objectifs du stage",
+        "objectives",
+        "goals",
+        # Project cards ('#AI-PROJECT' screenshots): the description says what is built.
+        "description",
+        "description du projet",
+        "presentation du projet",
+        "le projet",
+        "project description",
+        "overview",
     ),
     "deliverables": (
         "livrables",
@@ -86,6 +98,19 @@ for kind, names in {
         "must have",
         "must-have",
         "competences obligatoires",
+        # The stack a project card asks for: the technologies the intern will use.
+        "technologies",
+        "technologies utilisees",
+        "technologies et outils",
+        "outils et technologies",
+        "stack",
+        "stack technique",
+        "tech stack",
+        "technical stack",
+        "environnement technique",
+        "technical environment",
+        "outils",
+        "tools",
         "savoir-faire",
         "savoir faire",
         "profil souhaite",
@@ -175,6 +200,10 @@ MISSION_CUE = re.compile(
     r"implementera|deploiera|you will (?:build|develop|design|work|create|implement)|"
     r"the intern will|will be responsible)\b"
 )
+FOOTER = re.compile(
+    r"^(?:duree|duration|lieu|localisation|location|type de contrat|contrat|date de debut|"
+    r"debut|start date|remuneration|salaire|gratification)\b(?!\s*:\s*$)"
+)
 _CLAUSE = re.compile(r"[;.!?]\s+|\s+[-–—]\s+|\n")
 _BULLET = re.compile(r"^\s*(?:[•·▪●◦*>✓✔➢➤→-]|\d+[.)])\s+")
 
@@ -235,6 +264,13 @@ def segment(lines: list[LayoutLine]) -> list[Section]:
         kind = heading_kind(line.text if not rest.strip() else "")
         if kind is None and _looks_like_heading(line) and not (separator and rest.strip()):
             kind = "other"
+        if kind is None and current.kind != "conditions" and FOOTER.match(norm(line.text)):
+            # 'Durée 6 mois · Plateforme Web · Profils 2 stagiaires': practical details,
+            # neither a mission nor a skill.
+            if current.lines or current.heading:
+                sections.append(current)
+            current = Section(len(sections), "conditions", None, [], [line])
+            continue
         if kind is None:
             current.lines.append(line)
             continue

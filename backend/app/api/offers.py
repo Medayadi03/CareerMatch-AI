@@ -14,12 +14,16 @@ from app.api.documents import parse_upload
 from app.core.config import Settings
 from app.documents.layout import LayoutLine, inspect_layout
 from app.documents.ocr import OcrError, OcrInfo, fix_ocr_text, image_format, ocr_isolated
-from app.documents.structured import EXTENDED_CANONICAL
+from app.documents.vision import VisionReader
 from app.extraction.store import AnalysisStore
 from app.llm.routing import CascadeRouter
+from app.matching.judging import judge_offer
+from app.matching.skill_judge import SkillJudge
+from app.offers.crossread import cross_check, read_with_vision, witness_only
 from app.offers.extractor import extract_offer
 from app.offers.models import OfferExtraction
 from app.offers.sections import text_lines
+from app.offers.verification import closest_technology, technology_lexicon, verify_requirements
 from app.offers.view import (
     OfferDetails,
     OfferResult,
@@ -113,6 +117,7 @@ async def extract_offer_route(request: Request, response: Response) -> OfferResu
         )
     lines: list[LayoutLine]
     ocr: OcrInfo | None = None
+    witness: str | None = None  # Tesseract's text, when the VLM text is the primary one
     if source_type == "image":
         if file is None:
             raise _error(422, "missing_file", "Type image : choisissez la capture de l'offre.")
@@ -133,12 +138,19 @@ async def extract_offer_route(request: Request, response: Response) -> OfferResu
             )
         except OcrError as error:
             raise _error(error.status, error.code, str(error)) from None
-        if len(read.text.strip()) < 50:
+        # Tesseract has validated the image (format, size); now the VLM reads it too.
+        vision: VisionReader | None = request.app.state.vision
+        seen, info = await run_in_threadpool(read_with_vision, vision, content, read.info)
+        primary = seen if seen is not None else read.text
+        if len(primary.strip()) < 50:
             raise _error(422, "no_text", "Presque aucun texte lisible dans cette image.")
-        if len(read.text) > settings.offer_max_characters:
+        if len(primary) > settings.offer_max_characters:
             raise _error(413, "text_too_long", "Le texte lu dans l'image est trop long.")
-        fixed, corrections = fix_ocr_text(read.text, EXTENDED_CANONICAL)
-        ocr = read.info.model_copy(update={"corrections": corrections})
+        fixed, corrections = fix_ocr_text(primary, technology_lexicon(), closest_technology)
+        if seen is not None:
+            witness = fix_ocr_text(read.text, technology_lexicon(), closest_technology)[0]
+            info = info.model_copy(update={"witness_only": witness_only(fixed, witness)})
+        ocr = info.model_copy(update={"corrections": corrections})
         lines = text_lines(fixed)
     elif source_type == "pdf":
         if file is None:
@@ -163,7 +175,28 @@ async def extract_offer_route(request: Request, response: Response) -> OfferResu
         extract_offer, lines, llm, max_parallel=settings.llm_max_parallel
     )
     extraction.source_type = source_type  # type: ignore[assignment]
+    if ocr is not None:
+        # The model may still return a misread name: check every extracted technology.
+        renamed, unverified = verify_requirements(extraction.profile)
+        corrections = list(dict.fromkeys([*ocr.corrections, *renamed]))
+        unconfirmed: list[str] = []
+        if witness is not None:
+            # VLM text, Tesseract as witness: a name the VLM alone read is not scored.
+            unconfirmed, confirmed = cross_check(extraction.profile, witness)
+            unverified = [name for name in unverified if name not in confirmed]
+        ocr = ocr.model_copy(
+            update={
+                "corrections": corrections,
+                "unverified": unverified,
+                "unconfirmed": unconfirmed,
+            }
+        )
     extraction.ocr = ocr
+    judge: SkillJudge | None = request.app.state.skill_judge
+    if judge is not None:
+        # Rerank and filter the names outside the taxonomy (text, PDF or image alike).
+        removed = await run_in_threadpool(judge_offer, extraction.profile, judge)
+        extraction.judged_out = removed or []
     store: AnalysisStore[OfferExtraction] = request.app.state.offers
     offer_id = store.put(extraction, {line.id: line for line in lines})
     response.headers["Cache-Control"] = "no-store"

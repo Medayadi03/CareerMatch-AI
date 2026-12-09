@@ -1,3 +1,5 @@
+import { JudgeCard } from '../components/JudgeCard'
+import { CvSearch } from '../components/Semantic'
 import { Card, Chips, ScoreRing } from '../components/ui'
 import type { AtsReport, CvResult, CvSection, Item } from '../types'
 
@@ -145,6 +147,7 @@ export default function CvDashboard({ cv, ats }: { cv: CvResult | null; ats: Ats
             ))}
           </ul>
         </Card>
+        <JudgeCard judge={cv.skill_judge} source="CV" />
         <a className="btn primary block" href="#offre">Comparer à une offre →</a>
       </aside>
 
@@ -164,6 +167,7 @@ export default function CvDashboard({ cv, ats }: { cv: CvResult | null; ats: Ats
             <Card title={sectionLabel(section)} icon="▸"><SectionBody section={section} /></Card>
           </div>
         ))}
+        <CvSearch cvId={cv.document_id} />
         {ats && <Corrections ats={ats} />}
         {ats && ats.recommendations.length > 0 && (
           <Card title="Conseils pour votre CV" icon="↗">

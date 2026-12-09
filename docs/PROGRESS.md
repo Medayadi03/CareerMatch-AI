@@ -1,4 +1,210 @@
-# État réel — mise à jour du 4 décembre 2026
+# État réel — mise à jour du 9 décembre 2026
+
+## Missions de l'offre retirées du score — 9 décembre 2026
+
+- **Implémenté** (ADR-034) :
+  - carte « Objectifs » supprimée ;
+  - score = 72 % technologies + 28 % domaines (65/25 rapportés à 100) ;
+  - missions affichées sans note dans « Ce que demande l'offre ».
+- **Vérifié** : Ruff, mypy, pytest (331 réussis, 1 ignoré), TypeScript et ESLint.
+
+## Évaluation des compétences, cache multi-niveaux et retrieval — 8 décembre 2026
+
+- **Benchmark d'abord** : `scripts/benchmark_quality.py` (suites `terms`, `retrieval`,
+  `latency`), jeu `datasets/skill-eval-v1` (207 termes annotés, synthétiques), référence
+  `experiments/quality-baseline-2026-12-08.json`.
+- **Juge de compétences** (ADR-031, docs/SKILL_JUDGE.md) :
+  - entraîné localement, branché sur le CV et sur l'offre (texte, PDF, image) ;
+  - F1 de 0,899 (règles) à 0,965 ;
+  - offer-eval-v1 et v2 inchangés avec le juge ;
+  - domaine « Qualité & tests » ajouté à la taxonomie après une erreur vue en évaluation
+    (« unit tests »).
+- **Cache multi-niveaux** (ADR-032, docs/CACHE.md) : mémoire, Redis (1 h) et disque
+  (taxonomie seulement). Extraction d'offre : 9,0 s → 0,017 s après redémarrage. Embeddings
+  d'un CV : 0,49 s → 0,006 s.
+- **Retrieval** (ADR-033) : score sans plafond et outils du domaine. R@1 de 0,537 à 0,917,
+  MRR de 0,749 à 0,955.
+- **Vérifié** :
+  - Ruff, mypy strict, pytest (328 réussis, 1 ignoré) ;
+  - image reconstruite (dépendance redis, volume `cache_data`) ;
+  - `/api/v1/health/cache` montre les trois niveaux actifs.
+- **Affichage du juge (complément)** :
+  - carte « Termes évalués par le juge de compétences » sur le CV et sur l'offre ;
+  - règle des contraintes avant le classifieur : F1 0,975 ;
+  - vérifié dans Chrome headless avec un CV et une offre synthétiques, sans erreur console ;
+  - pytest : 331 réussis, 1 ignoré ; TypeScript et ESLint passent.
+- **Correction trouvée pendant la vérification** : `index.html` était servi sans
+  `Cache-Control`, si bien que le navigateur gardait l'ancien site après une mise à jour.
+  Désormais : `no-cache` pour les pages, `immutable` pour `/assets` (`app/web.py`).
+- **Faux « Tableau » corrigé** :
+  - cause : le filet du lexique cherchait les noms sans tenir compte de la casse, et
+    trouvait « tableau » dans « tableau de bord » ;
+  - correction : sept outils qui sont aussi des mots courants (Tableau, Spark, Rust, Helm,
+    Flask, Snowflake, Prometheus) doivent être écrits avec leur majuscule, et
+    « tableau(x) de bord » n'est jamais l'outil ; la règle s'applique aussi aux noms
+    renvoyés par le LLM (rejet `not_a_skill`) ;
+  - mesures : offer-eval-v1 et v2 inchangés ; pytest 333 réussis ;
+  - vérifié dans le navigateur : « Tableau » n'apparaît plus, la note technologies passe de
+    79 à 82.
+- **Même règle côté CV et ATS** :
+  - règle déplacée dans `app/extraction/grounding.py` ;
+  - appliquée aux technologies des entrées, au filet du lexique, aux compétences (rejet
+    `common_word`) et à la recherche ATS ;
+  - cv-eval-v1 (5 CV concernés), règle désactivée puis activée : F1 0,983 dans les deux cas,
+    ni régression ni gain mesurable ;
+  - pytest : 336 réussis, 1 ignoré.
+- **Optionnel / planifié** : termes réels annotés pour une v2 du juge ; préfixe par
+  utilisateur pour le cache avant tout usage multi-utilisateur.
+
+## Fiches projet et ATS au même périmètre que le matching — 7 décembre 2026
+
+- **Implémenté** (ADR-030) : titres « Description / Technologies / Stack… », pied de fiche en
+  conditions, rejet des noms de description, lecture directe des listes de stack, forme
+  « outil » plus stricte, ATS compté sur les termes notés, tableau « Citées dans le projet »
+  et marque « non compté » dans la page Offre.
+- **Mesuré** : offer-eval-v1 et v2 inchangés ; fiche synthétique 5/5 technologies
+  obligatoires, 0 parasite ; matching 35 / ATS 20 % (CV NLP), 28 / 20 % (CV logiciel).
+- **Vérifié** : Ruff, mypy strict (126 fichiers), pytest 305 réussis et 1 ignoré ; TypeScript
+  et ESLint.
+- **Complément (8 décembre 2026)** : la description d'une fiche n'est plus comptée comme
+  objectif ; une ligne coupée par la capture est recollée ; « Formation » ne garde que le
+  segment du diplôme (« Profils 2 stagiaires BAC+5 ») ; délai navigateur 420 s pour une
+  offre image (180 s avant, dépassé). offer-eval-v1 et v2 relancés : inchangés.
+- **Vérifié dans le navigateur** (image reconstruite, Chrome headless piloté par CDP, CV et
+  capture synthétiques) : 5 technologies obligatoires, formule 65/25/10, carte Objectifs à
+  3 missions, ATS cohérent (FastAPI trouvé ; LangGraph, Qdrant, React non trouvés).
+- **Limite constatée** : RAM hôte 15,7 Go dont ~2 Go libres, VM Docker 8 Go ; le chargement
+  d'un modèle prend ~100 s. Une offre image prend 3 à 6 minutes, le VLM dépasse ses 120 s
+  et l'image est lue par Tesseract seul ; bge-m3 indisponible pendant ces échanges.
+- **Après libération de mémoire par l'utilisateur** (VM Docker : 6,7 Go disponibles sur 8) :
+  offre image en 63 à 90 s (VLM 23 à 80 s), extraction « completed » ; parcours navigateur
+  complet en 74 s, sans avertissement ; VLM utilisé et confirmé par Tesseract, n8n lu et
+  noté (absent du CV), bge-m3 disponible.
+
+
+## Score 65/25/10, objectifs et bonus — 7 décembre 2026
+
+- **Implémenté** (ADR-029) :
+  - score = 65 % exigences + 25 % domaines + 10 % objectifs (65/25 renormalisés sans objectifs) ;
+  - objectifs par mots-clés dans un même projet/expérience, avec preuve (`objectives.py`) ;
+  - rubriques « Objectifs / Objectives / Goals » lues comme missions ;
+  - bonus ≤ 5 points pour les termes non notés présents dans le CV (jamais pour l'OCR « à confirmer ») ;
+  - page Offre : formule détaillée, bonus, carte « Objectifs de l'offre ».
+- **Vérifié** : Ruff, mypy strict (126 fichiers), pytest 302 réussis et 1 ignoré, dont 5
+  nouveaux ; TypeScript et ESLint.
+- **Effet observé** : test de référence 76 → 74, verdict « fort » → « bon ».
+- **Non fait** : recalibration des seuils ; test live dans le navigateur.
+
+
+## Offres en image : VLM local + validation croisée Tesseract — 7 décembre 2026
+
+- **Implémenté** (ADR-028) :
+  - `qwen2.5vl:3b` installé dans le volume Ollama partagé (modèles existants inchangés) ;
+  - lecture VLM de toute image d'offre (`app/documents/vision.py`), Tesseract en témoin ;
+  - technologies lues par le VLM seul : « à confirmer », non notées, avertissement ;
+  - technologies lues par Tesseract seul : signalées ;
+  - repli sur Tesseract seul si le VLM est indisponible ; `VISION_MODEL` / `VISION_TIMEOUT_SECONDS`.
+- **Mesuré** (benchmark synthétique, 40 images) : technologies retrouvées 82 % → 88 %, 0 nom
+  inventé (le VLM seul : 98 %, mais 2 noms inventés) ; sur flou ×3 : 30 % → 45 %.
+- **Vérifié** :
+  - Ruff, mypy strict (124 fichiers), pytest 297 réussis et 1 ignoré, dont 7 nouveaux ;
+  - en live : capture floue, Python et Celery (inventés) non notés ; capture nette, les
+    5 technologies confirmées, n8n compris.
+- **Limites** : rechargement des modèles à chaque offre image (6 Go de VRAM) : 167 s mesurés
+  pour une offre ; sur flou fort, de vrais noms restent « à confirmer ».
+- **Non fait** : aperçu modifiable du texte lu ; seconde lecture VLM (piste mesurée).
+
+
+## Vérification des technologies lues sur une capture — 6 décembre 2026
+
+- **Implémenté** (ADR-027) :
+  - lexique local de 182 noms ;
+  - 20 confusions OCR et distance d'édition, sans modifier les mots du dictionnaire ;
+  - deuxième vérification des exigences extraites : renommage avec la forme lue en alias,
+    fusion des doublons ;
+  - les noms en forme d'outil inconnus sont marqués « non reconnus », signalés par un
+    avertissement et sortis du score.
+- **Vérifié** :
+  - Ruff, mypy strict (120 fichiers), pytest 290 réussis et 1 ignoré, dont 5 nouveaux ;
+  - en live, sur des captures synthétiques à 80 et 64 dpi : « FastAPl » → FastAPI et
+    « Kubemetes » → Kubernetes ;
+  - 0 fausse correction sur 3 offres texte.
+- **Non fait** : vérification en ligne (Wikidata), non choisie.
+
+## Capacité d'adaptation et plan d'action — 6 décembre 2026
+
+- **Implémenté** (ADR-026) :
+  - statut « adaptable » (0,35 même domaine, 0,2 domaine proche) ;
+  - score d'adaptation ;
+  - plan par technologie : mini-projet, révision, phrase d'entretien ;
+  - carte « Capacité d'adaptation et plan d'action » dans la page Offre.
+- **Vérifié** :
+  - Ruff, mypy strict, pytest 285 réussis et 1 ignoré ;
+  - TypeScript et ESLint ;
+  - en live sur une offre synthétique demandant YOLO, Qdrant et Kafka : YOLO est adaptable via
+    le projet Deep Learning, Qdrant via le projet RAG et LangGraph, Kafka reste à apprendre ;
+    score d'adaptation 44.
+- **Non vérifié** : évaluation Ollama du matching.
+
+## Score « domaine d'abord » et termes non techniques — 6 décembre 2026
+
+- **Implémenté** (ADR-025) :
+  - classification technologie, domaine, générique ou inconnu ;
+  - « Natural language » = NLP, « Security » = Cybersécurité, « Privacy » = Protection des
+    données ;
+  - termes génériques et inconnus hors du score ;
+  - offre sans technologie ni domaine : « non évaluable » ;
+  - score = 40 % domaines + 60 % exigences, ×1,5 dans le domaine du projet (titre et parents) ;
+  - site : domaine principal, termes ignorés, pastille « non évalué ».
+- **Vérifié** :
+  - Ruff, mypy strict (118 fichiers), pytest 282 réussis et 1 ignoré ;
+  - TypeScript et ESLint ;
+  - en live sur une offre synthétique « AI Engineer » : « Engineering » est ignoré, le domaine
+    principal est Intelligence artificielle, le score passe d'environ 42 à 50.
+- **Non vérifié** : évaluation Ollama du matching, recalibrage des seuils de verdict.
+
+## Sections composées, orthographe FR/EN, domaine IA, certifications — 6 décembre 2026
+
+- **Implémenté** (ADR-024) :
+  - titres composés (« Certifications and Languages », « Leadership and Activities ») ;
+  - rôles sur une ligne séparés ;
+  - NLP déterministe FR/EN pour l'orthographe ;
+  - AI / IA / Artificial Intelligence et AI frameworks dans la taxonomie skills-v3 ;
+  - rubriques de compétences lues par l'ATS ;
+  - certifications comptées 0,4 dans le matching.
+- **Vérifié** :
+  - Ruff, mypy strict (118 fichiers), pytest 277 réussis et 1 ignoré, dont 8 nouveaux tests ;
+  - TypeScript et ESLint ;
+  - en live sur un CV synthétique reprenant la mise en page signalée : les 5 sections sont
+    lues, les 2 rôles de trésorier sont séparés, 0 faute signalée (contre 4 faux positifs),
+    7 mots-clés obligatoires sur 7, « AI frameworks » est pratiqué via LangGraph.
+- **Non vérifié** :
+  - le vrai CV de l'utilisateur, à redéposer dans le site ;
+  - l'évaluation du matching avec Ollama après skills-v3.
+
+## Matching sémantique 3.2 — 6 décembre 2026 (non commité, branche `feat/semantic-matching`)
+
+- **Implémenté**, dans le backend et dans le site :
+  - ESCO (relation équivalent ou plus large, homonymes exclus) ;
+  - embeddings bge-m3 locaux ;
+  - BM25 + dense avec fusion RRF ;
+  - reranking expliqué ;
+  - pertinence absolue (mots, ou sens sur une phrase, cos ≥ 0,50) ;
+  - transférables issus de la taxonomie ;
+  - preuves avec lignes sources.
+  Voir [SEMANTIC_MATCHING.md](SEMANTIC_MATCHING.md) et ADR-023.
+- **Vérifié** :
+  - Ruff, mypy strict (117 fichiers), pytest 269 réussis et 1 ignoré ;
+  - TypeScript et ESLint ;
+  - test live sur le port 8000 avec le CV et l'offre synthétiques : 7 confirmées, 0 preuve
+    possible, 8 sans preuve, environ 1,7 s ;
+  - les recherches hors sujet renvoient « aucun passage pertinent ».
+- **Mesuré** (`scripts/calibrate_semantic.py`) : au seuil de 0,50, 5 phrases liées sur 7 et
+  0 non liée sur 5 sont retenues. Le jeu est petit.
+- **Limites** : couverture ESCO de 31 sur 136 ; seuil à recalibrer ; environ 60 s au premier
+  chargement de bge-m3.
+- **Planifié** : corpus de calibration plus large. **Optionnel** : reranker neuronal (non retenu
+  à ce stade).
 
 ## Site étudiant (frontend) — 4 décembre 2026
 

@@ -37,6 +37,11 @@ export interface Candidate {
   portfolio?: string
 }
 
+export interface JudgedTerm { term: string; score: number; reason: string }
+
+/** Skill judge decisions on names outside the taxonomy (absent when there is nothing). */
+export interface JudgeSummary { removed: JudgedTerm[]; kept: JudgedTerm[] }
+
 export interface CvResult {
   document_id: string
   status: 'completed' | 'degraded' | 'unavailable'
@@ -44,6 +49,7 @@ export interface CvResult {
   details_url: string
   candidate: Candidate
   sections: CvSection[]
+  skill_judge?: JudgeSummary | null
 }
 
 export interface OfferResult {
@@ -61,6 +67,7 @@ export interface OfferResult {
   languages?: { name: string; level?: string }[]
   soft_skills?: string[]
   warnings?: string[]
+  skill_judge?: JudgeSummary | null
 }
 
 export type CheckStatus = 'ok' | 'info' | 'warning' | 'error'
@@ -76,6 +83,7 @@ export interface KeywordResult {
   lexical: { found: boolean; cv_form?: string }
   normalized_match: { found: boolean; via?: string; cv_form?: string; evidence: EvidenceRef[] }
   demonstrated: boolean
+  scored?: boolean
 }
 
 export interface EligibilityCriterion {
@@ -112,7 +120,14 @@ export interface AtsReport {
   limits: string[]
 }
 
-export interface SkillLine { skill: string; status: string; via?: string[]; evidence?: string[] }
+export interface SkillLine {
+  skill: string
+  status: string
+  kind?: 'technology' | 'domain' | 'unknown'
+  assessed?: boolean
+  via?: string[]
+  evidence?: string[]
+}
 
 export interface EntrySignal {
   ref: string
@@ -125,13 +140,31 @@ export interface EntrySignal {
   team?: string | null
 }
 
+export interface AdaptationTip {
+  skill: string
+  strength: 'mandatory' | 'optional' | 'mentioned'
+  status: string
+  domain?: string | null
+  base: string[]
+  base_project?: string | null
+  actions: string[]
+}
+
+export interface Adaptation { score?: number | null; gaps: number; adaptable: number; tips: AdaptationTip[] }
+
 export interface MatchResult {
   match_id: string
   offer: string
   score: number
+  assessable?: boolean
+  main_domain?: string | null
+  generic_terms?: string[] | null
+  adaptation?: Adaptation | null
   requirement_score: number
   domain_alignment: number
-  verdict: 'fort' | 'bon' | 'partiel' | 'faible'
+  bonus_points?: number
+  bonus_terms?: string[] | null
+  verdict: 'fort' | 'bon' | 'partiel' | 'faible' | 'non_evaluable'
   mandatory: { covered: number; total: number }
   optional: { covered: number; total: number }
   skills: { mandatory?: SkillLine[]; optional?: SkillLine[]; mentioned?: SkillLine[] }
@@ -160,4 +193,50 @@ export interface MatchResult {
     interview_questions?: string[]
   }
   warnings?: string[]
+}
+
+export interface PassageHit {
+  ref: string
+  section: string
+  label?: string
+  text: string
+  bm25: number
+  bm25_rank?: number | null
+  dense: number
+  dense_rank: number
+  rrf: number
+  score: number
+  relevance?: 'mots' | 'sens' | null
+  reasons: string[]
+}
+
+export interface RequirementSemantic {
+  term: string
+  normalized: string
+  strength: 'mandatory' | 'optional' | 'mentioned'
+  esco?: { uri: string; label?: string; relation: 'equivalent' | 'broader' }
+  matcher_status: string
+  status: 'confirme' | 'preuve_possible' | 'aucune_preuve'
+  evidence: string[]
+  best?: PassageHit
+  hits: PassageHit[]
+  transferable: { name: string; source: 'taxonomie'; note: string }[]
+}
+
+export interface SemanticReport {
+  model: string
+  passages: number
+  requirements: RequirementSemantic[]
+  counts: Record<string, number>
+  thresholds: Record<string, number>
+  elapsed_ms: number
+  limits: string[]
+}
+
+export interface SearchResult {
+  query: string
+  expanded: string[]
+  model: string
+  hits: PassageHit[]
+  elapsed_ms: number
 }

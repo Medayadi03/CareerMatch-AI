@@ -1,6 +1,6 @@
 // Typed client of the CareerMatch backend. Nothing is stored in the browser: the CV and the
 // offer stay in memory on the page and in the backend's short-lived analysis store.
-import type { AtsReport, CvResult, MatchResult, OfferResult } from './types'
+import type { AtsReport, CvResult, MatchResult, OfferResult, SearchResult, SemanticReport } from './types'
 
 // Unset (npm run dev): the backend on localhost:8000. Empty (Docker build): same origin.
 export const apiUrl = (import.meta.env.VITE_API_URL ?? 'http://localhost:8000').replace(/\/$/, '')
@@ -68,7 +68,11 @@ export function extractOffer(input: OfferInput): Promise<OfferResult> {
   form.append('source_type', input.kind)
   if (input.kind === 'texte') form.append('text', input.text)
   else form.append('file', input.file)
-  return call('/api/v1/offers/extract', { method: 'POST', body: form }, 180_000)
+  // An image is read by the local VLM, then the extraction model reloads: on a 6 GB GPU the
+  // two models swap, measured 176-188 s (2026-12-07). Server bounds: OCR 30 s + VLM 120 s +
+  // extraction; the browser waits a little longer than their sum.
+  const timeout = input.kind === 'image' ? 420_000 : 180_000
+  return call('/api/v1/offers/extract', { method: 'POST', body: form }, timeout)
 }
 
 export function evaluateAts(cvId: string, offerId?: string): Promise<AtsReport> {
@@ -77,4 +81,12 @@ export function evaluateAts(cvId: string, offerId?: string): Promise<AtsReport> 
 
 export function matchCv(cvId: string, offerId: string): Promise<MatchResult> {
   return call('/api/v1/match', json({ cv_id: cvId, offer_id: offerId, language: 'fr' }), 180_000)
+}
+
+export function semanticMatch(cvId: string, offerId: string): Promise<SemanticReport> {
+  return call('/api/v1/semantic', json({ cv_id: cvId, offer_id: offerId }), 120_000)
+}
+
+export function searchCv(cvId: string, query: string): Promise<SearchResult> {
+  return call('/api/v1/semantic/search', json({ cv_id: cvId, query }), 60_000)
 }

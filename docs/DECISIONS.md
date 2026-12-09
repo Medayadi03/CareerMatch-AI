@@ -1,5 +1,349 @@
 # Décisions d'architecture
 
+## ADR-034 — Missions de l'offre retirées du score (9 décembre 2026)
+
+**Décision de l'utilisateur** : la section « Objectifs de l'offre retrouvés dans vos
+expériences » n'a pas de sens pour évaluer un CV. Elle décrit le travail du stage.
+
+**Changement** :
+- `app/matching/objectives.py` et ses tests sont supprimés (créés le 7 décembre, ADR-029) ;
+- les champs `objective_score` et `objectives` sont retirés de l'API ;
+- le score devient 65/25 exigences / domaines, rapportés à 100 ;
+- les missions restent visibles, sans note.
+
+**Avis** : d'accord. La correspondance de mots ne comprenait pas les paraphrases, et elle
+récompensait un vocabulaire proche plutôt qu'une compétence.
+
+## ADR-033 — Retrieval : score normalisé sans plafond, outils du domaine pour le classement (8 décembre 2026)
+
+**Constat (benchmark)** : R@1 de 0,537. Le plafond à 1 du score de reranking mettait la
+liste de compétences (« PyTorch ») à égalité avec le projet qui l'utilise ; l'égalité était
+départagée par le cosinus, en faveur de la liste. Une requête de domaine (« Backend ») ne
+partageait aucun mot avec le CV.
+
+**Décision** :
+- score divisé par son maximum (1,20) au lieu d'être plafonné ;
+- requête de domaine : les outils du domaine et de ses sous-domaines dans la taxonomie
+  participent au classement BM25, sans bonus lexical ni pertinence `mots`, et la raison est
+  écrite.
+
+**Mesures** (121 requêtes, cv-eval-v1) :
+- R@1 : 0,537 → 0,860 (sans plafond) → 0,917 (avec les outils du domaine) ;
+- MRR : 0,749 → 0,917 → 0,955.
+
+Le gain en domaine est en partie mécanique : la pertinence du jeu vient de la même
+taxonomie. Détails : docs/SEMANTIC_MATCHING.md.
+
+## ADR-032 — Cache multi-niveaux : mémoire, Redis 1 h, disque public (8 décembre 2026)
+
+**Choix de l'utilisateur** : « Mémoire + Redis, TTL 1 h ».
+
+**Décision** :
+- L1 : LRU en mémoire ;
+- L2 : Redis local, avec une expiration obligatoire de 3600 s au plus (validée par la
+  configuration) ;
+- L3 : disque, réservé aux vecteurs des noms de la taxonomie livrée ;
+- clés SHA-256 par espace de noms (version + modèle) ;
+- pannes absorbées, avec 30 s de repos pour Redis après une erreur ;
+- client `redis==8.2.0` verrouillé ; Redis borné à 256 Mo en `volatile-lru` ;
+- endpoint `/api/v1/health/cache` qui ne renvoie que des compteurs.
+
+**Mesures** :
+- extraction LLM d'une offre : p50 de 9,0 s à froid, 0,015 s en mémoire, 0,017 s après
+  redémarrage (Redis) ;
+- embeddings d'un CV : 0,49 s → 0,0007 s, puis 0,006 s après redémarrage ;
+- noms de la taxonomie : 2,44 s → 0,016 s depuis le disque.
+
+**Limites** : contenu identique seulement ; pas d'isolation par utilisateur (usage local
+mono-utilisateur). Détails : docs/CACHE.md.
+
+## ADR-031 — Juge de compétences local : reranking des termes hors taxonomie (8 décembre 2026)
+
+**Demande** : évaluer les compétences extraites (CV et offre, texte, PDF ou image) et écarter
+les mots qui ne sont pas des compétences. Choix de l'utilisateur : « Classifieur entraîné
+local », benchmark d'abord.
+
+**Décision** :
+- régression logistique sur le vecteur bge-m3 du terme + 11 traits de forme, entraînée sur
+  des données synthétiques (`scripts/train_skill_judge.py`, groupe uv `train`, scikit-learn
+  absent de l'image) ;
+- poids exportés en JSON et lus en Python pur : pas de pickle, pas de dépendance
+  d'exécution ;
+- un nom connu de la taxonomie n'est jamais rejugé ;
+- un terme gardé reçoit `skill_score` et devient une technologie notée par le matching ;
+- un terme rejeté va dans `judged_out`, avec son score ;
+- si bge-m3 est indisponible, les règles décident seules ;
+- domaine « Qualité & tests » ajouté à la taxonomie.
+
+**Mesures** (`datasets/skill-eval-v1`, termes exclus de l'entraînement) :
+- règles : F1 0,899 ;
+- juge : F1 0,965 (rappel 0,847 → 0,993 ; bruit rejeté 0,904 → 0,827) ;
+- offer-eval-v1 et v2 avec le juge : identiques aux références (aucun terme retiré à tort
+  après l'ajout du domaine tests).
+
+**Complément (même jour)** :
+- règle `is_constraint` appliquée avant le classifieur : F1 0,975, bruit rejeté 0,885 ;
+- résumé `skill_judge` affiché sur les pages CV et Offre (vérifié dans le navigateur) ;
+- le site est servi avec `Cache-Control: no-cache` (pages) et `immutable` (fichiers
+  hachés). Sans ces en-têtes, Chrome gardait un ancien `index.html` après une mise à jour.
+
+**Limites** : 42 ms par terme inconnu sans cache. Quelques bruits restent gardés (« Permis
+B », « API »). n8n est rejeté. Le score classe les termes, il ne prouve aucune maîtrise.
+Détails : docs/SKILL_JUDGE.md.
+
+## ADR-030 — Fiches projet : stack obligatoire, noms de description rejetés, ATS au même périmètre (7 décembre 2026)
+
+**Constat utilisateur** : une fiche « #AI-PROJECT » donnait 5 « compétences obligatoires »
+parasites (« coplote », « catalogue de services »…), la stack en « citées » seulement, et un
+verdict « Très bon alignement » avec 0/0 obligatoire noté.
+
+**Décision** (déterministe, sans changer le modèle) :
+- titres d'un mot « Description » (missions) et « Technologies / Stack / Outils /
+  Environnement technique » (exigences) ; pied « Durée … · … » en conditions ;
+- hors sections d'exigences, sans indice dans l'offre : terme inconnu de la taxonomie ou
+  « savoir-être » du modèle rejeté (`not_a_skill`) ;
+- éléments d'une liste de stack lus directement, même hors lexique (« n8n ») ;
+- forme « outil » : majuscule interne à un mot, chiffre, symbole, acronyme seul ou en tête ;
+  « BAC+5 » générique ;
+- ATS : pourcentages et critère « obligatoires » sur les seuls termes notés par le matching
+  (technologies, domaines, langues) ; termes inconnus et savoir-être affichés « non comptés » ;
+  technologies OCR « à confirmer » non cherchées.
+
+**Mesures** : offer-eval-v1 (38/1/1 obligatoires) et v2 (F1 = 1,0, 0 piège sur 34)
+identiques avant et après. En live, fiche synthétique : 5 technologies obligatoires, 0 nom
+parasite ; CV NLP : matching 35 (technologies 35), ATS 20 % (1/5) ; CV logiciel : 28 et 20 %.
+
+**Limites** : un titre absent ou inattendu reste mal classé ; une liste de stack de plus de
+3 mots par élément n'est pas lue ; ATS et matching restent deux mesures différentes (l'ATS
+ne donne aucun crédit « adaptable »), donc proches mais pas égales.
+
+## ADR-029 — Score centré technologies, objectifs par mots-clés, bonus plafonné (7 décembre 2026)
+
+**Choix de l'utilisateur** : technologies 65 %, domaines 25 %, objectifs 10 % ; objectifs
+mesurés par mots-clés déterministes ; bonus jusqu'à +5 points pour les termes non notés
+présents dans le CV, hors technologies « à confirmer » de l'OCR.
+
+- Objectifs : missions (`responsibilities`, y compris les rubriques « Objectifs ») comparées
+  aux entrées pratiquées du CV par racines de mots ; meilleure entrée = preuve ; 12 missions
+  au plus. Sans missions, la part est redistribuée (pas de pénalité, pas de gonflement).
+- Bonus : asymétrique (présent = +, absent = 0) pour ne pas pénaliser un terme que la
+  taxonomie ne sait pas évaluer ; recherche mot entier dans les entrées puis les compétences.
+- Une offre sans technologie ni domaine reste « non évaluable » : objectifs et bonus seuls ne
+  produisent pas de score.
+- **Limites** : les mots-clés ne comprennent pas les paraphrases ni la traduction
+  (« dashboard » vs « tableau de bord ») ; similarité de mots ≠ maîtrise ; parts et bonus sont
+  des choix de conception, non calibrés sur un corpus ; seuils de verdict inchangés.
+
+## ADR-028 — Offres en image : lecture VLM locale, Tesseract en témoin (7 décembre 2026)
+
+**Choix de l'utilisateur** : modèle de vision local `qwen2.5vl:3b` (Ollama) sur **toutes** les
+images d'offre, avec validation croisée. Aucun appel externe.
+
+**Mesure préalable** (`backend/scripts/benchmark_ocr.py`, 8 fiches synthétiques × 5
+dégradations, technologies retrouvées / technologies absentes de l'image mais présentes dans le texte) :
+
+| Pipeline | Net | Petit 110 dpi | Petit 90 dpi | Flou ×3 | JPEG q30 | Total | Absentes |
+|---|---|---|---|---|---|---|---|
+| Tesseract + correction (avant) | 100 % | 95 % | 90 % | 30 % | 95 % | 82 % | 0 |
+| VLM + correction | 100 % | 100 % | 98 % | 95 % | 98 % | 98 % | 2 |
+| **Hybride (retenu)** | 100 % | 98 % | 98 % | 45 % | 98 % | **88 %** | **0** |
+
+Le VLM a écrit « Python » et « Celery » à la place de « n8n » et « Qdrant » qu'il ne pouvait
+pas lire : des noms réels, bien orthographiés, qu'aucun lexique ne détecte.
+
+**Décision** (`app/documents/vision.py`, `app/offers/crossread.py`) :
+- le texte du VLM alimente l'extraction (taux d'erreur caractère 0,01 contre 0,07) ;
+- Tesseract sert de témoin : une exigence technologique qu'il a lue aussi (mot exact, ou
+  forme proche à 1–3 modifications selon la longueur ; exact sous 4 lettres) est confirmée ;
+- lue par le VLM seul : `unverified`, affichée « à confirmer », **non notée**, avertissement ;
+- un nom absent des lexiques mais lu à l'identique par les deux moteurs (« n8n ») n'est plus
+  signalé « mal lu » ;
+- une technologie connue lue par Tesseract seul est signalée, jamais ajoutée ;
+- VLM indisponible, en erreur ou texte vide : repli sur Tesseract seul, avertissement ;
+  `VISION_MODEL=` (vide) désactive le VLM.
+
+**Limites mesurées** :
+- sur image très floue, Tesseract lit presque du bruit : il ne confirme plus les vrais noms
+  (45 %). La validation croisée privilégie l'absence d'invention à la couverture ;
+- latence : 4,4 s par image VLM à chaud, mais le VLM (≈ 3,0 Go) et qwen3 (3,2 Go) ne tiennent
+  pas ensemble dans les 6 Go de la RTX 4050 : chaque offre image recharge les modèles. Mesuré
+  en live : 49 s puis 99 s pour la lecture VLM, 167 s pour l'offre complète ;
+- données synthétiques (une police, une mise en page), un seul modèle.
+
+**Piste mesurée, non implémentée** : une seconde lecture VLM de l'image agrandie ×2. Sur les 8
+fiches floues, les vrais noms sont identiques entre les deux lectures sur 7 fiches ; les noms
+inventés changent (« Python, Celery » puis « nbn, Qdrant, Flask »).
+
+## ADR-027 — Technologies lues sur une capture : corrigées ou signalées, jamais inventées (6 décembre 2026)
+
+**Contexte.** Sur une capture floue, l'OCR peut lire « FastAPt » au lieu de FastAPI. Ce nom
+mal lu devenait une nouvelle technologie « absente » du CV. L'ancienne post-correction ne
+connaissait que 66 noms et 7 confusions.
+
+**Décision (choix de l'utilisateur : lexique local, sans recherche en ligne).**
+- Lexique de 182 noms : taxonomie, lexique d'extraction et liste ATS
+  (`app/offers/verification.py`).
+- 20 confusions OCR, dont t/I, m/rn, cl/d, vv/w, u/n, 8/B. Si aucune confusion ne donne un nom
+  connu, on cherche le nom le plus proche par distance d'édition : 1 modification jusqu'à
+  7 lettres, 2 à partir de 8.
+- Garde-fous :
+  - un mot du dictionnaire français ou anglais (consulté exactement, sans les règles de
+    dérivation) n'est jamais modifié ;
+  - les noms de moins de 5 lettres ne sont jamais modifiés ;
+  - les noms qui contiennent des chiffres ne sont jamais modifiés.
+- Après l'extraction par le modèle, chaque exigence d'une offre en image est vérifiée à
+  nouveau :
+  - un nom connu reste tel quel ;
+  - un nom proche d'une technologie connue est renommé ; la forme lue est gardée en alias et
+    les doublons sont fusionnés ;
+  - un nom qui ressemble à un outil mais n'est dans aucun lexique est marqué `unverified`. Il
+    est affiché avec un avertissement et sort du score.
+
+**Rejeté.** Une recherche sur Wikidata pour les noms inconnus : appel réseau, non choisi.
+
+**Mesuré.**
+- Sur 6 lectures erronées synthétiques, 6 sont corrigées.
+- Sur 3 offres propres, aucune fausse correction.
+- En live, sur des captures à 80 et 64 dpi, Tesseract a lu « FastAPl » et « Kubemetes » ; les
+  deux ont été corrigés. Avant, « Kubemetes » restait tel quel.
+
+**Limite.** Une vraie technologie récente absente du lexique est signalée « non reconnue »
+et n'est pas notée. Il faut alors l'ajouter à la taxonomie.
+
+## ADR-026 — Adaptabilité par le domaine et plan d'action (6 décembre 2026)
+
+**Contexte.** Idée de l'utilisateur : un candidat qui a travaillé dans un domaine avec les
+outils X et Y peut s'adapter à une offre du même domaine, ou d'un domaine proche, qui demande
+Z. Ce cas mérite un crédit et un plan (projet, révision).
+
+**Décisions.**
+- Nouveau statut `adaptable`, avec un crédit de 0,35 (même domaine) ou 0,2 (domaine proche).
+  Il n'est appliqué que si aucun outil de la même famille n'est connu.
+- La proximité est calculée par code (`proximity`) : domaine parent direct, domaine frère
+  sous un parent hors racine, ou voisins déclarés.
+- Un score d'adaptation séparé et un plan d'action déterministe (`AdaptationTip`).
+- L'avis du recruteur reçoit le fait « absent ; adaptable : … ». Citer l'outil de base dans
+  une lacune n'est pas une contradiction.
+
+**Rejeté.**
+- Considérer comme proches deux domaines qui partagent n'importe quel ancêtre : en live, YOLO
+  devenait adaptable grâce à LangGraph.
+- Prendre un domaine (« Deep Learning ») comme base quand un outil existe.
+
+**Conséquences.**
+- Les scores montent légèrement pour les candidats du bon domaine.
+- Les crédits 0,35 et 0,2 sont des choix de conception, pas des mesures. L'évaluation du
+  matching avec Ollama n'a pas été relancée.
+
+## ADR-025 — Score « domaine d'abord », termes génériques et inconnus non notés (6 décembre 2026)
+
+**Contexte.** L'utilisateur a observé « Natural language », « Privacy », « Security » et
+« Engineering » marqués « absent ». Ce ne sont pas des technologies, et ils faisaient baisser le
+score. Il demande aussi qu'une offre sans technologie ni domaine n'obtienne pas un pourcentage
+gonflé, et que le domaine du projet compte d'abord.
+
+**Décisions (choix de l'utilisateur).**
+- Chaque exigence est classée par code (`requirement_kind`) : technologie, domaine, terme
+  générique ou inconnu.
+  - Les termes génériques ne sont pas notés et sont affichés à part, y compris dans les
+    mots-clés ATS.
+  - Les termes inconnus sont affichés « non évalué ».
+  - Une offre sans exigence notable est « non évaluable ».
+- Nouveaux alias : « natural language » → NLP, « security » → Cybersécurité. Nouvelle
+  compétence « Protection des données » (privacy, RGPD, GDPR) dans le domaine Cybersécurité.
+- Score = 40 % alignement des domaines + 60 % exigences.
+- Domaine principal = domaine du projet : poids cumulés sur les domaines parents, plus le
+  domaine nommé dans le titre. Ses exigences comptent ×1,5.
+
+**Rejeté.** Choisir comme domaine principal le plus gros domaine pris isolément. Sur une offre
+« AI Engineer », cela désignait Cybersécurité, parce que Privacy et Security étaient listés en
+obligatoire.
+
+**Conséquences.**
+- Les scores montent quand l'offre contient du bruit, et le verdict peut changer (test de
+  référence : 72 « bon » devient 76 « fort »).
+- L'évaluation du matching avec Ollama (`scripts/evaluate_matching.py`) n'a pas été relancée.
+- Les seuils de verdict (75, 55, 35) n'ont pas été recalibrés pour la nouvelle formule.
+
+## ADR-024 — Sections composées, NLP déterministe FR/EN, domaine IA, certifications (6 décembre 2026)
+
+**Contexte.** Retour de l'utilisateur sur un vrai CV. Les faits ont été reproduits sur un CV
+synthétique de même mise en page :
+- sections « Certifications and Languages » et « Leadership and Activities » perdues ;
+- deux rôles sur une ligne chacun fusionnés en un seul ;
+- faux positifs d'orthographe : « observabilité », « pretrained », « preprocessing »,
+  « et l’ » lu comme « ETL » ;
+- « AI » et « Artificial Intelligence » non reconnus comme la même compétence, et « AI
+  frameworks » absent.
+
+**Décisions.**
+- **Titres composés** : un titre n'est découpé que si **chacune** de ses parties est un titre
+  connu (« Research and Development » n'est pas découpé). Dans une section composée, une
+  ligne étiquetée qui correspond à une partie annoncée (« Languages: … ») ouvre sa propre
+  section.
+- **Rôles sur une ligne** : une ligne en gras, de même taille que le titre d'une entrée datée
+  et portant sa propre date, devient une nouvelle entrée. Règle déterministe, appliquée après
+  la proposition du modèle.
+- **NLP déterministe** (choix de l'utilisateur contre spaCy anglais et LanguageTool) :
+  - langue détectée par ligne ;
+  - un mot accentué n'est jamais corrigé en anglais ;
+  - préfixes et suffixes dérivationnels ;
+  - aucun nom de technologie formé à partir d'un mot outil.
+  Aucune dépendance ajoutée.
+- **Taxonomie skills-v3** :
+  - domaine racine « Intelligence artificielle », avec ses abréviations ;
+  - concept « AI frameworks » satisfait par ses outils ;
+  - une rubrique de compétences portant le nom d'un domaine connu déclare ce domaine.
+- **Certifications** : preuve légère de 0,4, choix de l'utilisateur. C'est moins que
+  « déclaré » (0,6) et plus que « en apprentissage » (0,3), sans cumul avec une preuve plus
+  forte. Elles n'entrent pas dans l'alignement par domaine.
+
+**Conséquences.**
+- Le score de correspondance peut changer pour les CV avec certifications ou rubriques IA.
+- L'évaluation du matching avec Ollama (`scripts/evaluate_matching.py`) n'a pas été relancée
+  après ce changement.
+- Le découpage d'une certification ambiguë (« LangChain and DevOps Prerequisites ») reste
+  décidé par le modèle.
+
+## ADR-023 — Matching sémantique local, au-dessus du score déterministe (6 décembre 2026)
+
+**Contexte.** Checklist 3.2 : ESCO, embeddings, BM25 + dense, reranking, compétences
+transférables, preuves dans le CV, avec un résultat visible dans le site.
+
+**Décision.**
+- Embeddings bge-m3 via l'Ollama local (choix de l'utilisateur). Le modèle est ajouté au volume
+  partagé, et `OLLAMA_MAX_LOADED_MODELS=2` garde qwen3 et bge-m3 chargés. Aucun CV n'est envoyé
+  à l'extérieur.
+- ESCO : snapshot versionné construit via l'API publique avec les seuls noms de la taxonomie,
+  correspondances exactes. Seul un concept *équivalent* élargit la recherche ; un concept *plus
+  large* est affiché pour le contexte. Les homonymes lus dans le snapshot sont exclus.
+- BM25 écrit à la main, fusion RRF (k = 60), reranking déterministe dont chaque bonus est écrit
+  dans `reasons`. Aucun modèle de reranking (choix de l'utilisateur).
+- Une preuve ne s'affiche que si elle est pertinente de façon absolue : soit les mots sont
+  écrits, soit le cosinus est ≥ 0,50 sur une phrase. Le score relatif du reranking ne sert qu'à
+  classer.
+- Compétences transférables : taxonomie seulement.
+- La couche ne change ni le score ni le verdict du matching déterministe.
+
+**Corrections après mesure (6 décembre 2026).** Le test live et
+`scripts/calibrate_semantic.py` ont montré cinq problèmes, tous corrigés :
+- les précisions ESCO entre parenthèses polluaient BM25 ;
+- le seuil initial de 0,60 ne retenait presque aucune vraie preuve ;
+- la similarité nom contre nom n'est pas fiable (Machine Learning ↔ Kubernetes 0,72 >
+  MLflow ↔ DVC 0,37), d'où la suppression des transférables par similarité et l'exclusion des
+  listes de noms du critère `sens` ;
+- le score relatif était affiché comme une note ;
+- la recherche affichait toujours 5 résultats.
+Détails dans [SEMANTIC_MATCHING.md](SEMANTIC_MATCHING.md).
+
+**Écart avec la proposition initiale.** J'avais proposé d'exiger « mots ET sens ». La mesure
+montre que cette règle supprime le cas d'usage principal : trouver « classification d'images »
+pour Computer Vision, sans mot commun. La règle retenue est donc « mots OU sens sur une phrase ».
+
+**Conséquences.** Rappel limité (5 paires liées sur 7 retenues dans le jeu de calibration) au
+profit de l'absence de fausse preuve. Le seuil est à recalibrer sur un corpus synthétique plus
+large.
+
 ## ADR-022 — Site étudiant : React sans nouvelle dépendance, recherche d'offres par liens (4 décembre 2026)
 
 **Demande.** L'utilisateur demande un site :

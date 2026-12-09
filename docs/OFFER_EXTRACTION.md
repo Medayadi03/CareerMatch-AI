@@ -66,7 +66,7 @@ Autres règles :
 
 | Route | Rôle |
 |---|---|
-| `POST /api/v1/offers/extract` | `source_type` = `texte` (champ `text`), `pdf` ou `image` (champ `file` ; image PNG, JPEG ou WebP lue par OCR Tesseract local, 0 token, voir ADR-019), puis le même traitement. Pour une image, `details.ocr` donne la confiance, les lignes peu lisibles et les corrections, et `warnings` signale une lecture douteuse. Un champ qui contredit le type est refusé (422 `type_mismatch`). Le champ fichier vide envoyé par Swagger est ignoré. Renvoie six listes toujours présentes : `mandatory_skills`, `preferred_skills`, `project_technologies` (citées dans les missions), `education_requirements`, `responsibilities`, `deliverables` (section ou ligne « Livrables », copiée par le code, 0 token). Puis, si connus : `position` (titre, entreprise, lieu, contrat, durée, mode, expérience, `min_years`), `languages [{name, level, strength}]`, `soft_skills`, `domains`, `certifications`. |
+| `POST /api/v1/offers/extract` | `source_type` = `texte` (champ `text`), `pdf` ou `image` (champ `file` ; image PNG, JPEG ou WebP lue par le modèle de vision local `qwen2.5vl:3b` et par Tesseract en témoin, voir ADR-019 et ADR-028 ; une technologie lue par le VLM seul est « à confirmer » et non notée ; repli sur Tesseract seul si le VLM est indisponible), puis le même traitement. Pour une image, `details.ocr` donne le moteur, la durée VLM, les technologies non confirmées (`unconfirmed`) ou lues par Tesseract seul (`witness_only`), la confiance, les lignes peu lisibles et les corrections, et `warnings` signale une lecture douteuse. Un champ qui contredit le type est refusé (422 `type_mismatch`). Le champ fichier vide envoyé par Swagger est ignoré. Renvoie six listes toujours présentes : `mandatory_skills`, `preferred_skills`, `project_technologies` (citées dans les missions), `education_requirements`, `responsibilities`, `deliverables` (section ou ligne « Livrables », copiée par le code, 0 token). Puis, si connus : `position` (titre, entreprise, lieu, contrat, durée, mode, expérience, `min_years`), `languages [{name, level, strength}]`, `soft_skills`, `domains`, `certifications`. |
 | `GET /api/v1/offers/{offer_id}/details?ref=Docker` | Pour une exigence : sa ligne source, sa raison et ses lignes de preuve. Sans `ref` : toutes les exigences, les sections avec leurs lignes, et les appels au modèle avec les valeurs rejetées. |
 
 Les analyses sont gardées en mémoire seulement, comme pour le CV (`RESULT_STORE_*`). Le texte
@@ -187,4 +187,55 @@ Réserves :
   analyse de données » est une vraie exigence ; « réseaux TCP/IP » est fusionné en TCP/IP.
 - **Le lieu « Remote » lu « EU time zones »** (of02) vient de l'appel d'en-tête, qui n'a pas
   été modifié : c'est une variation du modèle d'une mesure à l'autre.
+
+## Fiches projet (« #AI-PROJECT ») — 7 décembre 2026
+
+Constat utilisateur : sur une fiche « Description / Objectifs / Technologies », les noms de la
+description (« catalogue de services », « trame de réponse ») sortaient en compétences
+obligatoires et la stack en simples « citées ». Corrections déterministes :
+- titres d'un mot reconnus : « Description » (missions), « Technologies », « Stack
+  technique », « Environnement technique », « Outils » (exigences : obligatoires) ;
+- ligne de pied « Durée 6 mois · … » rangée en conditions, ni mission ni compétence ;
+- hors sections d'exigences et sans indice dans l'offre, un terme qui n'est ni une
+  technologie ni un domaine connu, ou un « savoir-être » proposé par le modèle, est rejeté
+  (`not_a_skill`) ;
+- chaque élément d'une liste de stack est lu directement (`_stack_net`), même hors lexique
+  (« n8n ») ;
+- forme « outil » plus stricte : une majuscule après une espace ne suffit plus
+  (« Copilote IA », « Plateforme Web » ne sont pas des outils) ; un acronyme en tête l'est
+  (« LLM Evaluation ») ; « BAC+5 » est générique.
+
+Mesuré : corpus offer-eval-v1 et v2 inchangés (voir PROGRESS) ; fiche synthétique : 5
+technologies obligatoires, 0 nom parasite (avant : 5 noms parasites obligatoires).
+
+## Outils qui sont aussi des mots courants (8 décembre 2026)
+
+« Mettre en place un tableau de bord » donnait l'outil BI « Tableau », trouvé par le filet
+du lexique (recherche insensible à la casse). Règle déterministe (`is_common_word_use`,
+`app/extraction/grounding.py`, partagée avec le CV et l'ATS) :
+- pour Tableau, Spark, Rust, Helm, Flask, Snowflake et Prometheus, une occurrence en
+  minuscules désigne le mot ordinaire ;
+- « tableau(x) de bord » n'est jamais l'outil, même en début de ligne avec une majuscule ;
+- la règle s'applique au filet du lexique et aux noms renvoyés par le modèle (rejet
+  `not_a_skill`).
+
+La liste est explicite : « python » ou « docker » écrits en minuscules désignent bien les
+outils dans les offres. offer-eval-v1 et v2 restent inchangés.
+
+**Côté CV et ATS (même jour)** : la même règle s'applique
+- aux technologies que le modèle propose pour une expérience ou un projet : rejet
+  `common_word` si toutes les lignes de l'entrée qui les écrivent sont le mot ordinaire ;
+- au filet du lexique du CV ;
+- à la section Compétences (rejet `common_word`) ;
+- à la recherche ATS des mots-clés de l'offre dans le CV : une offre qui demande Tableau ne
+  « trouve » plus « tableau de bord RH ».
+
+Mesure CV (cv-eval-v1, 5 CV contenant ces mots, qwen3:4b-instruct, règle désactivée puis
+activée dans le même code) : F1 global 0,983 dans les deux cas, technologies 31/4/5
+(VP/FP/FN) dans les deux cas. Le modèle n'avait pas extrait « Tableau » à partir de
+« Tableau de bord » dans ce corpus, donc aucun gain n'est mesurable ici. « Tableau backed by
+SQL Server » reste reconnu. Résultats : `experiments/cv-common-word-rule-{off,on}-2026-12-08.json`.
+
+**Limite** : « Spark » écrit avec une majuscule en début de phrase ordinaire reste pris pour
+l'outil.
 

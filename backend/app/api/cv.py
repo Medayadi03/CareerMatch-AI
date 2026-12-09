@@ -17,6 +17,8 @@ from app.extraction.models import LlmExtraction
 from app.extraction.store import AnalysisStore
 from app.extraction.view import CvDetails, CvResult, UnknownRef, build_details, build_result
 from app.llm.routing import CascadeRouter
+from app.matching.judging import judge_cv
+from app.matching.skill_judge import SkillJudge
 
 router = APIRouter(prefix="/api/v1/cv", tags=["cv"])
 
@@ -60,6 +62,10 @@ async def extract_cv(
         max_parallel=settings.llm_max_parallel,
         prompt_style=settings.llm_prompt_style,
     )
+    judge: SkillJudge | None = request.app.state.skill_judge
+    if judge is not None:
+        removed = await run_in_threadpool(judge_cv, extraction.profile, judge)
+        extraction.judged_out = removed or []
     layout = inspect_layout(parsed.document)
     lines = {line.id: line for page in layout.pages for line in page.lines}
     store: AnalysisStore[LlmExtraction] = request.app.state.analyses

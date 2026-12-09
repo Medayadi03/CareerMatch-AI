@@ -7,8 +7,10 @@ from pydantic import BaseModel, Field
 from app.extraction.models import Draft
 from app.llm.types import CallRecord
 
-Status = Literal["used", "listed", "learning", "via_domain", "transferable", "missing"]
-Verdict = Literal["fort", "bon", "partiel", "faible"]
+Status = Literal[
+    "used", "listed", "certified", "learning", "via_domain", "transferable", "adaptable", "missing"
+]
+Verdict = Literal["fort", "bon", "partiel", "faible", "non_evaluable"]
 
 
 class CvEvidence(BaseModel):
@@ -22,6 +24,16 @@ class RequirementMatch(BaseModel):
     strength: Literal["mandatory", "optional", "mentioned"]
     domain: str | None
     status: Status
+    kind: Literal["technology", "domain", "unknown"] = Field(
+        default="technology",
+        description="technology and domain are scored; unknown is shown, never scored",
+    )
+    weight: float = Field(
+        default=0, description="Weight in the score: strength x 1.5 in the offer's main domain"
+    )
+    proximity: Literal["same", "near"] | None = Field(
+        default=None, description="adaptable: the practised field is the same or a close one"
+    )
     coverage: float = Field(ge=0, le=1)
     via: list[str] = Field(
         default_factory=list, description="Substitute or field skills that justify a partial match"
@@ -59,9 +71,44 @@ class Coverage(BaseModel):
     total: int
 
 
+class AdaptationTip(BaseModel):
+    """A tool the CV does not prove, and how to close the gap (deterministic plan)."""
+
+    skill: str
+    strength: Literal["mandatory", "optional", "mentioned"]
+    status: str = Field(description="adaptable, transferable or missing")
+    domain: str | None
+    base: list[str] = Field(default_factory=list, description="Practised tools it builds on")
+    base_project: str | None = Field(default=None, description="Where the base was practised")
+    actions: list[str]
+
+
+class Adaptation(BaseModel):
+    """How well the candidate can adapt to what the CV does not prove.
+
+    score = sum(weight x a) / sum(weight) over the unproven technologies, a = 1 for a
+    same-family tool or the same field practised, 0.5 for a close field, 0 otherwise.
+    None when nothing is missing. Not a hiring probability."""
+
+    score: int | None = Field(default=None, ge=0, le=100)
+    gaps: int = 0
+    adaptable: int = 0
+    tips: list[AdaptationTip] = Field(default_factory=list)
+
+
 class MatchReport(BaseModel):
     taxonomy_version: str
     score: int = Field(ge=0, le=100, description="Not a hiring probability")
+    assessable: bool = Field(
+        default=True,
+        description="False when the offer names no technology and no field: no score shown",
+    )
+    main_domain: str | None = Field(
+        default=None, description="Domain the offer weighs most: its requirements count x1.5"
+    )
+    generic_terms: list[str] = Field(
+        default_factory=list, description="'Engineering', 'Software': listed, never scored"
+    )
     requirement_score: int = Field(ge=0, le=100, description="Weighted requirement coverage")
     domain_alignment: int = Field(
         ge=0, le=100, description="Share of the offer's domains practised (1) or declared (0.5)"
@@ -79,6 +126,11 @@ class MatchReport(BaseModel):
     soft_skills_to_check: list[str] = Field(
         default_factory=list, description="Not verifiable on a CV: to probe in interview"
     )
+    adaptation: Adaptation = Field(default_factory=Adaptation)
+    bonus_points: int = Field(
+        default=0, ge=0, le=5, description="Unscored terms the CV shows anyway: +5 at most"
+    )
+    bonus_terms: list[str] = Field(default_factory=list)
 
 
 # ---------- senior-recruiter signals (deterministic, MATCHING_SPEC §3.3) ----------

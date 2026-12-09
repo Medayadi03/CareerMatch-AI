@@ -18,6 +18,7 @@ from app.extraction.store import AnalysisStore
 from app.llm.routing import CascadeRouter
 from app.matching.matcher import match
 from app.matching.models import (
+    Adaptation,
     Coverage,
     DomainFit,
     ExperienceFit,
@@ -45,6 +46,8 @@ class MatchRequest(BaseModel):
 class SkillLine(BaseModel):
     skill: str
     status: str
+    kind: str = Field(default="technology", description="technology, domain or unknown")
+    assessed: bool = Field(default=True, description="False: shown, not in the score")
     via: list[str] | None = None
     evidence: list[str] | None = None
 
@@ -83,8 +86,13 @@ class MatchResult(BaseModel):
     details_url: str
     offer: str
     score: int
+    assessable: bool = True
+    main_domain: str | None = None
+    generic_terms: list[str] | None = None
     requirement_score: int
     domain_alignment: int
+    bonus_points: int = 0
+    bonus_terms: list[str] | None = None
     verdict: Verdict
     mandatory: Coverage
     optional: Coverage
@@ -95,6 +103,7 @@ class MatchResult(BaseModel):
     experience: ExperienceFit
     education: dict[str, str | None]
     soft_skills_to_check: list[str] | None = None
+    adaptation: Adaptation | None = None
     ats: AtsSummary
     senior: SeniorSignals
     review: Review | None = None
@@ -126,9 +135,11 @@ class MatchAnalysis:
 STATUS_FR = {
     "used": "pratiqué",
     "listed": "déclaré",
+    "certified": "certifié",
     "learning": "en apprentissage",
     "via_domain": "pratiqué via le domaine",
     "transferable": "outil proche",
+    "adaptable": "adaptable",
     "missing": "absent",
 }
 
@@ -136,7 +147,17 @@ STATUS_FR = {
 def _line(item: RequirementMatch) -> SkillLine:
     return SkillLine(
         skill=item.canonical,
-        status=STATUS_FR[item.status],
+        status=(
+            (
+                "adaptable (même domaine)"
+                if item.proximity == "same"
+                else "adaptable (domaine proche)"
+            )
+            if item.status == "adaptable"
+            else STATUS_FR[item.status]
+        ),
+        kind=item.kind,
+        assessed=item.kind != "unknown",
         via=item.via or None,
         evidence=[e.label for e in item.evidence] or None,
     )
@@ -152,8 +173,13 @@ def _result(match_id: str, analysis: MatchAnalysis) -> MatchResult:
         details_url=f"/api/v1/match/{match_id}/details",
         offer=analysis.offer,
         score=report.score,
+        assessable=report.assessable,
+        main_domain=report.main_domain,
+        generic_terms=report.generic_terms or None,
         requirement_score=report.requirement_score,
         domain_alignment=report.domain_alignment,
+        bonus_points=report.bonus_points,
+        bonus_terms=report.bonus_terms or None,
         verdict=report.verdict,
         mandatory=report.mandatory,
         optional=report.optional,
@@ -164,6 +190,7 @@ def _result(match_id: str, analysis: MatchAnalysis) -> MatchResult:
         experience=report.experience,
         education={"required": report.education_required, "candidate": report.education_candidate},
         soft_skills_to_check=report.soft_skills_to_check or None,
+        adaptation=report.adaptation if report.adaptation.gaps else None,
         ats=AtsSummary(
             eligibility=ats.eligibility.status,
             reason=ats.eligibility.reason,

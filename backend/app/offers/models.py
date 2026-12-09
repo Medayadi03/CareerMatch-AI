@@ -10,7 +10,7 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, Field
 
 from app.documents.ocr import OcrInfo
-from app.extraction.models import Draft, Name, Short
+from app.extraction.models import Draft, JudgedTerm, Name, Short
 from app.llm.types import CallRecord
 
 OfferKind = Literal[
@@ -69,6 +69,14 @@ class Requirement(BaseModel):
         description="Why this strength: 'cue: un plus', 'section: Profil recherché', 'model'"
     )
     level: str | None = Field(default=None, description="Languages: 'B2', 'courant'...")
+    unverified: bool = Field(
+        default=False,
+        description="Image offers: a tool-like name found in no lexicon (possible OCR misread): "
+        "shown, not scored",
+    )
+    skill_score: float | None = Field(
+        default=None, description="Skill judge probability, for names outside the taxonomy"
+    )
     source: str = Field(description="The offer line that names it")
     evidence: list[str] = Field(min_length=1)
 
@@ -145,6 +153,9 @@ class OfferExtraction(BaseModel):
         default="texte", description="How the offer was given: pasted text, PDF or image"
     )
     ocr: OcrInfo | None = Field(default=None, description="Image only: how the OCR went")
+    judged_out: list[JudgedTerm] = Field(
+        default_factory=list, description="Requirements the skill judge read as noise"
+    )
     profile: OfferProfile
     calls: list[OfferCall]
     totals: OfferTotals

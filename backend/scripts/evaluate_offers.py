@@ -20,10 +20,13 @@ from typing import Any
 from app.core.config import Settings
 from app.extraction.grounding import norm
 from app.llm.routing import router_from_settings
+from app.matching.judging import judge_offer
+from app.matching.skill_judge import SkillJudge
 from app.matching.taxonomy import normalize_skill
 from app.offers.extractor import extract_offer
 from app.offers.models import OfferExtraction
 from app.offers.sections import text_lines
+from app.semantic.embeddings import OllamaEmbedder
 from scripts.eval_metrics import Counts
 
 CORPUS = Path(__file__).resolve().parents[2] / "datasets" / "offer-eval-v1" / "offers.json"
@@ -115,9 +118,16 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--corpus", type=Path, default=CORPUS)
+    parser.add_argument("--judge", action="store_true", help="apply the skill judge (bge-m3)")
     args = parser.parse_args()
     settings = Settings()
     router = router_from_settings(settings)
+    judge = (
+        SkillJudge(OllamaEmbedder(settings.ollama_url, settings.embedding_model, 120))
+        if args.judge
+        else None
+    )
+    judged_out: list[str] = []
     corpus = json.loads(args.corpus.read_text(encoding="utf-8"))
     totals = {s: Counts() for s in (*STRENGTHS, "any", "header", "constraints", "deliverables")}
     traps_total = traps_caught = education_ok = 0
@@ -125,6 +135,9 @@ def main() -> None:
     years_ok = 0
     for offer in corpus["offers"]:
         extraction = extract_offer(text_lines(offer["text"]), router)
+        if judge is not None:
+            removed = judge_offer(extraction.profile, judge) or []
+            judged_out += [f"{offer['id']}: {r.term} ({r.score})" for r in removed]
         result = score(offer["gold"], extraction)
         for strength in STRENGTHS:
             totals[strength].add(result["strength"][strength])
@@ -166,6 +179,8 @@ def main() -> None:
     summary["completion_tokens_mean"] = round(
         sum(o["completion_tokens"] for o in per_offer) / count, 1
     )
+    if judge is not None:
+        summary["judged_out"] = judged_out
     report = {
         "corpus": corpus["corpus"],
         "offer_count": count,

@@ -38,24 +38,102 @@ Pourquoi c'est aussi plus **solide** :
 | pratiqué via le domaine | l'offre demande « Deep Learning » ; PyTorch est utilisé en stage | 0,8 |
 | déclaré / étudié | seulement dans les compétences, ou un cours de la formation | 0,6 |
 | outil proche | TensorFlow demandé, PyTorch utilisé (même famille) | 0,5 (0,3 si seulement déclaré) |
+| adaptable | l'outil demandé n'est jamais utilisé, mais des outils du même domaine sont pratiqués (YOLO demandé, un projet de vision par ordinateur réalisé) ; idée de l'utilisateur du 6 décembre 2026 | 0,35 (0,2 si domaine proche) |
+| certifié | seulement dans une certification ou un cours en ligne (« Deep Learning with PyTorch », DataCamp). Preuve légère, choix de l'utilisateur du 6 décembre 2026 ; jamais cumulée avec une preuve plus forte | 0,4 |
 | en apprentissage | « Kubernetes (en cours) » | 0,3 |
 | absent | | 0 |
+
+Taxonomie `skills-v3` (6 décembre 2026) :
+- domaine racine **Intelligence artificielle**. « AI », « IA », « Artificial Intelligence »
+  et « intelligence artificielle » désignent la même compétence. La chaîne de domaines va
+  de Vision par ordinateur à Deep Learning, puis Machine Learning, puis Intelligence
+  artificielle : un projet PyTorch prouve donc « AI » ;
+- concept **AI frameworks** (« frameworks d'IA », « ML frameworks »…) : il est satisfait par
+  l'un de ses outils (PyTorch, TensorFlow, Keras, scikit-learn, Hugging Face, LangChain…).
+  Un outil seulement déclaré donne « déclaré » ;
+- une rubrique de compétences portant le nom d'un domaine connu (« Artificial Intelligence:
+  … », « AI Frameworks: … ») déclare aussi ce domaine ;
+- « ai » n'est jamais lu après une apostrophe : le « j'ai » français n'est pas de l'IA.
 
 Les noms sont normalisés par la taxonomie : « k8s » = Kubernetes, « sklearn » =
 scikit-learn, « sécurité informatique » = Cybersécurité. Les noms inconnus de la taxonomie se
 comparent par nom exact normalisé. ESCO serait plus large, mais demande une validation de phase
 distincte (AGENTS.md).
 
+## Capacité d'adaptation et plan d'action (6 décembre 2026, skills-v5)
+
+Quand une technologie demandée n'est pas prouvée par le CV, on regarde si le candidat a
+pratiqué son domaine.
+
+- **Même domaine**, ou un de ses sous-domaines : statut « adaptable », crédit 0,35.
+- **Domaine proche**, crédit 0,2. Trois cas comptent :
+  - le domaine parent direct (Deep Learning pratiqué, YOLO demandé) ;
+  - un domaine frère, c'est-à-dire avec le même parent direct hors racine (Deep Learning et
+    MLOps) ;
+  - deux domaines déclarés voisins (`NEIGHBOURS` : RAG et bases vectorielles, backend et
+    bases de données…).
+  Avoir seulement un ancêtre lointain en commun ne compte pas : YOLO n'est pas proche de
+  LangGraph.
+- **Bases** : seuls les outils pratiqués (projets, expériences) servent de base, les outils
+  d'une famille d'abord. Un domaine pratiqué ne sert de base que s'il n'y a aucun outil.
+- **Ordre des crédits** : outil proche de la même famille (0,5) > certifié (0,4) > adaptable
+  (0,35) > adaptable proche (0,2). Pas de cumul.
+- **Score d'adaptation** = Σ poids × a / Σ poids sur les technologies non prouvées, avec
+  a = 1 pour un outil de la même famille ou le même domaine, 0,5 pour un domaine proche et
+  0 sinon. Il est affiché à part et n'est ni une maîtrise ni une probabilité d'embauche.
+- **Plan d'action**, généré par code, au plus 6 technologies :
+  - un mini-projet : refaire le projet de base avec Z (même domaine), ou ajouter Z au projet
+    de base (domaine proche) ;
+  - les notions à réviser dans le domaine (`DOMAIN_TOPICS`) ;
+  - une phrase d'entretien honnête : « n'écrivez pas Z comme compétence avant de l'avoir
+    utilisé ».
+  Les deux premiers plans des technologies obligatoires rejoignent les recommandations.
+
 ## Score
 
+Formule « domaine d'abord », choisie par l'utilisateur le 6 décembre 2026 (taxonomie
+skills-v4, ADR-025).
+
+- **Ce qui est noté** : seulement les technologies et les domaines.
+  - Les termes génériques (« Engineering », « Software », « Development », « Design »…) sont
+    listés à part et ne sont jamais notés.
+  - Un terme inconnu, ni technologie ni domaine (« Stakeholder management »), est affiché
+    « non évalué » et reste hors du score. Un nom qui a la forme d'un produit (majuscule
+    interne, chiffre, `.js`, `#`, `+`, sigle) reste traité comme une technologie.
+  - Les mots de domaine sont compris : « Natural language » = NLP, « Security » =
+    Cybersécurité, « Privacy » = Protection des données (RGPD).
+  - Une offre sans technologie ni domaine affiche « non évaluable » au lieu d'un pourcentage.
+- **Domaine principal** : c'est le domaine du projet de l'offre. Chaque exigence ajoute son
+  poids à son domaine et à tous les domaines parents (LangChain → IA générative → NLP →
+  Machine Learning → Intelligence artificielle). Un domaine nommé dans le titre ajoute un poids
+  d'exigence obligatoire. En cas d'égalité, le domaine le plus précis l'emporte. Les exigences
+  du domaine principal, ou de l'un de ses sous-domaines, comptent ×1,5.
 - **Score des exigences** = Σ poids × crédit / Σ poids, avec les poids obligatoire 3,
-  facultatif 1, cité 0,5. Chaque exigence compte une seule fois. Les langues sont comparées en
+  facultatif 1, cité 0,5, multipliés par 1,5 dans le domaine principal. Chaque exigence compte
+  une seule fois. Les langues sont comparées en
   niveau CECRL (« courant » ≥ B2).
 - **Alignement des domaines** = part pondérée des domaines de l'offre où le candidat a pratiqué
   (1) ou déclaré (0,5) des compétences. C'est l'idée « domaines compatibles » de la stratégie.
   Sans ce terme, le CV cybersécurité (stage SOC, Splunk pratiqué) n'obtenait que 9/100 sur une
   offre SOC.
-- **Score = 80 % exigences + 20 % domaines.**
+- **Score = 65/25 exigences / alignement des domaines, rapportés à 100 (72 % / 28 %).**
+  Historique : 80/20, puis 40 % domaines + 60 % exigences (6 décembre 2026), puis
+  65/25/10 avec 10 % d'« objectifs » (7 décembre 2026).
+- **Objectifs retirés (9 décembre 2026, décision de l'utilisateur)** : les missions d'une
+  offre décrivent le travail du stage, pas ce que le CV doit déjà prouver. Retrouver leurs
+  mots dans un projet mesurait surtout une ressemblance de vocabulaire (« appel d'offres »
+  trouvé dans un projet sans rapport). Les missions restent affichées dans « Ce que demande
+  l'offre », à titre d'information, et ne sont pas notées.
+- **Bonus (≤ 5 points)** : un terme affiché mais non noté (hors taxonomie, ex. « n8n »)
+  présent dans le CV ajoute un petit bonus (pratiqué = plein crédit, seulement déclaré =
+  moitié, pondéré par l'importance). Absent, il ne retire rien. Les technologies « à
+  confirmer » d'une image (VLM seul) n'en donnent jamais.
+- Dans le test unitaire de référence (offre sans objectifs) : 76 avec 40/60, **74** avec
+  65/25, et le verdict repasse de « fort » à « bon ». Aucune recalibration des seuils.
+- Effet mesuré sur un exemple (offre synthétique « AI Engineer » avec Privacy, Security et
+  Engineering, CV synthétique IA) : environ 42 avec l'ancienne formule, 50 avec la nouvelle.
+  Dans le test unitaire de référence : 72 avant, 76 après, et le verdict passe de « bon » à
+  « fort ». Ces deux exemples ne constituent pas une évaluation sur un corpus.
 - Verdict par seuils (fort ≥ 75, bon ≥ 55, partiel ≥ 35, faible). Il est plafonné à
   « partiel » si moins de la moitié des obligatoires est couverte.
 - Le savoir-être n'est pas noté, car un CV ne le prouve pas. Il devient une question

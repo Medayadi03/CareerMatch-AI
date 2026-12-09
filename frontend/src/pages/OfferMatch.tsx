@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import type { OfferInput } from '../api'
 import { Card, Chips, Dropzone, ErrorBox, Loader, ScoreRing } from '../components/ui'
-import type { AtsReport, MatchResult, OfferResult, SkillLine } from '../types'
+import { JudgeCard } from '../components/JudgeCard'
+import { SemanticCard } from '../components/Semantic'
+import type { Adaptation, AtsReport, KeywordResult, MatchResult, OfferResult, SemanticReport, SkillLine } from '../types'
 import { Corrections } from './CvDashboard'
 
 export interface Analysis {
@@ -9,6 +11,8 @@ export interface Analysis {
   ats: AtsReport | null
   match: MatchResult | null
   matchError: string | null
+  semantic: SemanticReport | null
+  semanticError: string | null
 }
 
 interface Props {
@@ -26,14 +30,18 @@ const ELIGIBILITY: Record<string, { label: string; tone: string }> = {
   offre_insuffisante: { label: 'Offre sans exigence exploitable', tone: 'mid' },
   cv_seul: { label: 'CV seul', tone: 'mid' },
 }
-const VERDICT: Record<string, string> = { fort: 'Très bon alignement', bon: 'Bon alignement', partiel: 'Alignement partiel', faible: 'Alignement faible' }
+const VERDICT: Record<string, string> = {
+  fort: 'Très bon alignement', bon: 'Bon alignement', partiel: 'Alignement partiel',
+  faible: 'Alignement faible', non_evaluable: 'Non évaluable',
+}
 const CRITERION: Record<string, string> = {
   education_level: 'Niveau d’études', experience: 'Expérience', languages: 'Langues',
   mandatory_skills: 'Compétences obligatoires', constraints: 'Contraintes',
 }
 const STATUS_TONE: Record<string, string> = {
   'pratiqué': 'good', 'pratiqué via le domaine': 'good', 'déclaré': 'mid',
-  'outil proche': 'mid', 'en apprentissage': 'mid', 'absent': 'low',
+  'outil proche': 'mid', 'certifié': 'mid', 'adaptable (même domaine)': 'mid',
+  'adaptable (domaine proche)': 'mid', 'en apprentissage': 'mid', 'absent': 'low',
 }
 
 function OfferForm({ busy, onSubmit }: { busy: boolean; onSubmit: (input: OfferInput) => void }) {
@@ -84,9 +92,16 @@ function SkillTable({ title, lines }: { title: string; lines?: SkillLine[] }) {
       <h4 className="sub">{title}</h4>
       <ul>
         {lines.map((line) => (
-          <li key={line.skill}>
+          <li key={line.skill} className={line.assessed === false ? 'unassessed' : undefined}>
             <span className="skill-name">{line.skill}</span>
-            <span className={`pill ${STATUS_TONE[line.status] || ''}`}>{line.status}</span>
+            {line.kind === 'domain' && <span className="tag">domaine</span>}
+            {line.assessed === false ? (
+              <span className="pill" title="Ni technologie ni domaine connus : affiché, hors du score">
+                non évalué{line.evidence?.length ? ' · trouvé dans le CV' : ''}
+              </span>
+            ) : (
+              <span className={`pill ${STATUS_TONE[line.status] || ''}`}>{line.status}</span>
+            )}
             {(line.via?.length || line.evidence?.length) ? (
               <span className="muted small">
                 {line.via?.length ? `via ${line.via.join(', ')} · ` : ''}{line.evidence?.[0] ?? ''}
@@ -99,11 +114,48 @@ function SkillTable({ title, lines }: { title: string; lines?: SkillLine[] }) {
   )
 }
 
+const STRENGTH_FR: Record<string, string> = { mandatory: 'obligatoire', optional: 'souhaitée', mentioned: 'citée' }
+const GAP_STATUS: Record<string, string> = {
+  adaptable: 'adaptable', transferable: 'outil proche connu', missing: 'à apprendre',
+}
+
+/** Unproven tools of the offer: what the candidate builds on, and a concrete plan. */
+function AdaptationCard({ plan }: { plan: Adaptation }) {
+  return (
+    <Card title="Capacité d’adaptation et plan d’action" icon="⇄" className="adaptation">
+      <div className="adapt-head">
+        {plan.score != null && <ScoreRing value={plan.score} label="Adaptation" size={112} />}
+        <p className="small">
+          {plan.adaptable} technologie{plan.adaptable > 1 ? 's' : ''} sur {plan.gaps} non prouvée{plan.gaps > 1 ? 's' : ''} par
+          le CV {plan.adaptable > 1 ? 'reposent' : 'repose'} sur un domaine que vous avez pratiqué. Ce score mesure la
+          proximité avec votre pratique, pas une maîtrise ni une probabilité d’embauche : seul un projet réalisé la prouve.
+        </p>
+      </div>
+      <ul className="adapt-list">
+        {plan.tips.map((tip) => (
+          <li key={tip.skill}>
+            <div className="sem-head">
+              <strong>{tip.skill}</strong>
+              <span className="tag">{STRENGTH_FR[tip.strength]}</span>
+              <span className={`pill ${tip.status === 'missing' ? 'low' : 'mid'}`}>{GAP_STATUS[tip.status] ?? tip.status}</span>
+              {tip.base.length > 0 && <span className="muted small">base : {tip.base.join(', ')}{tip.domain ? ` (${tip.domain})` : ''}</span>}
+            </div>
+            <ol className="numbered small">{tip.actions.map((a) => <li key={a}>{a}</li>)}</ol>
+          </li>
+        ))}
+      </ul>
+    </Card>
+  )
+}
+
 /** Concrete actions, each tied to a computed fact (no generic advice). */
 function recommendations(analysis: Analysis): string[] {
   const tips: string[] = []
   const match = analysis.match
   if (match?.review?.advice) tips.push(...match.review.advice)
+  for (const tip of (match?.adaptation?.tips ?? []).filter((t) => t.strength === 'mandatory').slice(0, 2)) {
+    tips.push(tip.actions[0])
+  }
   if (match) {
     for (const wording of match.senior.wording) {
       tips.push(`Reprenez le terme exact de l’offre : vous écrivez ${wording}. Un ATS littéral peut ne pas faire le lien.`)
@@ -143,7 +195,10 @@ function Results({ analysis }: { analysis: Analysis }) {
           {ats && <p className="small reason">{ats.eligibility.reason}</p>}
         </div>
         <div className="rings">
-          {match && <ScoreRing value={match.score} label="Correspondance" />}
+          {match && match.assessable !== false && <ScoreRing value={match.score} label="Correspondance" />}
+          {match && match.assessable === false && (
+            <span className="badge mid" title="L’offre ne nomme aucune technologie ni aucun domaine">Correspondance non évaluable</span>
+          )}
           {ats?.scores.normalized_match != null && <ScoreRing value={ats.scores.normalized_match} label="Mots-clés ATS" size={112} />}
           {ats && <ScoreRing value={ats.scores.readability} label="Lisibilité" size={112} />}
         </div>
@@ -162,6 +217,12 @@ function Results({ analysis }: { analysis: Analysis }) {
           <h4 className="sub">Technologies du projet</h4><Chips items={offer.project_technologies} tone="soft" />
           {offer.education_requirements.length > 0 && <><h4 className="sub">Formation</h4><Chips items={offer.education_requirements} /></>}
           {offer.constraints.length > 0 && <><h4 className="sub">Contraintes à confirmer</h4><Chips items={offer.constraints} tone="soft" /></>}
+          {offer.responsibilities.length > 0 && (
+            <>
+              <h4 className="sub">Missions du stage (information, non notées)</h4>
+              <ul className="missions">{offer.responsibilities.map((m) => <li key={m}>{m}</li>)}</ul>
+            </>
+          )}
         </Card>
         {ats && (
           <Card title="Critères d’éligibilité" icon="⚑">
@@ -177,22 +238,39 @@ function Results({ analysis }: { analysis: Analysis }) {
           </Card>
         )}
       </div>
+      <JudgeCard judge={offer.skill_judge} source="offre" />
 
       {match && (
         <Card title={`État de votre CV face à l’offre · ${VERDICT[match.verdict]}`} icon="◎">
+          <p className="muted small">
+            {`Score = 72 % technologies (${match.requirement_score}) + 28 % domaines (${match.domain_alignment})`}
+            {match.bonus_points ? ` + bonus ${match.bonus_points} (${(match.bonus_terms ?? []).join(', ')})` : ''}
+            {match.main_domain ? ` · domaine principal : ${match.main_domain} (ses exigences comptent ×1,5)` : ''}
+          </p>
+          {match.generic_terms?.length ? (
+            <p className="muted small">Termes génériques ignorés (ni technologie ni domaine) : {match.generic_terms.join(', ')}</p>
+          ) : null}
           <div className="grid two">
             <SkillTable title={`Obligatoires (${match.mandatory.covered}/${match.mandatory.total})`} lines={match.skills.mandatory} />
             <SkillTable title={`Souhaitées (${match.optional.covered}/${match.optional.total})`} lines={match.skills.optional} />
           </div>
+          {match.skills.mentioned?.length ? (
+            <SkillTable title="Citées dans le projet (poids 0,5)" lines={match.skills.mentioned} />
+          ) : null}
         </Card>
       )}
+
+
+      {match?.adaptation && match.adaptation.tips.length > 0 && <AdaptationCard plan={match.adaptation} />}
+
+      <SemanticCard report={analysis.semantic} error={analysis.semanticError} />
 
       {keywords.length > 0 && (
         <Card title="Mots-clés vus par un ATS" icon="⌕">
           <div className="grid three">
-            <div><h4 className="sub">Écrits comme dans l’offre</h4><Chips items={keywords.filter((k) => k.status === 'trouve_litteral').map((k) => k.term)} tone="good" /></div>
-            <div><h4 className="sub">Écrits autrement</h4><Chips items={keywords.filter((k) => k.status === 'trouve_normalise').map((k) => `${k.term} ← ${k.normalized_match.cv_form ?? ''}`)} tone="mid" /></div>
-            <div><h4 className="sub">Non trouvés</h4><Chips items={keywords.filter((k) => k.status === 'non_trouve').map((k) => k.term)} tone="low" /></div>
+            <div><h4 className="sub">Écrits comme dans l’offre</h4><Chips items={keywords.filter((k) => k.status === 'trouve_litteral').map(keywordLabel)} tone="good" /></div>
+            <div><h4 className="sub">Écrits autrement</h4><Chips items={keywords.filter((k) => k.status === 'trouve_normalise').map((k) => `${keywordLabel(k)} ← ${k.normalized_match.cv_form ?? ''}`)} tone="mid" /></div>
+            <div><h4 className="sub">Non trouvés</h4><Chips items={keywords.filter((k) => k.status === 'non_trouve').map(keywordLabel)} tone="low" /></div>
           </div>
         </Card>
       )}
@@ -238,9 +316,14 @@ export default function OfferMatch({ hasCv, busy, error, analysis, onSubmit }: P
         <p className="lead">Collez l’offre, déposez son PDF ou une capture d’écran : vous obtenez l’état de votre CV, les corrections et les actions prioritaires.</p>
       </header>
       <OfferForm busy={busy} onSubmit={onSubmit} />
-      {busy && <Loader steps={['Lecture de l’offre et de ses exigences', 'Filtre ATS : mots-clés et critères', 'Avis du recruteur senior (modèle local, ~20 s)']} />}
+      {busy && <Loader steps={['Lecture de l’offre et de ses exigences (capture : modèle de vision local, jusqu’à 3–4 minutes)', 'Filtre ATS : mots-clés et critères', 'Avis du recruteur senior (modèle local, ~20 s)', 'Matching sémantique : ESCO, BM25 + embeddings, reranking']} />}
       <ErrorBox message={error} />
       {analysis && !busy && <Results analysis={analysis} />}
     </div>
   )
+}
+
+/** A term the ATS searches but does not count (outside the taxonomy, soft skill), as in the match score. */
+function keywordLabel(k: KeywordResult): string {
+  return k.scored === false ? `${k.term} (non compté)` : k.term
 }

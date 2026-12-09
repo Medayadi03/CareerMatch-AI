@@ -26,6 +26,12 @@ class Settings(BaseSettings):
     llm_request_timeout_seconds: float = Field(default=60, gt=0, le=300)
     llm_max_parallel: int = Field(default=1, ge=1, le=8)  # match OLLAMA_NUM_PARALLEL
     llm_cache_entries: int = Field(default=512, ge=0, le=10_000)  # 0 disables caching
+    # Multi-level cache (app/cache): L1 memory, L2 local Redis, L3 disk for public data.
+    # User's choice (2026-12-08): CV-derived values expire from Redis after 1 hour at most.
+    redis_url: str | None = Field(default=None, pattern=r"^redis://[a-z0-9.-]+:\d{1,5}/\d{1,2}$")
+    cache_ttl_seconds: int = Field(default=3600, gt=0, le=3600)
+    cache_disk_dir: str | None = None
+    embedding_cache_entries: int = Field(default=4096, ge=0, le=100_000)
     # Escalation tier for sections the primary model fails (None = single model).
     llm_fallback_model: Literal["qwen3:8b", "qwen2.5-coder:7b"] | None = None
     llm_prompt_style: Literal["static", "per_task"] = "static"
@@ -36,9 +42,24 @@ class Settings(BaseSettings):
     # Offers given as images (screenshots): local Tesseract OCR, isolated child process.
     ocr_languages: str = Field(default="fra+eng", pattern=r"^[a-z_]{3,8}(\+[a-z_]{3,8}){0,3}$")
     ocr_timeout_seconds: float = Field(default=30, gt=0, le=120)
+    # Every image offer is also read by a local VLM (user's choice, 2026-12-07); its text is
+    # cross-checked by Tesseract. None = Tesseract alone (the VLM is skipped).
+    vision_model: Literal["qwen2.5vl:3b"] | None = "qwen2.5vl:3b"
+    vision_timeout_seconds: float = Field(default=120, gt=0, le=600)
+    # Semantic matching (3.2): local embeddings through Ollama, model chosen by the user.
+    embedding_model: Literal["bge-m3"] = "bge-m3"
+    embedding_timeout_seconds: float = Field(default=60, gt=0, le=300)
+    # Skill judge (app/matching/skill_judge.py): reranks and filters extracted terms
+    # outside the taxonomy, with bge-m3 vectors. False = taxonomy rules alone.
+    skill_judge_enabled: bool = True
     # Built student site (frontend/dist), served on / by the same container. Absent folder
     # (tests, local backend without a build): the API runs alone.
     web_dir: str | None = "/app/web"
+
+    @field_validator("vision_model", "redis_url", "cache_disk_dir", mode="before")
+    @classmethod
+    def empty_means_none(cls, value: object) -> object:
+        return None if isinstance(value, str) and value.strip().lower() in {"", "none"} else value
 
     @field_validator("cors_origins")
     @classmethod

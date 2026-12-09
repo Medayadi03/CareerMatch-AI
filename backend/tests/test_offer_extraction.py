@@ -175,6 +175,7 @@ def test_extraction_is_verified_and_classified() -> None:
 def client(settings: Settings | None = None) -> TestClient:
     app = create_app(settings)
     app.state.llm = CascadeRouter([LlmGateway(Model(), "fake")])
+    app.state.vision = None  # never call a real VLM from the tests
     return TestClient(app)
 
 
@@ -280,3 +281,110 @@ def test_source_type_must_match_the_field_sent() -> None:
         schema = test.get("/openapi.json").json()["paths"][url]["post"]["requestBody"]
         properties = schema["content"]["multipart/form-data"]["schema"]["properties"]
         assert properties["source_type"]["enum"] == ["texte", "pdf", "image"]
+
+
+CARD = """#AI-PROJECT
+Copilote IA pour les propositions commerciales
+Description
+Le copilote s'appuie sur le catalogue de services et produit une trame de réponse.
+Objectifs
+• Importer et analyser les appels d'offres
+Technologies
+n8n, LangGraph, FastAPI
+Durée 6 mois · Plateforme Web · Profils 2 stagiaires BAC+5
+"""
+
+
+def test_project_card_headings_and_footer() -> None:
+    # Synthetic '#AI-PROJECT' card, as read on a screenshot: plain one-word headings.
+    sections = [(s.kind, s.heading) for s in segment(text_lines(CARD))]
+    assert ("responsibilities", "Description") in sections  # tools named there: mentioned
+    assert ("responsibilities", "Objectifs") in sections
+    assert ("requirements", "Technologies") in sections
+    assert sections[-1] == ("conditions", None)  # 'Durée 6 mois · ...' is no mission
+
+
+def test_description_nouns_are_not_skills_but_stack_is_mandatory() -> None:
+    from app.matching.taxonomy import requirement_kind
+
+    for phrase in ("catalogue de services", "trame de réponse", "Copilote IA", "Plateforme Web"):
+        assert requirement_kind(phrase) == "unknown", phrase
+    for tool in ("n8n", "LangGraph", "FastAPI", "LLM Evaluation", "RAG"):
+        assert requirement_kind(tool) == "technology", tool
+    assert requirement_kind("BAC+5") == "generic"
+
+
+def test_stack_list_items_are_read_even_outside_the_lexicon() -> None:
+    from app.offers.extractor import _stack_net
+
+    stack = next(s for s in segment(text_lines(CARD)) if s.heading == "Technologies")
+    added = _stack_net(stack, known={"fastapi"})
+    assert [(r.name, r.strength) for r in added] == [
+        ("n8n", "mandatory"),  # in no lexicon: read from the list itself
+        ("LangGraph", "mandatory"),
+    ]
+    description = next(s for s in segment(text_lines(CARD)) if s.heading == "Description")
+    assert _stack_net(description, set()) == []  # a sentence section is no stack
+
+
+def test_card_missions_skip_the_description_and_join_wrapped_lines() -> None:
+    from app.offers.extractor import _degree_segment, _mission_lines
+
+    wrapped = CARD.replace(
+        "• Importer et analyser les appels d'offres",
+        "• Importer et analyser les appels d'offres\nreçus par l'équipe",
+    )
+    assert _mission_lines(segment(text_lines(wrapped))) == [
+        "Importer et analyser les appels d'offres reçus par l'équipe"
+    ]
+    footer = "Durée 6 mois - Plateforme Web : Profils 2 stagiaires BAC+5"
+    assert _degree_segment(footer) == "Profils 2 stagiaires BAC+5"
+    assert _degree_segment("Bac+5 en informatique") == "Bac+5 en informatique"
+
+
+def test_common_word_tools_need_their_capital_and_never_mean_a_dashboard() -> None:
+    from app.extraction.grounding import is_common_word_use
+
+    assert is_common_word_use("tableau", "- Mettre en place un tableau de bord de suivi")
+    assert is_common_word_use("Tableau", "Tableau de bord des ventes")  # fixed phrase
+    assert is_common_word_use("spark", "a spark of curiosity")
+    assert not is_common_word_use("Tableau", "- Tableau, Power BI")
+    assert not is_common_word_use("Tableau", "tableaux de bord sous Tableau")
+    assert not is_common_word_use("python", "- maîtrise de python")  # not in the list
+
+
+DASHBOARD = """Stage Data
+Missions
+- Mettre en place un tableau de bord de suivi des requêtes
+- Visualiser les ventes avec Tableau
+Compétences requises
+- Python
+"""
+
+
+def test_lexicon_and_model_skip_the_word_tableau() -> None:
+    from app.offers.extractor import _lexicon
+
+    missions = next(s for s in segment(text_lines(DASHBOARD)) if s.kind == "responsibilities")
+    added = _lexicon(missions, set())
+    assert [(r.name, r.source) for r in added] == [
+        ("Tableau", "- Visualiser les ventes avec Tableau")
+    ]
+    only_dashboard = DASHBOARD.replace("- Visualiser les ventes avec Tableau\n", "")
+
+    class TableauModel:
+        name = "fake"
+
+        def complete(self, request: CompletionRequest) -> Completion:
+            if request.messages[1].content.startswith("TASK: header"):
+                return Completion(content=json.dumps({k: None for k in (
+                    "title", "company", "location", "contract_type", "duration", "work_mode",
+                    "experience", "education",
+                )}))  # fmt: skip
+            return Completion(content=json.dumps({"items": [item("Tableau"), item("Python")]}))
+
+    extraction = extract_offer(text_lines(only_dashboard), LlmGateway(TableauModel(), "fake"))
+    names = [r.name for r in extraction.profile.requirements]
+    assert "Tableau" not in names and "Python" in names
+    rejected = [(j.value, j.reason) for call in extraction.calls for j in call.rejections]
+    assert ("Tableau", "not_a_skill") in rejected

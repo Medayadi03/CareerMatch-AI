@@ -18,6 +18,12 @@ services:
       HYBRID_TIMEOUT_SECONDS: ${HYBRID_TIMEOUT_SECONDS:-180}
       HYBRID_MAX_CHARACTERS: ${HYBRID_MAX_CHARACTERS:-12000}
       CORS_ORIGINS: '${CORS_ORIGINS:-["http://localhost:5173","http://127.0.0.1:5173"]}'
+      # Multi-level cache: L2 Redis on the internal network (keys hashed, 1 h expiry),
+      # L3 disk for public taxonomy vectors only.
+      REDIS_URL: redis://redis:6379/0
+      CACHE_TTL_SECONDS: ${CACHE_TTL_SECONDS:-3600}
+      CACHE_DISK_DIR: /var/cache/careermatch
+    volumes: ["cache_data:/var/cache/careermatch"]
     ports:
       - "127.0.0.1:${BACKEND_PORT:-8000}:8000"
     networks: [internal, access]
@@ -28,7 +34,8 @@ services:
     profiles: [hybrid]
     environment:
       OLLAMA_NUM_PARALLEL: "1"
-      OLLAMA_MAX_LOADED_MODELS: "1"
+      # qwen3:4b-instruct (chat) + bge-m3 (embeddings) stay loaded: ~4.7 GB of 6 GB VRAM.
+      OLLAMA_MAX_LOADED_MODELS: "2"
     volumes: ["ollama_data:/root/.ollama"]
     ports: ["127.0.0.1:11434:11434"]
     networks: [access]
@@ -65,7 +72,8 @@ services:
       retries: 5
   redis:
     image: redis:7.4.7-alpine
-    command: ["redis-server", "--appendonly", "yes"]
+    # Bounded cache: only keys with an expiry are evicted first (volatile-lru).
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory", "256mb", "--maxmemory-policy", "volatile-lru"]
     volumes: ["redis_data:/data"]
     networks: [internal]
     healthcheck:
@@ -78,6 +86,7 @@ networks:
   internal:
     internal: true
 volumes:
+  cache_data:
   ollama_data:
   postgres_data:
   qdrant_data:

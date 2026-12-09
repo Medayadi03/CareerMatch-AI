@@ -15,11 +15,11 @@ from pydantic import BaseModel
 
 from app.documents.layout import LayoutLine
 from app.documents.structured import EXTENDED_CANONICAL, EXTENDED_PATTERN
-from app.extraction.grounding import find_lines, norm
+from app.extraction.grounding import find_lines, is_common_word_use, norm
 from app.llm.gateway import LlmGateway
 from app.llm.routing import CascadeRouter
 from app.llm.types import CallRecord
-from app.matching.taxonomy import ALIASES, LANGUAGES
+from app.matching.taxonomy import ALIASES, LANGUAGES, requirement_kind
 from app.offers.entities import (
     classify,
     constraint_text,
@@ -42,7 +42,14 @@ from app.offers.models import (
     Strength,
 )
 from app.offers.prompts import PROMPT_VERSION, build_messages, output_budget
-from app.offers.sections import Section, heading_kind, inline_kind, segment, strength_of
+from app.offers.sections import (
+    DEFAULT_STRENGTH,
+    Section,
+    heading_kind,
+    inline_kind,
+    segment,
+    strength_of,
+)
 
 NO_REQUIREMENTS = {"company", "benefits", "conditions", "deliverables"}
 # Title and contract sit at the top; degree and experience are usually in 'Profil'.
@@ -146,6 +153,12 @@ def _verify_requirements(
                 OfferRejection(field="requirement", value=item.name, reason="not_in_source")
             )
             continue
+        found = [i for i in found if not is_common_word_use(item.name, section.lines[i].text)]
+        if not found:  # 'Tableau' read from 'tableau de bord': the word, not the tool
+            rejections.append(
+                OfferRejection(field="requirement", value=item.name, reason="not_a_skill")
+            )
+            continue
         # A skill named on several lines ('Python appréciés' and 'Maîtrise de Python'):
         # each line is judged, the strongest statement wins.
         judged = [(strength_of(item.name, section.lines[i], section.kind), i) for i in found]
@@ -176,6 +189,19 @@ def _verify_requirements(
             elif entity == "qualification":
                 collected.qualifications.append(_LEADING_BULLET.sub("", line.text).strip())
             rejections.append(OfferRejection(field="requirement", value=item.name, reason=entity))
+            continue
+        if (
+            section.kind not in {"requirements", "preferred"}
+            and reason in {"model", "default: no requirement cue"}
+            and category not in {"language", "certification"}
+            and (category == "soft_skill" or requirement_kind(item.name) == "unknown")
+        ):
+            # Outside the skills sections, with no cue in the offer, a phrase that is no
+            # known technology or field is a noun of the description ('catalogue de
+            # services', 'trame de réponse'), not a skill (2026-12-07, user report).
+            rejections.append(
+                OfferRejection(field="requirement", value=item.name, reason="not_a_skill")
+            )
             continue
         if section.kind == "responsibilities" and category not in {"technical", "certification"}:
             # Missions describe tasks: only the tools named there matter ('Présenter',
@@ -212,6 +238,8 @@ def _lexicon(section: Section, known: set[str]) -> list[Requirement]:
     added: list[Requirement] = []
     for line in section.lines:
         for match in EXTENDED_PATTERN.finditer(line.text):
+            if is_common_word_use(match.group(), line.text):
+                continue  # 'tableau de bord' is a dashboard, not the BI tool Tableau
             name = EXTENDED_CANONICAL[match.group().casefold()]
             normalized = normalized_name(name)
             if norm(normalized) in known:
@@ -225,6 +253,47 @@ def _lexicon(section: Section, known: set[str]) -> list[Requirement]:
                     category="technical",
                     strength=strength or "mentioned",
                     reason=f"lexicon; {reason or 'default: no requirement cue'}",
+                    source=line.text.strip(),
+                    evidence=[line.id],
+                )
+            )
+    return added
+
+
+STACK_HEADINGS = {
+    "technologies", "technologies utilisees", "technologies et outils", "outils et technologies",
+    "stack", "stack technique", "tech stack", "technical stack", "environnement technique",
+    "technical environment", "outils", "tools",
+}  # fmt: skip
+_STACK_ITEM = re.compile(r"^[\w][\w.+#/ -]{0,30}$")
+
+
+def _stack_net(section: Section, known: set[str]) -> list[Requirement]:
+    """Third net, for a stack section ('Technologies' / 'n8n, LangGraph, FastAPI'): every
+    item of a comma list is a technology the project uses, known to a lexicon or not
+    ('n8n' was dropped by the model, 2026-12-07). Short items only, read as written."""
+    if norm(section.heading or "") not in STACK_HEADINGS:
+        return []
+    added: list[Requirement] = []
+    for line in section.lines:
+        items = [i.strip(" .•") for i in re.split(r"\s*[,;|·]\s*", line.text)]
+        if len(items) < 2:
+            continue  # a sentence, not a list
+        for item in items:
+            if not _STACK_ITEM.match(item) or len(item.split()) > 3:
+                continue
+            normalized = normalized_name(item)
+            if norm(normalized) in known or requirement_kind(item) == "generic":
+                continue
+            known.add(norm(normalized))
+            strength, reason = strength_of(item, line, section.kind)
+            added.append(
+                Requirement(
+                    name=item,
+                    normalized=normalized,
+                    category="technical",
+                    strength=strength or DEFAULT_STRENGTH.get(section.kind, "mentioned"),
+                    reason=f"stack list; {reason or 'section: ' + section.kind}",
                     source=line.text.strip(),
                     evidence=[line.id],
                 )
@@ -348,6 +417,48 @@ DELIVERABLES_SENTENCE = re.compile(
 _ARTICLE = re.compile(r"^(?:le|la|les|l'|un|une|des|the|a|an)\s*", re.IGNORECASE)
 
 
+# A project card's description tells what is built; it is read for tools, but it is no
+# objective of the intern (2026-12-07: the description was scored as two 'missions').
+DESCRIPTION_HEADINGS = {
+    "description", "description du projet", "presentation du projet", "le projet",
+    "project description", "overview",
+}  # fmt: skip
+_SEGMENTS = re.compile(r"\s+[·|•–—-]\s+|\s+:\s+")
+
+
+def _mission_lines(sections: list[Section]) -> list[str]:
+    """Mission lines, bullets removed. A line a capture wrapped ('et produit une trame...',
+    lower-case start, previous line not ended) is joined back to the previous one."""
+    missions: list[str] = []
+    for section in sections:
+        if section.kind != "responsibilities":
+            continue
+        if norm(section.heading or "") in DESCRIPTION_HEADINGS:
+            continue
+        joinable = False
+        for line in section.lines:
+            if inline_kind(line) == "deliverables":
+                continue
+            text = _LEADING_BULLET.sub("", line.text).strip()
+            bullet = text != line.text.strip()
+            if missions and joinable and not bullet and text[:1].islower():
+                missions[-1] = f"{missions[-1]} {text}"
+            else:
+                missions.append(text)
+            joinable = not missions[-1].endswith((".", ";", ":", "!", "?"))
+    return missions
+
+
+def _degree_segment(text: str) -> str:
+    """'Durée 6 mois · Plateforme Web · Profils 2 stagiaires BAC+5' -> the segment naming
+    the degree; a plain education line is kept whole."""
+    parts = [p.strip() for p in _SEGMENTS.split(text) if p.strip()]
+    if len(parts) < 2:
+        return text
+    named = [p for p in parts if DEGREE_LINE.search(norm(p))]
+    return " · ".join(named) if named else text
+
+
 def deliverables(sections: list[Section]) -> list[str]:
     """Deliverables copied from the offer (0 token): a 'Livrables' section, or a
     'Livrables : a, b, c' line in any section. Nothing is invented when there is none."""
@@ -463,6 +574,7 @@ def extract_offer(
     known = {norm(r.normalized or r.name) for r in kept}
     additions = [r for s in readable for r in _lexicon(s, known)]
     additions += [r for s in readable for r in _aliases_net(s, known)]
+    additions += [r for s in readable for r in _stack_net(s, known)]
     profile.requirements = _merge(kept + additions)
     if profile.experience is None:
         # Deterministic fallback: '2 ans d'expérience' anywhere outside benefits.
@@ -479,18 +591,14 @@ def extract_offer(
                 break
     if profile.education is None and collected.qualifications:
         profile.education = collected.qualifications[0]
+    if profile.education:
+        profile.education = _degree_segment(profile.education)
     unique: dict[str, str] = {}
     for constraint in collected.constraints + _constraints(sections):
         if constraint:
             unique.setdefault(norm(constraint), constraint)
     profile.constraints = list(unique.values())
-    profile.responsibilities = [
-        _LEADING_BULLET.sub("", line.text).strip()
-        for s in sections
-        if s.kind == "responsibilities"
-        for line in s.lines
-        if inline_kind(line) != "deliverables"
-    ]
+    profile.responsibilities = _mission_lines(sections)
     profile.deliverables = deliverables(sections)
     profile.sections = [
         OfferSection(

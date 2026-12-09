@@ -43,6 +43,12 @@ Les scores sont pondérés : obligatoire 2, facultative 1, citée 0,5. `lexical_
 `normalized_match` sont calculés séparément ; `mandatory_found / mandatory_total` donne la
 couverture des compétences obligatoires.
 
+**Même périmètre que le score de matching** (7 décembre 2026) : les pourcentages ne
+comptent que les technologies, les domaines et les langues (`scored: true`). Un terme hors
+taxonomie (« catalogue de services ») ou un savoir-être est cherché et affiché « non
+compté », sans entrer dans le pourcentage ni dans le critère « compétences obligatoires ».
+Une technologie « à confirmer » lue sur une image (VLM seul) n'est pas cherchée.
+
 Une compétence plus large ou plus étroite **ne compte pas** : Machine Learning n'est pas
 Deep Learning, TensorFlow n'est pas PyTorch. La proximité entre familles relève du
 recruteur senior, pas d'un filtre ATS.
@@ -95,6 +101,18 @@ tiré d'un faux positif observé :
 - **Mot à majuscule inconnu** : seule une faute d'accent est signalée, car le mot peut être
   une marque.
 - **Abréviations de mois** ignorées (« févr. »).
+- **NLP déterministe FR/EN** (choix de l'utilisateur, 6 décembre 2026), après trois faux
+  positifs signalés sur un vrai CV :
+  - la langue est détectée **pour chaque ligne** (mots outils, puis accents français) ;
+  - un mot écrit avec des accents français n'est jamais « corrigé » en anglais
+    (« observabilité » ↛ observability) ;
+  - morphologie : préfixes (« pretrained » = pre + trained, « preprocessing »,
+    « préentraîné ») et familles de suffixes (« observabilité » ← observable,
+    « scalability » ← scalable) ;
+  - un nom de technologie n'est jamais assemblé à partir d'un mot outil ou d'une lettre
+    seule : « et l’apprentissage » n'est pas « ETL ».
+- **Mots-clés** : les titres de rubriques de compétences (« AI Frameworks: … ») sont lus
+  comme du texte du CV.
 - **Suggestion** : le mot connu le plus fréquent à une modification près, en français ou en
   anglais (« databse » → database). Si les deux langues ne diffèrent que par l'accent, la
   langue du CV décide (« experiance » → « expérience » dans un CV français).
@@ -148,3 +166,11 @@ La réponse contient :
 - `recommendations` et `limits`.
 
 Dépendance : `pyspellchecker==0.8.3` (MIT). Voir ADR-018 et ADR-020.
+
+## Outils qui sont aussi des mots courants (8 décembre 2026)
+
+La recherche d'un mot-clé de l'offre dans le CV ignore la casse. Pour Tableau, Spark, Rust,
+Helm, Flask, Snowflake et Prometheus, une occurrence en minuscules, ou dans « tableau(x) de
+bord », est le mot ordinaire : elle ne compte pas comme « trouvé ». La règle est la même que
+pour l'extraction (`is_common_word_use`, docs/OFFER_EXTRACTION.md).
+

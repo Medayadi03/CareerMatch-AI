@@ -14,6 +14,7 @@ from pydantic import BaseModel, Field
 from app.documents.layout import LayoutLine
 from app.documents.ocr import OcrInfo
 from app.extraction.grounding import norm
+from app.extraction.models import JudgeSummary, judge_summary
 from app.offers.models import OfferCall, OfferExtraction, Requirement
 
 
@@ -60,16 +61,47 @@ class OfferResult(BaseModel):
     warnings: list[str] | None = Field(
         default=None, description="E.g. an image read with a low OCR confidence"
     )
+    skill_judge: JudgeSummary | None = Field(
+        default=None, description="Requirements the judge removed as noise or kept"
+    )
 
 
 def ocr_warnings(info: OcrInfo | None) -> list[str] | None:
     if info is None:
         return None
     warnings: list[str] = []
+    if info.unconfirmed:
+        warnings.append(
+            "Technologie(s) lue(s) par le modèle de vision mais non confirmée(s) par la "
+            "seconde lecture (Tesseract) : "
+            + ", ".join(info.unconfirmed)
+            + ". Elles sont affichées « à confirmer » sans compter dans le score : "
+            "vérifiez qu'elles figurent bien sur la capture."
+        )
+    if info.witness_only:
+        warnings.append(
+            "Technologie(s) lue(s) par Tesseract seulement, absente(s) du texte retenu : "
+            + ", ".join(info.witness_only)
+            + ". Vérifiez la capture ; si elles y figurent, collez l'offre en texte."
+        )
+    if info.vision_error:
+        warnings.append(
+            "Modèle de vision indisponible : image lue par Tesseract seul, moins fiable sur "
+            "une capture floue."
+        )
+    if info.vision_model:
+        # Tesseract's confidence describes the witness text, not the text analysed.
+        return warnings or None
     if info.mean_confidence is not None and info.mean_confidence < 75:
         warnings.append(
             f"Image lue avec une confiance OCR moyenne de {info.mean_confidence:.0f}/100 : "
             "vérifiez le résultat, ou envoyez une capture plus nette."
+        )
+    if info.unverified:
+        warnings.append(
+            "Technologie(s) non reconnue(s), peut-être mal lue(s) sur la capture : "
+            + ", ".join(info.unverified)
+            + ". Elles sont affichées sans compter dans le score : vérifiez l'orthographe."
         )
     if info.low_confidence_lines:
         warnings.append(
@@ -125,6 +157,10 @@ def build_offer_result(extraction: OfferExtraction, offer_id: str, details_url: 
         domains=others("domain"),
         certifications=others("certification"),
         warnings=ocr_warnings(extraction.ocr),
+        skill_judge=judge_summary(
+            extraction.judged_out,
+            [(r.name, r.skill_score) for r in profile.requirements if r.skill_score is not None],
+        ),
     )
 
 

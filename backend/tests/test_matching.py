@@ -118,12 +118,17 @@ def test_each_requirement_gets_its_strongest_cv_evidence() -> None:
     assert report.soft_skills_to_check == ["esprit d'équipe"]  # not scored
     # mandatory: Python 1 + DL .8 + TF .5 + K8s .3 + anglais 1 = 3.6 / 5
     assert (report.mandatory.covered, report.mandatory.total) == (3.6, 5)
-    # requirements: (3*3.6 + 1*(0.6+0) + 0.5*1) / (3*5 + 1*2 + 0.5*1) = 11.9 / 17.5 = 68 %
+    # main domain = Intelligence artificielle: title 'Ingénieur IA' (3) + Deep Learning and
+    # TensorFlow (3 + 3, via Deep Learning -> ML -> IA); those two count x1.5.
+    # requirements: Python 3*1 + DL 4.5*.8 + TF 4.5*.5 + K8s 3*.3 + SQL 1*.6 + Airflow 0
+    # + Docker .5*1 + anglais 3*1 = 13.85 / 20.5 = 68 %
     # domains: Langages 3, Deep Learning 6, DevOps 3.5 practised; databases 1 declared (0.5);
     # data engineering 1 absent -> 13 / 14.5 = 90 %
+    assert report.main_domain == "Intelligence artificielle"
     assert (report.requirement_score, report.domain_alignment) == (68, 90)
-    assert report.score == 72  # 0.8 * 68 + 0.2 * 90
-    assert report.verdict == "bon"
+    # no missions in this offer: (0.65 * 67.6 + 0.25 * 89.7) / 0.9 = 73.7
+    assert report.score == 74
+    assert report.verdict == "bon"  # 55 <= 74 < 75
     assert report.experience.candidate_months == 4  # June-September, overlap merged
     assert report.experience.status == "below"
     domains = {d.domain: d.candidate for d in report.domains}
@@ -292,6 +297,8 @@ def test_match_api_uses_stored_analyses() -> None:
         assert body["skills"]["mandatory"][1] == {
             "skill": "Deep Learning",
             "status": "pratiqué via le domaine",
+            "kind": "domain",
+            "assessed": True,
             "via": ["PyTorch"],
             "evidence": ["« Stagiaire IA » @ Datalab (juin 2025 - août 2025)"],
         }
@@ -301,8 +308,9 @@ def test_match_api_uses_stored_analyses() -> None:
         assert body["review"]["strengths"] == ["Python pratiqué en stage chez Datalab."]
         # Step 10: the ATS screen and the senior signals travel with the review.
         assert body["ats"]["eligibility"] == body["review"]["eligibility"]
-        # Python, Deep Learning, TensorFlow, Kubernetes, anglais, esprit d'équipe
-        assert body["ats"]["mandatory_total"] == 6
+        # Python, Deep Learning, TensorFlow, Kubernetes, anglais; 'esprit d'équipe' is
+        # searched and shown but not counted, as in the match score (2026-12-07)
+        assert body["ats"]["mandatory_total"] == 5
         assert [e["ref"] for e in body["senior"]["entries"]][:1] == ["experience[0]"]
         details = test.get(body["details_url"]).json()
         assert details["ats"]["ats_version"] == "ats-v2"

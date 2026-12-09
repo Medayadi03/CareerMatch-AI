@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { evaluateAts, extractCv, extractOffer, isReady, matchCv, type OfferInput } from './api'
+import { evaluateAts, extractCv, extractOffer, isReady, matchCv, semanticMatch, type OfferInput } from './api'
 import Navbar from './components/Navbar'
 import Coach from './pages/Coach'
 import CvDashboard from './pages/CvDashboard'
@@ -70,15 +70,19 @@ export default function App() {
     try {
       const offer = await extractOffer(input)
       // ATS (0 token) and the senior review (1 local LLM call) run side by side.
-      const [ats, match] = await Promise.allSettled([
+      // The semantic layer (local embeddings, 0 LLM token) runs alongside.
+      const [ats, match, semantic] = await Promise.allSettled([
         evaluateAts(cv.document_id, offer.offer_id),
         matchCv(cv.document_id, offer.offer_id),
+        semanticMatch(cv.document_id, offer.offer_id),
       ])
       setAnalysis({
         offer,
         ats: ats.status === 'fulfilled' ? ats.value : null,
         match: match.status === 'fulfilled' ? match.value : null,
         matchError: match.status === 'rejected' ? message(match.reason) : null,
+        semantic: semantic.status === 'fulfilled' ? semantic.value : null,
+        semanticError: semantic.status === 'rejected' ? message(semantic.reason) : null,
       })
     } catch (error) {
       const text = message(error)
