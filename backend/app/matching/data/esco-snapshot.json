@@ -1,0 +1,513 @@
+{
+ "source": "ESCO (European Skills, Competences, Qualifications and Occupations)",
+ "attribution": "© European Union, ESCO, https://esco.ec.europa.eu — reuse authorised (Commission Decision 2011/833/EU).",
+ "generated": "2026-12-06",
+ "method": "exact label or alternative label match only (no fuzzy link)",
+ "linked": 31,
+ "taxonomy_names": 136,
+ "failed_lookups": [],
+ "concepts": {
+  "Ansible": {
+   "uri": "http://data.europa.eu/esco/skill/6f8a40d6-f9ce-43ec-a72f-d4213a53f3ed",
+   "label_en": "Ansible",
+   "label_fr": "Ansible",
+   "labels_en": [
+    "Ansible"
+   ],
+   "labels_fr": [
+    "Ansible"
+   ]
+  },
+  "C#": {
+   "uri": "http://data.europa.eu/esco/skill/4c016b68-4116-468c-9dc6-42710c239e4a",
+   "label_en": "C#",
+   "label_fr": "C#",
+   "labels_en": [
+    "C#",
+    "C Sharp"
+   ],
+   "labels_fr": [
+    "C#"
+   ]
+  },
+  "C++": {
+   "uri": "http://data.europa.eu/esco/skill/b633eb55-8f1f-4ae6-ab4c-2022ffe2cb7f",
+   "label_en": "C++",
+   "label_fr": "C++",
+   "labels_en": [
+    "C++"
+   ],
+   "labels_fr": [
+    "C++"
+   ]
+  },
+  "CSS": {
+   "uri": "http://data.europa.eu/esco/skill/e5d1f825-60ed-4bdd-872a-e748c387f777",
+   "label_en": "CSS",
+   "label_fr": "CSS",
+   "labels_en": [
+    "CSS",
+    "Cascading Style Sheets"
+   ],
+   "labels_fr": [
+    "CSS"
+   ]
+  },
+  "Cybersécurité": {
+   "uri": "http://data.europa.eu/esco/skill/8088750d-8388-4170-a76f-48354c469c44",
+   "label_en": "cyber security",
+   "label_fr": "cybersécurité",
+   "labels_en": [
+    "cyber security"
+   ],
+   "labels_fr": [
+    "cybersécurité"
+   ]
+  },
+  "Data analysis": {
+   "uri": "http://data.europa.eu/esco/skill/7ee4c2ea-b349-4bd2-81a3-ec31475d4833",
+   "label_en": "statistics",
+   "label_fr": "statistiques",
+   "labels_en": [
+    "use of statistics in performance of work",
+    "data analysis",
+    "data",
+    "stats",
+    "use of data",
+    "use of data in performance of work",
+    "statistical analysis",
+    "use of statistics"
+   ],
+   "labels_fr": []
+  },
+  "ETL": {
+   "uri": "http://data.europa.eu/esco/skill/9d0d89be-bffa-4393-b6f6-8d05bea49051",
+   "label_en": "data extraction, transformation and loading tools",
+   "label_fr": "outils d’extraction de transformation et de chargement",
+   "labels_en": [
+    "data extraction, transformation and loading tools",
+    "ETL",
+    "extract, transform, load"
+   ],
+   "labels_fr": [
+    "outils d’extraction de transformation et de chargement",
+    "datapumping",
+    "processus d’extraction  de transformation et de chargement",
+    "extracto-chargeur",
+    "ETL",
+    "extract  transform  load",
+    "outils d’ETL"
+   ]
+  },
+  "Git": {
+   "uri": "http://data.europa.eu/esco/skill/9d2e926f-53d9-41f5-98f3-19dfaa687f3f",
+   "label_en": "tools for software configuration management",
+   "label_fr": "outils de gestion de configuration logicielle",
+   "labels_en": [
+    "tools for software configuration management",
+    "source control",
+    "tools for software version control",
+    "software tools for version control",
+    "revision control"
+   ],
+   "labels_fr": [
+    "outils de gestion de configuration logicielle",
+    "GCL",
+    "GIT",
+    "outil de gestion de configuration logicielle",
+    "logiciels de gestion de versions",
+    "gestion de versions",
+    "logiciels de gestion de la configuration logicielle"
+   ]
+  },
+  "HTML": {
+   "uri": "http://data.europa.eu/esco/skill/69bbd53f-fbb0-4476-b4b2-ef7844464e28",
+   "label_en": "web programming",
+   "label_fr": "programmation web",
+   "labels_en": [
+    "web programming",
+    "markup programming"
+   ],
+   "labels_fr": [
+    "programmation web",
+    "langage de programmation web",
+    "programmation web côté serveur",
+    "XML",
+    "langages de balisage",
+    "XHTML",
+    "HTML",
+    "programmation web côté client"
+   ]
+  },
+  "Hadoop": {
+   "uri": "http://data.europa.eu/esco/skill/e46291c7-52b9-4174-bd59-178884861038",
+   "label_en": "Hadoop",
+   "label_fr": "Hadoop",
+   "labels_en": [
+    "Hadoop"
+   ],
+   "labels_fr": [
+    "Hadoop"
+   ]
+  },
+  "Java": {
+   "uri": "http://data.europa.eu/esco/skill/19a8293b-8e95-4de3-983f-77484079c389",
+   "label_en": "Java (computer programming)",
+   "label_fr": "Java (programmation informatique)",
+   "labels_en": [
+    "Java (computer programming)",
+    "Javax",
+    "Java Posse"
+   ],
+   "labels_fr": [
+    "Java (programmation informatique)",
+    "Javax",
+    "Java Posse"
+   ]
+  },
+  "JavaScript": {
+   "uri": "http://data.europa.eu/esco/skill/3cd569a2-4f88-4c1e-9995-8dce8c5e51a7",
+   "label_en": "JavaScript",
+   "label_fr": "JavaScript",
+   "labels_en": [
+    "JavaScript",
+    "JavaScript 1.7",
+    "JavaScript 1.6",
+    "Escript",
+    "CSJS",
+    "Live Script",
+    "Server-side JavaScript",
+    "Mocha",
+    "Live script",
+    "Client-side JavaScript",
+    "JavaScripts"
+   ],
+   "labels_fr": [
+    "JavaScript",
+    "JavaScript 1.7",
+    "JavaScript 1.6",
+    "Escript",
+    "CSJS",
+    "Live Script",
+    "Server-side JavaScript",
+    "Mocha",
+    "Live script",
+    "Client-side JavaScript",
+    "JavaScripts"
+   ]
+  },
+  "Jenkins": {
+   "uri": "http://data.europa.eu/esco/skill/f47a1998-0beb-43be-9f46-380aa4d183da",
+   "label_en": "Jenkins (tools for software configuration management)",
+   "label_fr": "Jenkins (outils de gestion de configuration logicielle)",
+   "labels_en": [
+    "Jenkins (tools for software configuration management)",
+    "Jenkins CI",
+    "Jenkins Continuous Integration server"
+   ],
+   "labels_fr": [
+    "Jenkins (outils de gestion de configuration logicielle)"
+   ]
+  },
+  "Machine Learning": {
+   "uri": "http://data.europa.eu/esco/skill/a4d336a6-9ffd-402a-91cc-f359716ba4e0",
+   "label_en": "ML (computer programming)",
+   "label_fr": "ML (programmation informatique)",
+   "labels_en": [
+    "ML (computer programming)"
+   ],
+   "labels_fr": [
+    "ML (programmation informatique)"
+   ]
+  },
+  "Metasploit": {
+   "uri": "http://data.europa.eu/esco/skill/50597e96-9b6a-4736-ac79-dd80f36c0269",
+   "label_en": "Metasploit",
+   "label_fr": "Metasploit",
+   "labels_en": [
+    "Metasploit"
+   ],
+   "labels_fr": [
+    "Metasploit"
+   ]
+  },
+  "MySQL": {
+   "uri": "http://data.europa.eu/esco/skill/4da171e5-779c-4983-a76f-91c16751e99f",
+   "label_en": "MySQL",
+   "label_fr": "MySQL",
+   "labels_en": [
+    "MySQL",
+    "MySQL Embedded (OEM/ISV)",
+    "MySQL Enterprise Edition",
+    "MySQL Cluster CGE",
+    "MySQL Standard Edition",
+    "MySQL Classic Edition"
+   ],
+   "labels_fr": [
+    "MySQL"
+   ]
+  },
+  "NLP": {
+   "uri": "http://data.europa.eu/esco/skill/fff0e2cd-d0bd-4b02-9daf-158b79d9688a",
+   "label_en": "natural language processing",
+   "label_fr": "traitement automatique du langage naturel",
+   "labels_en": [
+    "natural language processing",
+    "NLP"
+   ],
+   "labels_fr": [
+    "traitement automatique du langage naturel",
+    "ingénierie linguistique",
+    "génie linguistique",
+    "NLP",
+    "ingénierie des langues",
+    "TALN",
+    "traitement automatique des langages naturels",
+    "linguistique computationnelle",
+    "TAL",
+    "traitement automatique de la langue naturelle"
+   ]
+  },
+  "Oracle": {
+   "uri": "http://data.europa.eu/esco/skill/ab1e97ed-2319-4293-a8b7-072d2648822f",
+   "label_en": "database management systems",
+   "label_fr": "systèmes de gestion de base de données",
+   "labels_en": [
+    "database management systems",
+    "DBMS",
+    "DB engines",
+    "SQL",
+    "database systems"
+   ],
+   "labels_fr": [
+    "systèmes de gestion de base de données",
+    "SGBD",
+    "moteurs de base de données",
+    "logiciels de gestion de base de données",
+    "systèmes de base de données",
+    "Microsoft SQL Server",
+    "MySQL",
+    "Oracle"
+   ]
+  },
+  "PHP": {
+   "uri": "http://data.europa.eu/esco/skill/4350c38d-0fe9-4ca7-bab9-40ed7f72b04f",
+   "label_en": "PHP",
+   "label_fr": "PHP",
+   "labels_en": [
+    "PHP",
+    "PHP-FPM",
+    "Phtml",
+    "ElePHPant",
+    "Php 5.0",
+    "PHP5-FPM",
+    "Php 4",
+    "Php 6.0",
+    "Php 5.1",
+    "Php 5.2",
+    "Php 5.3",
+    "Php 5.4",
+    "Php5",
+    "PHP7",
+    "Php6"
+   ],
+   "labels_fr": [
+    "PHP",
+    "PHP-FPM",
+    "Phtml",
+    "ElePHPant",
+    "Php 5.0",
+    "PHP5-FPM",
+    "Php 4",
+    "Php 6.0",
+    "Php 5.1",
+    "Php 5.2",
+    "Php 5.3",
+    "Php 5.4",
+    "Php5",
+    "PHP7",
+    "Php6"
+   ]
+  },
+  "PostgreSQL": {
+   "uri": "http://data.europa.eu/esco/skill/a8d07b5a-c1a1-42c6-9d53-db9c7a2ca996",
+   "label_en": "PostgreSQL",
+   "label_fr": "PostgreSQL",
+   "labels_en": [
+    "PostgreSQL",
+    "Postgres"
+   ],
+   "labels_fr": [
+    "PostgreSQL"
+   ]
+  },
+  "Python": {
+   "uri": "http://data.europa.eu/esco/skill/ccd0a1d9-afda-43d9-b901-96344886e14d",
+   "label_en": "Python (computer programming)",
+   "label_fr": "Python (programmation informatique)",
+   "labels_en": [
+    "Python (computer programming)",
+    "Python3000",
+    "Python prog",
+    "Python2",
+    "Python 3k",
+    "Py3K",
+    "Python3",
+    "Pyston"
+   ],
+   "labels_fr": [
+    "Python (programmation informatique)",
+    "Python3000",
+    "Python prog",
+    "Python2",
+    "Python 3k",
+    "Py3K",
+    "Python3",
+    "Pyston"
+   ]
+  },
+  "R": {
+   "uri": "http://data.europa.eu/esco/skill/51586df8-1c46-4b47-8583-773cb63bf00b",
+   "label_en": "R",
+   "label_fr": "R",
+   "labels_en": [
+    "R"
+   ],
+   "labels_fr": [
+    "R"
+   ]
+  },
+  "SQL": {
+   "uri": "http://data.europa.eu/esco/skill/598de5b0-5b58-4ea7-8058-a4bc4d18c742",
+   "label_en": "SQL",
+   "label_fr": "SQL",
+   "labels_en": [
+    "SQL",
+    "Informix 4GL/SQL",
+    "SEQUEL",
+    "Subquery"
+   ],
+   "labels_fr": [
+    "SQL",
+    "Informix 4GL/SQL",
+    "SEQUEL",
+    "Subquery"
+   ]
+  },
+  "SQL Server": {
+   "uri": "http://data.europa.eu/esco/skill/c062bab3-3ea0-4291-9220-a2d8fef4bead",
+   "label_en": "SQL Server",
+   "label_fr": "SQL Server",
+   "labels_en": [
+    "SQL Server",
+    "SQL Server Enterprise Edition",
+    "Microsoft SQL Server Compact",
+    "Microsoft SQL Server",
+    "SQL Server Workgroup Edition",
+    "SQL Server 2005",
+    "SQL Server 2014",
+    "SQL Server Standard Edition",
+    "SQL Server 2012",
+    "SQL Server Web Edition",
+    "Azure SQL Database",
+    "SQL Server 2008",
+    "SQL Server Express Edition",
+    "SQL Server Developer Edition",
+    "MS SQL Server"
+   ],
+   "labels_fr": [
+    "SQL Server"
+   ]
+  },
+  "Scala": {
+   "uri": "http://data.europa.eu/esco/skill/ffddfc7c-a9dd-449f-9e96-882dc447c8b6",
+   "label_en": "Scala",
+   "label_fr": "Scala",
+   "labels_en": [
+    "Scala"
+   ],
+   "labels_fr": [
+    "Scala"
+   ]
+  },
+  "Spark": {
+   "uri": "http://data.europa.eu/esco/skill/af7ae54f-4649-4c16-87c7-59ba41d4d57f",
+   "label_en": "SPARK",
+   "label_fr": "SPARK",
+   "labels_en": [
+    "SPARK"
+   ],
+   "labels_fr": [
+    "SPARK"
+   ]
+  },
+  "Statistics": {
+   "uri": "http://data.europa.eu/esco/skill/7ee4c2ea-b349-4bd2-81a3-ec31475d4833",
+   "label_en": "statistics",
+   "label_fr": "statistiques",
+   "labels_en": [
+    "statistics",
+    "use of statistics in performance of work",
+    "data",
+    "stats",
+    "use of data",
+    "use of data in performance of work",
+    "statistical analysis",
+    "use of statistics"
+   ],
+   "labels_fr": [
+    "statistiques"
+   ]
+  },
+  "Transformers": {
+   "uri": "http://data.europa.eu/esco/skill/f0ab5d57-4be7-411b-afce-b4a76a142302",
+   "label_en": "electrical machines",
+   "label_fr": "machines électriques",
+   "labels_en": [
+    "electrical machines",
+    "electrical apparatus",
+    "electric-generating machines",
+    "transformers",
+    "generators",
+    "machines for electricity",
+    "motors"
+   ],
+   "labels_fr": [
+    "machines électriques"
+   ]
+  },
+  "TypeScript": {
+   "uri": "http://data.europa.eu/esco/skill/867137fb-ff1b-4ca3-99f3-cb6969aa2c68",
+   "label_en": "TypeScript",
+   "label_fr": "TypeScript",
+   "labels_en": [
+    "TypeScript"
+   ],
+   "labels_fr": [
+    "TypeScript"
+   ]
+  },
+  "Wireshark": {
+   "uri": "http://data.europa.eu/esco/skill/8fa510d0-a8a6-4932-a361-00f8442cfe23",
+   "label_en": "Wireshark",
+   "label_fr": "Wireshark",
+   "labels_en": [
+    "Wireshark"
+   ],
+   "labels_fr": [
+    "Wireshark"
+   ]
+  },
+  "WordPress": {
+   "uri": "http://data.europa.eu/esco/skill/6d289e8b-2cc1-4eda-ab1f-ad1090ef98f0",
+   "label_en": "WordPress",
+   "label_fr": "WordPress",
+   "labels_en": [
+    "WordPress"
+   ],
+   "labels_fr": [
+    "WordPress"
+   ]
+  }
+ }
+}
