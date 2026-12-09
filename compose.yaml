@@ -23,6 +23,9 @@ services:
       REDIS_URL: redis://redis:6379/0
       CACHE_TTL_SECONDS: ${CACHE_TTL_SECONDS:-3600}
       CACHE_DISK_DIR: /var/cache/careermatch
+      # langgraph pulls langchain-core/langsmith: no trace ever leaves the machine.
+      LANGSMITH_TRACING: "false"
+      LANGCHAIN_TRACING_V2: "false"
     volumes: ["cache_data:/var/cache/careermatch"]
     ports:
       - "127.0.0.1:${BACKEND_PORT:-8000}:8000"

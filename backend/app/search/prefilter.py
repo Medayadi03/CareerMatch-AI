@@ -1,0 +1,48 @@
+"""Quick ranking before the LLM: 0 token, explainable, a few ms for 30 offers.
+
+score = 2 x (query wording found in the offer) + CV skills named in the offer text
+        (practised in an experience/project = 1, only listed = 0.5).
+Query wordings: the term, its taxonomy/ESCO spellings and, for a field ('IA'), the tools of
+that field (same expansion as the semantic search). A whole word, case and accents ignored.
+It only decides which offers get the full analysis; it is never shown as a match score.
+"""
+
+import re
+
+from app.extraction.grounding import norm
+from app.extraction.models import CandidateProfile
+from app.matching.matcher import index_cv
+from app.search.models import Prefiltered, SourceOffer
+from app.semantic.engine import expansions, field_members
+
+QUERY_WEIGHT = 2.0
+LEVEL_CREDIT = {"used": 1.0, "certified": 0.5, "listed": 0.5, "learning": 0.25}
+
+
+def query_wordings(query: str) -> list[str]:
+    return list(dict.fromkeys([*expansions(query), *field_members(query)]))
+
+
+def _present(term: str, text: str) -> bool:
+    key = norm(term)
+    return bool(key) and re.search(rf"(?<![\w+#]){re.escape(key)}(?![\w+#])", text) is not None
+
+
+def prefilter(offers: list[SourceOffer], query: str, cv: CandidateProfile) -> list[Prefiltered]:
+    wordings = query_wordings(query)
+    practices = index_cv(cv)
+    ranked: list[Prefiltered] = []
+    for offer in offers:
+        text = norm(offer.text)
+        terms = [w for w in wordings if _present(w, text)]
+        skills = [p for p in practices.values() if _present(p.name, text)]
+        score = QUERY_WEIGHT * bool(terms) + sum(LEVEL_CREDIT[p.level] for p in skills)
+        ranked.append(
+            Prefiltered(
+                offer=offer,
+                score=round(score, 2),
+                query_terms=terms[:5],
+                cv_skills=[p.name for p in skills][:12],
+            )
+        )
+    return sorted(ranked, key=lambda r: -r.score)

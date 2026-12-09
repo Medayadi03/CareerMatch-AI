@@ -52,6 +52,10 @@ class Settings(BaseSettings):
     # Skill judge (app/matching/skill_judge.py): reranks and filters extracted terms
     # outside the taxonomy, with bge-m3 vectors. False = taxonomy rules alone.
     skill_judge_enabled: bool = True
+    # Internship search agent (app/search): offers analysed in detail per search (user's
+    # choice 2026-12-09: 10) and the pfebooks.com feed timeout.
+    search_analyse_top: int = Field(default=10, ge=1, le=20)
+    pfebooks_timeout_seconds: float = Field(default=20, gt=0, le=60)
     # Built student site (frontend/dist), served on / by the same container. Absent folder
     # (tests, local backend without a build): the API runs alone.
     web_dir: str | None = "/app/web"

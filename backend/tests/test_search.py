@@ -1,0 +1,246 @@
+"""Internship search agent: feed parsing, quick ranking, LangGraph run (no network)."""
+
+import json
+from typing import Any
+
+from fastapi.testclient import TestClient
+
+from app.core.config import Settings
+from app.extraction.models import CandidateProfile, Entry, Skill
+from app.llm.gateway import LlmGateway
+from app.llm.routing import CascadeRouter
+from app.llm.types import Completion, CompletionRequest
+from app.main import create_app
+from app.search.agent import PROFILE_FETCH, build_graph, run_search, stream_search
+from app.search.linkedin import search_link
+from app.search.models import SourceOffer
+from app.search.pfebooks import (
+    PfeBooks,
+    SourceError,
+    feed_url,
+    html_to_text,
+    parse_feed,
+    parse_logo,
+)
+from app.search.prefilter import prefilter
+
+FEED = """<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/"
+     xmlns:job_listing="https://pfebooks.com"><channel>
+<item><title>Stage Data &amp; IA</title>
+<link>https://pfebooks.com/stages/stage-data-ia-exemple-tunis/</link>
+<pubDate>Fri, 20 Nov 2026 17:15:09 +0000</pubDate>
+<content:encoded><![CDATA[<p>Societe Exemple propose un PFE.</p><h3>Missions</h3>
+<ul><li>Construire un pipeline avec Python et FastAPI</li></ul>
+<h3>Profil recherche</h3><ul><li>Python, Docker</li></ul>]]></content:encoded>
+<job_listing:location>Tunis, Tunisie</job_listing:location>
+<job_listing:job_type>PFE, Hybride</job_listing:job_type>
+<job_listing:job_category>Informatique, IA &amp;amp; Donnees</job_listing:job_category>
+<job_listing:company>Societe Exemple</job_listing:company></item>
+<item><title>Ailleurs</title><link>https://example.com/other</link>
+<content:encoded><![CDATA[<p>hors site</p>]]></content:encoded></item>
+</channel></rss>"""
+
+
+def test_feed_items_become_offers_with_readable_text() -> None:
+    (offer,) = parse_feed(FEED.encode(), 20_000)  # the foreign link is dropped
+    assert offer.title == "Stage Data & IA" and offer.company == "Societe Exemple"
+    assert offer.category == "Informatique, IA & Donnees"
+    assert offer.types == ["PFE", "Hybride"] and offer.location == "Tunis, Tunisie"
+    assert "Missions\n- Construire un pipeline avec Python et FastAPI" in offer.text
+    assert offer.text.startswith("Stage Data & IA\nEntreprise : Societe Exemple")
+    assert html_to_text("<ul><li>a</li><li>b</li></ul>") == "- a\n- b"
+
+
+def test_only_the_query_and_place_are_sent() -> None:
+    url = feed_url("python & ia", "Tunisie", 30)
+    assert url.startswith("https://pfebooks.com/?feed=job_feed&search_keywords=python+%26+ia")
+    assert "search_location=Tunisie" in url and "posts_per_page=30" in url
+
+
+def test_linkedin_is_a_link_never_a_read() -> None:
+    link = search_link("Python", "Tunisie")
+    assert link.url.startswith("https://www.linkedin.com/jobs/search/?keywords=stage+Python")
+    assert "f_E=1" in link.url and "ne lit pas LinkedIn" in link.note
+
+
+def cv() -> CandidateProfile:
+    return CandidateProfile(
+        document_sha256="0" * 64,
+        projects=[
+            Entry(
+                kind="projects",
+                title="API",
+                highlights=["API FastAPI conteneurisée avec Docker"],
+                technologies=["Python", "FastAPI", "Docker"],
+                evidence=["p1-l5"],
+            )  # fmt: skip
+        ],
+        skills=[Skill(name="Python", evidence=["p1-l9"])],
+    )
+
+
+def offer(title: str, body: str) -> SourceOffer:
+    return SourceOffer(
+        source="pfebooks", url=f"https://pfebooks.com/stages/{title}/", title=title,
+        text=f"{title}\nCompétences requises\n{body}",
+    )  # fmt: skip
+
+
+OFFERS = [
+    offer("comptable", "- Comptabilité générale\n- Excel"),
+    offer("backend", "- Python\n- FastAPI\n- Docker"),
+    offer("data", "- Python\n- Spark"),
+]
+
+
+def test_quick_ranking_uses_query_and_cv_skills() -> None:
+    ranked = prefilter(OFFERS, "Python", cv())
+    assert [r.offer.title for r in ranked] == ["backend", "data", "comptable"]
+    assert ranked[0].query_terms and set(ranked[0].cv_skills) >= {"FastAPI", "Docker"}
+    assert ranked[-1].score == 0
+
+
+class FakeSource(PfeBooks):
+    def __init__(self, offers: list[SourceOffer], fail: bool = False) -> None:
+        super().__init__()
+        self.offers, self.fail, self.calls = offers, fail, 0
+        self.requests: list[tuple[str, int]] = []
+        self.logo_pages: list[str] = []
+
+    def search(
+        self, keywords: str, location: str, count: int = 30
+    ) -> tuple[list[SourceOffer], bool]:
+        self.calls += 1
+        self.requests.append((keywords, count))
+        if self.fail:
+            raise SourceError("pfebooks_unreachable_or_timeout")
+        return self.offers, False
+
+    def logo(self, offer_url: str) -> str | None:  # no network in tests
+        self.logo_pages.append(offer_url)
+        return (
+            "https://pfebooks.com/wp-content/uploads/2026/12/backend-logo.png"
+            if "backend" in offer_url
+            else None
+        )
+
+
+class Model:
+    """Extraction drafts read from the offer text itself: every '- X' line is a skill."""
+
+    name = "fake"
+
+    def complete(self, request: CompletionRequest) -> Completion:
+        content = request.messages[1].content
+        if content.startswith("TASK: header"):
+            keys = ("title", "company", "location", "contract_type", "duration", "work_mode",
+                    "experience", "education")  # fmt: skip
+            return Completion(content=json.dumps(dict.fromkeys(keys)))
+        names = [line[2:].strip() for line in content.splitlines() if line.startswith("- ")]
+        items = [{"name": n, "category": "technical", "strength": "mandatory"} for n in names]
+        return Completion(content=json.dumps({"items": items}))
+
+
+def router() -> CascadeRouter:
+    return CascadeRouter([LlmGateway(Model(), "fake")])
+
+
+def test_agent_analyses_the_top_offers_and_ranks_them_by_score() -> None:
+    result = run_search(cv(), "Python", "Tunisie", FakeSource(OFFERS), router(), None, 2)
+    assert [s.node for s in result.steps] == [
+        "plan", "search", "prefilter", "analyse", "analyse", "rank",
+    ]  # fmt: skip
+    assert result.found == 3 and result.analysed == 2
+    first, second, third = result.hits
+    assert first.offer.title == "backend" and first.analysis is not None
+    assert first.analysis.score is not None and first.analysis.mandatory == "3/3"
+    assert second.offer.title == "data" and second.analysis is not None
+    assert "Spark" in second.analysis.gaps
+    assert third.analysis is None  # beyond the analysed top N (and no query word)
+    assert result.linkedin.url.startswith("https://www.linkedin.com/")
+
+
+def test_source_down_gives_an_explained_empty_result() -> None:
+    source = FakeSource([], fail=True)
+    result = run_search(cv(), "Python", "Tunisie", source, router(), None, 2)
+    assert result.hits == [] and "indisponible" in result.steps[1].detail
+    assert source.calls == 1
+
+
+def test_graph_compiles_with_the_expected_nodes() -> None:
+    graph: Any = build_graph(cv(), FakeSource(OFFERS), router(), None)
+    assert {"plan", "search", "prefilter", "analyse", "rank"} <= set(graph.get_graph().nodes)
+
+
+def test_api_needs_an_analysed_cv() -> None:
+    with TestClient(create_app(Settings(web_dir=None))) as client:
+        response = client.post(
+            "/api/v1/search/internships", json={"cv_id": "absent", "query": "Python"}
+        )
+        assert response.status_code == 404
+        assert response.json()["detail"]["code"] == "unknown_cv"
+
+
+def page(organisation: str) -> str:
+    """A synthetic offer page with Yoast-like and JobPosting JSON-LD blocks."""
+    return (
+        '<script type="application/ld+json" class="yoast-schema-graph">{"@graph": [{"@type":'
+        ' "Organization", "logo": {"url": "https://pfebooks.com/wp-content/uploads/pfebooks_logo.png"}}]}'
+        '</script><script type="application/ld+json">{"@type": "JobPosting", '
+        f'"hiringOrganization": {organisation}}}</script>'
+    )
+
+
+def test_company_logo_comes_from_the_job_posting_never_the_site() -> None:
+    logo = "https://pfebooks.com/wp-content/uploads/2026/11/exemple-logo.jpeg"
+    assert parse_logo(page(f'{{"name": "Exemple", "logo": "{logo}"}}')) == logo
+    assert parse_logo(page(f'{{"logo": {{"url": "{logo}"}}}}')) == logo
+    site = "https://pfebooks.com/wp-content/uploads/2026/11/pfebooks_logo_rgb.png"
+    assert parse_logo(page(f'{{"logo": "{site}"}}')) is None  # the site's own logo
+    assert parse_logo(page('{"logo": "https://tracker.example/pixel.png"}')) is None
+    assert parse_logo(page('{"logo": "https://pfebooks.com/wp-content/uploads/x.php"}')) is None
+    assert parse_logo('<script type="application/ld+json">{broken</script>') is None
+    assert PfeBooks().logo("https://example.com/not-an-offer/") is None  # no request
+
+
+def test_logos_are_read_for_the_analysed_offers_only() -> None:
+    source = FakeSource(OFFERS)
+    result = run_search(cv(), "Python", "Tunisie", source, router(), None, 2)
+    assert len(source.logo_pages) == 2  # the 2 analysed offers, not the third
+    backend = next(h for h in result.hits if h.offer.title == "backend")
+    assert backend.offer.logo and backend.offer.logo.endswith("backend-logo.png")
+    assert all(h.offer.logo is None for h in result.hits if h.offer.title != "backend")
+
+
+def test_spontaneous_search_ranks_the_latest_offers_by_cv_skills() -> None:
+    source = FakeSource(OFFERS)
+    result = run_search(cv(), None, "Tunisie", source, router(), None, 2)
+    assert source.requests == [("", PROFILE_FETCH)]  # no keyword: latest offers, one request
+    assert result.mode == "profile" and result.query == "" and result.expanded == []
+    assert result.hits[0].offer.title == "backend" and not result.hits[0].query_terms
+    assert result.hits[-1].analysis is None  # 'comptable' names no CV skill: not analysed
+    assert "keywords=stage&" in result.linkedin.url
+
+
+def test_stream_announces_candidates_then_each_analysis_then_the_result() -> None:
+    events = list(stream_search(cv(), "Python", "Tunisie", FakeSource(OFFERS), router(), None, 2))
+    kinds = [e["type"] for e in events if e["type"] != "step"]
+    assert kinds == ["candidates", "analysed", "analysed", "done"]
+    candidates = next(e for e in events if e["type"] == "candidates")
+    assert candidates["found"] == 3 and len(candidates["queued"]) == 2
+    assert all(hit["analysis"] is None for hit in candidates["hits"])
+    first = next(e for e in events if e["type"] == "analysed")
+    assert first["url"] == candidates["queued"][0] and first["analysis"]["score"] is not None
+    assert sum(e["type"] == "step" for e in events) == 6
+    assert events[-1]["result"].analysed == 2
+
+
+def test_stream_api_needs_an_analysed_cv() -> None:
+    with TestClient(create_app(Settings(web_dir=None))) as client:
+        response = client.post("/api/v1/search/internships/stream", json={"cv_id": "absent"})
+        assert response.status_code == 404
+        short = client.post(
+            "/api/v1/search/internships/stream", json={"cv_id": "absent", "query": "x"}
+        )
+        assert short.status_code == 422  # a query, when given, has 2 characters at least

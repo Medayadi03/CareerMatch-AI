@@ -13,6 +13,7 @@ from app.api.health import router
 from app.api.match import MatchAnalysis
 from app.api.match import router as match_router
 from app.api.offers import router as offers_router
+from app.api.search import router as search_router
 from app.api.semantic import router as semantic_router
 from app.cache import backends_from_settings
 from app.core.config import Settings
@@ -25,6 +26,7 @@ from app.llm.routing import router_from_settings
 from app.matching.skill_judge import SkillJudge, load_weights
 from app.matching.taxonomy import is_known_name
 from app.offers.models import OfferExtraction
+from app.search.pfebooks import PfeBooks
 from app.semantic.embeddings import OllamaEmbedder
 from app.web import SiteFiles
 
@@ -65,6 +67,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     application.state.skill_judge = (
         SkillJudge(application.state.embedder, weights) if weights is not None else None
     )
+    application.state.pfebooks = PfeBooks(
+        settings.pfebooks_timeout_seconds,
+        cache=caches.cache("src:pfebooks:v1", 64),  # memory + Redis 1 h, never disk
+        max_characters=settings.offer_max_characters,
+    )
     application.state.vision = (
         OllamaVision(settings.ollama_url, settings.vision_model, settings.vision_timeout_seconds)
         if settings.vision_model
@@ -99,6 +106,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     application.include_router(match_router)
     application.include_router(ats_router)
     application.include_router(semantic_router)
+    application.include_router(search_router)
     if settings.web_dir and Path(settings.web_dir).is_dir():
         # Mounted last: every /api route above keeps priority. Same origin, no CORS needed.
         application.mount("/", SiteFiles(directory=settings.web_dir, html=True), name="web")
