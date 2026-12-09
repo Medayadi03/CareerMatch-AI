@@ -1,5 +1,46 @@
 # État réel — mise à jour du 9 décembre 2026
 
+## Recherche de stage (agent LangGraph) — 9 décembre 2026
+
+- **Implémenté** (ADR-035, docs/INTERNSHIP_SEARCH.md) :
+  - `app/search/` (modèles, source PFE Books RSS, lien LinkedIn, préfiltre, graphe) ;
+  - `POST /api/v1/search/internships` ;
+  - page « Trouver des offres » : barre de recherche, suggestions du CV, résultats notés,
+    bouton « Analyser en détail » vers CV × Offre, carte LinkedIn, étapes et limites ;
+  - dépendances `langgraph==1.3.0` et `redis==8.2.0` (verrouillées) ;
+  - traçage LangSmith désactivé.
+- **Mesuré** (recherche réelle « Python », Tunisie, CV synthétique, navigateur headless) :
+  - 30 offres lues en 2,6 s (1 requête), 10 analysées ;
+  - durée totale 162 s, analyse 7 à 29 s par offre ;
+  - scores de 10 à 46 ;
+  - « Analyser en détail » ouvre la page CV × Offre en 20 s ; même score (46) ;
+  - aucune erreur console.
+- **Résultats conservés** (`useInternshipSearch`, état tenu par `App`, mémoire seulement) :
+  les offres restent après « Analyser en détail » et le retour à la page. Elles sont
+  remplacées par une nouvelle recherche et masquées si un autre CV est analysé. Vérifié dans
+  le navigateur : 30 offres et la requête toujours affichées au retour. Seconde recherche
+  identique en 26 s au lieu de 162 s (flux et analyses d'offres en cache).
+- **Logos, recherche spontanée, affichage progressif, nouvelle présentation** :
+  - **implémenté** : endpoint `/internships/stream` (NDJSON), `parse_logo` (JSON-LD),
+    mode profil ; page avec anneaux de score, barres de couverture, indicateurs, filtres,
+    file d'analyse en direct ;
+  - **correction** : classes `.hit` renommées en `.job`. Elles entraient en conflit avec
+    les cartes sémantiques de la page Offre ;
+  - **mesuré** (recherche spontanée réelle, CV synthétique, navigateur headless) :
+    - lancée seule à l'ouverture de la page ;
+    - 50 offres, premier score à environ 30 s, 10 analysées en 174 s ;
+    - 10 logos d'entreprise sur 10 analysées, 40 monogrammes ;
+    - 15 s en relançant avec le cache ;
+    - aucune erreur console ;
+  - **vérifié** : Ruff, mypy, pytest (344 réussis, 1 ignoré), TypeScript, ESLint ;
+  - **scraping LinkedIn** : refusé (ADR-035).
+- **Limites observées** : les variantes de la requête viennent des alias ESCO et sont
+  parfois bruitées (« Python3000 », « Pyston »). Elles ne servent qu'au tri rapide. La durée
+  dépend du LLM local.
+- **Vérifié** : Ruff, mypy (89 fichiers), pytest (339 réussis, 1 ignoré), TypeScript, ESLint.
+- **Planifié / optionnel** : autres sources autorisées, analyse parallèle, historique (hors
+  périmètre).
+
 ## Missions de l'offre retirées du score — 9 décembre 2026
 
 - **Implémenté** (ADR-034) :

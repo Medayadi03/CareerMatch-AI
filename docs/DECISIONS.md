@@ -1,5 +1,44 @@
 # Décisions d'architecture
 
+## ADR-035 — Agent de recherche de stage : LangGraph, PFE Books (RSS), LinkedIn en lien (9 décembre 2026)
+
+**Demande** : rechercher un stage par technologie ou domaine (Tunisie par défaut) et classer
+les offres comme la page CV × Offre.
+
+**Choix de l'utilisateur** : LinkedIn en lien et import manuel ; PFE Books en lecture polie
+limitée ; 10 offres analysées ; LangGraph seul.
+
+**Décision** :
+- un graphe LangGraph dans le monolithe (`app/search/`), aucun nouveau service :
+  `plan → search → prefilter → analyse (boucle) → rank` ;
+- `analyse` réutilise l'extraction d'offre, le juge et le matching existants : pas de
+  second score ;
+- PFE Books : flux RSS public seulement. `robots.txt` l'autorise. 1 req/s, cache Redis 1 h,
+  aucune donnée du CV envoyée, lien d'origine toujours affiché, offres non republiées ;
+- LinkedIn : un lien de recherche prérempli, sans lecture automatique (AGENTS.md) ;
+- `langgraph` installe `langchain-core` et `langsmith` : le traçage est désactivé dans
+  compose ;
+- une recherche à la fois (429), car le LLM local est partagé.
+
+**Alternatives écartées** :
+- scraping des pages HTML de PFE Books : le flux suffit et il est prévu pour les programmes ;
+- LangChain (chaînes, modèles) : le passage LLM existe déjà (gateway Ollama) ;
+- analyse parallèle : la mémoire GPU est limitée.
+
+Détails : docs/INTERNSHIP_SEARCH.md.
+
+**Complément du 9 décembre (soir)** :
+- **Logos** : JSON-LD JobPosting de la page de chaque offre analysée (10 pages au plus,
+  1 req/s, cache 1 h). Le logo du site est exclu ; sinon un monogramme s'affiche.
+- **Recherche spontanée** : sans requête, les 50 dernières offres du lieu sont triées par
+  les compétences du CV.
+- **Affichage progressif** en NDJSON : `graph.stream(stream_mode="updates")`.
+- **Point d'accès AJAX interne** de pfebooks.com : non utilisé.
+- **Scraping LinkedIn**, demandé par l'utilisateur : refusé. Les conditions d'utilisation
+  de LinkedIn l'interdisent, AGENTS.md aussi (« Aucun scraping LinkedIn non autorisé »). Le
+  risque juridique et le bannissement de compte sont réels. On garde le lien et l'import
+  manuel (texte, PDF, capture).
+
 ## ADR-034 — Missions de l'offre retirées du score (9 décembre 2026)
 
 **Décision de l'utilisateur** : la section « Objectifs de l'offre retrouvés dans vos
