@@ -1,5 +1,21 @@
 # État réel — mise à jour du 10 décembre 2026
 
+## Serveur MCP — 10 décembre 2026 (non commité)
+
+- **Implémenté** (ADR-040, docs/MCP.md) :
+  - `app/mcp_server.py` : 3 outils, 1 ressource, 1 prompt, progression ;
+  - `GET /api/v1/search/interests/{id}` ;
+  - identifiant du CV affiché sur « Mon CV » ;
+  - dépendance `mcp==2.3.0`.
+- **Mesuré** :
+  - client stdio réel vers le conteneur : connexion en 2,3 s (protocole 2026-07-28) ;
+  - `chercher_stages` (3 offres) en 28,5 s, 153 offres, 4 notifications de progression ;
+  - échange JSON-RPC brut en version 2025-06-18 accepté.
+- **Corrigé** : `docker compose exec` échoue avec l'environnement minimal du SDK ;
+  remplacé par `docker exec -i`.
+- **Non fait** : aucun host IA branché (choix cloud/local laissé au candidat) ; transport
+  HTTP ; outils d'écriture.
+
 ## Candidatures et seconde source keejob.com — 10 décembre 2026 (non commité)
 
 - **Implémenté** (ADR-039) :

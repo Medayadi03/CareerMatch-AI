@@ -90,7 +90,7 @@ Le projet utilise un **monorepo modulaire**, avec un frontend et un backend. Les
 | Qualité | Pytest, Ruff, mypy, ESLint, TypeScript | Tests et vérifications statiques |
 | Environnement | uv, npm, Docker Compose, GitHub Actions | Dépendances verrouillées, environnement local et workflow CI configuré |
 
-**À venir :** LangGraph pour l’orchestration, MCP pour les outils externes, ESCO pour la normalisation et un moteur de recherche hybride pour retrouver les preuves. Aucun appel LLM n’est nécessaire au parsing actuel.
+**MCP :** serveur `app.mcp_server` (outils de recherche de stage pour un assistant IA, transport stdio) ; voir [docs/MCP.md](docs/MCP.md). Aucun appel LLM n’est nécessaire au parsing actuel.
 
 ## Principes de conception
 
@@ -182,6 +182,7 @@ scripts/          Vérification locale identique à la CI (check.ps1)
 - [Architecture](docs/ARCHITECTURE.md) et [décisions techniques](docs/DECISIONS.md)
 - [Roadmap](docs/ROADMAP.md) et [état détaillé de l’avancement](docs/PROGRESS.md)
 - [Stack technique](docs/TECH_STACK.md) et [stratégie d’évaluation](docs/EVALUATION.md)
+- [Serveur MCP](docs/MCP.md) (protocole, architecture, outils, sécurité, branchement d’un assistant)
 - [Agent de recherche de stage](docs/INTERNSHIP_SEARCH.md) (PFE Books RSS, lecture du CV, nombre d’offres au choix, import LinkedIn en un clic, LangGraph)
 - [Juge de compétences](docs/SKILL_JUDGE.md), [cache multi-niveaux](docs/CACHE.md) et [matching sémantique / retrieval](docs/SEMANTIC_MATCHING.md)
 

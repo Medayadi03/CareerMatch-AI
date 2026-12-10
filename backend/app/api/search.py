@@ -30,6 +30,7 @@ from app.search.models import (
     SearchResponse,
 )
 from app.search.pfebooks import ALLOWED_PAGE as PFEBOOKS_PAGES
+from app.search.profile import CvInterests, read_cv
 
 router = APIRouter(prefix="/api/v1/search", tags=["search"])
 _running = asyncio.Lock()
@@ -168,3 +169,18 @@ async def analyse_offer(
         logo = await run_in_threadpool(state.pfebooks.logo, offer.url)
     response.headers["Cache-Control"] = "no-store"
     return AnalysedOffer(analysis=verdict, logo=logo)
+
+
+@router.get(
+    "/interests/{cv_id}",
+    response_model=CvInterests,
+    summary="Ce que l'agent retient du CV pour chercher (domaines, compétences, mots-clés)",
+    description=(
+        "Lecture déterministe du CV (sans LLM). Ni identité, ni contacts, ni texte du CV : "
+        "seulement les domaines, les compétences qui les prouvent et les mots-clés de recherche."
+    ),
+)
+async def cv_interests(request: Request, response: Response, cv_id: str) -> CvInterests:
+    profile = await run_in_threadpool(_profile, request, cv_id)
+    response.headers["Cache-Control"] = "no-store"
+    return read_cv(profile)

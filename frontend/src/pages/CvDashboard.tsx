@@ -100,7 +100,7 @@ interface Props {
   onDelete: () => Promise<void>
 }
 
-function DeleteCv({ kept, onDelete }: { kept: boolean; onDelete: () => Promise<void> }) {
+function DeleteCv({ id, kept, onDelete }: { id: string; kept: boolean; onDelete: () => Promise<void> }) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   async function remove() {
@@ -116,6 +116,11 @@ function DeleteCv({ kept, onDelete }: { kept: boolean; onDelete: () => Promise<v
           ? 'CV enregistré sur cet ordinateur jusqu’à ce que vous le remplaciez ou le supprimiez.'
           : 'Base locale indisponible : ce CV est gardé en mémoire 30 minutes seulement.'}
       </p>
+      {kept && (
+        <p className="small muted">
+          Identifiant pour les outils MCP (CAREERMATCH_CV_ID) : <code>{id}</code>
+        </p>
+      )}
       <button type="button" className="btn ghost small" onClick={() => void remove()} disabled={busy}>
         {busy ? 'Suppression…' : 'Supprimer mon CV'}
       </button>
@@ -167,7 +172,7 @@ export default function CvDashboard({ cv, ats, restoring, onDelete }: Props) {
               <li key={c.label}>{c.href ? <a href={c.href} target="_blank" rel="noreferrer noopener">{c.label}</a> : c.label}</li>
             ))}
           </ul>
-          <DeleteCv kept={cv.kept === true} onDelete={onDelete} />
+          <DeleteCv id={cv.document_id} kept={cv.kept === true} onDelete={onDelete} />
         </Card>
         {ats && (
           <Card title="Lisibilité ATS">

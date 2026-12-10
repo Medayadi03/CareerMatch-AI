@@ -1,5 +1,34 @@
 # Décisions d'architecture
 
+## ADR-040 — Serveur MCP : adaptateur stdio sur l'API locale (10 décembre 2026)
+
+**Demande** : « je veux que tu utilises MCP », avec une explication technique.
+
+**Décision** :
+- dépendance `mcp==2.3.0` (SDK Python officiel, MIT), verrouillée ; en v2, `FastMCP` s'appelle
+  `MCPServer` ;
+- `app/mcp_server.py`, transport stdio, lancé par le host avec
+  `docker exec -i careermatch-backend-1 python -m app.mcp_server` ;
+- adaptateur sur l'API HTTP locale : mêmes CV, caches, LLM et verrou que le site ; aucun
+  nouveau service ;
+- 3 outils en lecture seule (`lire_mon_cv`, `chercher_stages` avec progression,
+  `analyser_offre`), 1 ressource (`careermatch://sources`), 1 prompt (`trouver_mon_stage`),
+  et des instructions qui rappellent les règles ;
+- nouvel endpoint `GET /api/v1/search/interests/{cv_id}` : domaines et compétences, sans
+  identité ;
+- aucun host n'est configuré par CareerMatch. Un host cloud (Claude Code ou Desktop) reçoit
+  les résultats des outils, un host local (Ollama) les garde sur la machine : c'est le choix
+  du candidat. Les outils ne renvoient jamais l'identité, les contacts ou le texte du CV.
+
+**Alternatives écartées** :
+- importer l'agent dans le processus MCP : second chargement des modèles et état séparé du
+  site ;
+- transport HTTP : ouvre un port et exige OAuth, inutile en local ;
+- `docker compose exec` : échoue avec l'environnement minimal que le SDK donne au
+  sous-processus.
+
+Détails : docs/MCP.md.
+
 ## ADR-039 — Candidatures marquées et seconde source : keejob.com (10 décembre 2026)
 
 **Demande** :
