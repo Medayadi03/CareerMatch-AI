@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ErrorBox, ScoreRing } from '../components/ui'
-import type { CvInterests, OfferVerdict, SearchHit } from '../types'
+import type { CvInterests, OfferVerdict, SearchHit, SourceOffer } from '../types'
+import { applicationKey, type Application, type AppliedState } from '../useApplied'
 import { bookmarklet, type ImportsState } from '../useImports'
 import type { SearchRun, SearchState } from '../useInternshipSearch'
 
@@ -10,10 +11,12 @@ interface Props {
   onAnalyse: (text: string) => void
   search: SearchState
   imports: ImportsState
+  applied: AppliedState
 }
 
 type Status = 'scored' | 'unscored' | 'analysing' | 'queued' | 'listed' | 'failed'
 type View = 'all' | 'good'
+type Tab = 'offres' | 'candidatures'
 
 const COUNTS = [5, 10, 15, 20, 30]
 const SECONDS_PER_OFFER = 15 // measured: 7 to 29 s with the local model, cache excluded
@@ -24,21 +27,24 @@ const VERDICT: Record<string, string> = {
   faible: 'Alignement faible', non_evaluable: 'Non évaluable',
 }
 
-function status(hit: SearchHit, run: SearchRun, busy: boolean): Status {
+const SOURCE: Record<SourceOffer['source'], string> = { pfebooks: 'PFE Books', keejob: 'Keejob', linkedin: 'LinkedIn' }
+
+function status(hit: SearchHit, run: SearchRun, busy: boolean, refilling: string | null = null): Status {
   if (hit.analysis) {
     if (hit.analysis.status === 'error') return 'failed'
     return hit.analysis.assessable && hit.analysis.score != null ? 'scored' : 'unscored'
   }
+  if (hit.offer.url === refilling) return 'analysing'
   if (!busy || !run.queued.includes(hit.offer.url)) return 'listed'
   const next = run.queued.find((url) => !run.analysed.includes(url))
   return next === hit.offer.url ? 'analysing' : 'queued'
 }
 
 // Same order as the agent's final ranking, applied live while offers are being analysed.
-function ordered(run: SearchRun, busy: boolean): SearchHit[] {
+function ordered(run: SearchRun, busy: boolean, refilling: string | null): SearchHit[] {
   const weight: Record<Status, number> = { scored: 0, unscored: 1, failed: 1, analysing: 2, queued: 3, listed: 4 }
   return run.hits
-    .map((hit, index) => ({ hit, index, state: status(hit, run, busy) }))
+    .map((hit, index) => ({ hit, index, state: status(hit, run, busy, refilling) }))
     .sort((a, b) => weight[a.state] - weight[b.state]
       || (b.hit.analysis?.score ?? -1) - (a.hit.analysis?.score ?? -1)
       || (a.state === 'queued' ? run.queued.indexOf(a.hit.offer.url) - run.queued.indexOf(b.hit.offer.url) : 0)
@@ -118,8 +124,16 @@ function Analysis({ analysis }: { analysis: OfferVerdict }) {
   )
 }
 
-function JobCard({ hit, state, onAnalyse, extra }: {
-  hit: SearchHit; state: Status; onAnalyse: (text: string) => void; extra?: React.ReactNode
+function CheckIcon() {
+  return (
+    <svg className="check-icon" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+      <path d="M3 8.5l3.2 3L13 4.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
+function JobCard({ hit, state, onAnalyse, onApplied, extra }: {
+  hit: SearchHit; state: Status; onAnalyse: (text: string) => void; onApplied?: () => void; extra?: React.ReactNode
 }) {
   const { offer, analysis } = hit
   const company = offer.company ?? offer.title
@@ -131,7 +145,7 @@ function JobCard({ hit, state, onAnalyse, extra }: {
         <div className="job-title">
           <h3>{offer.url ? <a href={offer.url} target="_blank" rel="noreferrer noopener">{offer.title}</a> : offer.title}</h3>
           <p className="muted small">
-            <span className="source-mark">{offer.source === 'linkedin' ? 'LinkedIn' : 'PFE Books'}</span>
+            <span className="source-mark">{SOURCE[offer.source]}</span>
             {[offer.company, offer.location, when].filter(Boolean).join(' · ')}
           </p>
           {offer.types.length > 0 && <ul className="tags">{offer.types.map((t) => <li key={t}>{t}</li>)}</ul>}
@@ -151,6 +165,11 @@ function JobCard({ hit, state, onAnalyse, extra }: {
         <p className="muted small">Vos compétences citées dans l’offre : {hit.cv_skills.slice(0, 6).join(', ')}</p>
       )}
       <div className="job-actions">
+        {onApplied && (
+          <button type="button" className="btn small apply" onClick={onApplied} title="Classer cette offre dans « Mes candidatures »">
+            <CheckIcon /> J’ai postulé
+          </button>
+        )}
         <button type="button" className="btn small" onClick={() => onAnalyse(offer.text)}>Analyse complète</button>
         {offer.url && <a className="btn ghost small" href={offer.url} target="_blank" rel="noreferrer noopener">Voir l’offre d’origine</a>}
         {extra}
@@ -207,15 +226,64 @@ function Progress({ run, busy }: { run: SearchRun; busy: boolean }) {
   )
 }
 
-function Stats({ run }: { run: SearchRun }) {
-  const scored = run.hits.flatMap((h) => (h.analysis?.assessable && h.analysis.score != null ? [h.analysis.score] : []))
+function Stats({ run, hits }: { run: SearchRun; hits: SearchHit[] }) {
+  const scored = hits.flatMap((h) => (h.analysis?.assessable && h.analysis.score != null ? [h.analysis.score] : []))
   return (
     <div className="stats">
       <div><strong>{run.found ?? '—'}</strong><span>offres trouvées</span></div>
-      <div><strong>{run.analysed.length}</strong><span>analysées en détail</span></div>
+      <div><strong>{hits.filter((h) => h.analysis).length}</strong><span>analysées en détail</span></div>
       <div><strong>{scored.length ? Math.max(...scored) : '—'}</strong><span>meilleur score</span></div>
       <div><strong>{scored.filter((s) => s >= GOOD).length}</strong><span>bons scores (≥ {GOOD})</span></div>
     </div>
+  )
+}
+
+function application(hit: SearchHit, key: string): Omit<Application, 'applied'> {
+  const { offer, analysis } = hit
+  return {
+    key, source: offer.source, url: offer.url || null, title: offer.title, company: offer.company,
+    location: offer.location, logo: offer.logo,
+    score: analysis?.assessable ? analysis.score : null, verdict: analysis?.verdict ?? null,
+  }
+}
+
+function Applications({ applied }: { applied: AppliedState }) {
+  if (applied.list.length === 0) {
+    return (
+      <p className="note">
+        Aucune candidature pour l’instant. Sur une offre, cliquez « J’ai postulé » quand vous avez candidaté ou
+        envoyé votre e-mail : elle est rangée ici et une autre offre est analysée à sa place.
+      </p>
+    )
+  }
+  return (
+    <ol className="jobs applications">
+      {applied.list.map((a) => (
+        <li key={a.key} className="job card applied">
+          <div className="job-head">
+            <CompanyLogo name={a.company ?? a.title} src={a.logo} />
+            <div className="job-title">
+              <h3>{a.url ? <a href={a.url} target="_blank" rel="noreferrer noopener">{a.title}</a> : a.title}</h3>
+              <p className="muted small">
+                <span className="source-mark">{SOURCE[a.source]}</span>
+                {[a.company, a.location].filter(Boolean).join(' · ')}
+              </p>
+              <p className="applied-mark small"><CheckIcon /> Postulé le {new Date(a.applied).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
+            </div>
+            <div className="job-score">
+              {a.score != null
+                ? <ScoreRing value={a.score} label="score" size={64} />
+                : <span className="pill">non noté</span>}
+            </div>
+          </div>
+          <div className="job-actions">
+            {a.verdict && <span className="muted small">{VERDICT[a.verdict]} au moment de postuler</span>}
+            {a.url && <a className="btn ghost small" href={a.url} target="_blank" rel="noreferrer noopener">Voir l’offre</a>}
+            <button type="button" className="btn ghost small" onClick={() => applied.unmark(a.key)}>Retirer de mes candidatures</button>
+          </div>
+        </li>
+      ))}
+    </ol>
   )
 }
 
@@ -230,9 +298,10 @@ function BookmarkletLink() {
   )
 }
 
-function LinkedIn({ imports, cvId, url, onAnalyse }: {
-  imports: ImportsState; cvId: string | null; url: string; onAnalyse: (text: string) => void
+function LinkedIn({ imports, applied, cvId, url, onAnalyse }: {
+  imports: ImportsState; applied: AppliedState; cvId: string | null; url: string; onAnalyse: (text: string) => void
 }) {
+  const offers = imports.offers.filter((o) => !applied.has(applicationKey(o.url, o.id)))
   return (
     <section className="card linkedin-card imports">
       <h3>Offres LinkedIn</h3>
@@ -245,14 +314,14 @@ function LinkedIn({ imports, cvId, url, onAnalyse }: {
         <li><a href={url} target="_blank" rel="noreferrer noopener">Ouvrez la recherche de stages sur LinkedIn</a> et cliquez sur une offre.</li>
         <li>Cliquez sur le favori « Envoyer à CareerMatch ». L’offre apparaît ici. Si la description n’est pas trouvée, sélectionnez son texte puis cliquez à nouveau.</li>
       </ol>
-      {imports.offers.length > 0 && (
+      {offers.length > 0 && (
         <>
           <div className="toolbar">
-            <span className="muted small">{imports.offers.length} offre(s) importée(s){!cvId && ' — déposez votre CV pour les analyser'}</span>
+            <span className="muted small">{offers.length} offre(s) importée(s){!cvId && ' — déposez votre CV pour les analyser'}</span>
             <button type="button" className="btn ghost small" onClick={imports.clear}>Tout retirer</button>
           </div>
           <ol className="jobs">
-            {imports.offers.map((offer, index) => {
+            {offers.map((offer, index) => {
               const state = imports.analyses[offer.id]
               const hit: SearchHit = {
                 rank: index + 1,
@@ -268,6 +337,7 @@ function LinkedIn({ imports, cvId, url, onAnalyse }: {
                     : state.analysis?.assessable && state.analysis.score != null ? 'scored' : 'unscored'
               return (
                 <JobCard key={offer.id} hit={hit} state={cardState} onAnalyse={onAnalyse}
+                  onApplied={() => applied.mark(application(hit, applicationKey(offer.url, offer.id)))}
                   extra={<button type="button" className="btn ghost small" onClick={() => imports.remove(offer.id)}>Retirer</button>} />
               )
             })}
@@ -278,8 +348,9 @@ function LinkedIn({ imports, cvId, url, onAnalyse }: {
   )
 }
 
-export default function JobSearch({ cvId, suggestions, onAnalyse, search, imports }: Props) {
-  const { query, setQuery, where, setWhere, count, setCount, busy, run, start } = search
+export default function JobSearch({ cvId, suggestions, onAnalyse, search, imports, applied }: Props) {
+  const { query, setQuery, where, setWhere, count, setCount, busy, refilling, run, start } = search
+  const [tab, setTab] = useState<Tab>('offres')
   const [view, setView] = useState<View>('all')
   const [type, setType] = useState<string | null>(null)
   const [showOthers, setShowOthers] = useState(false)
@@ -291,8 +362,10 @@ export default function JobSearch({ cvId, suggestions, onAnalyse, search, import
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cvId])
 
-  const hits = useMemo(() => (run ? ordered(run, busy) : []), [run, busy])
-  const analysed = hits.filter((h) => h.analysis || (run && status(h, run, busy) !== 'listed'))
+  const all = useMemo(() => (run ? ordered(run, busy, refilling) : []), [run, busy, refilling])
+  // Offers marked « J'ai postulé » move to « Mes candidatures »; another one is analysed instead.
+  const hits = all.filter((h) => !applied.has(h.offer.url))
+  const analysed = hits.filter((h) => h.analysis || (run && status(h, run, busy, refilling) !== 'listed'))
   const others = hits.filter((h) => !analysed.includes(h))
   const types = [...new Set(analysed.flatMap((h) => h.offer.types))].sort()
   const visible = analysed.filter((hit) => {
@@ -309,10 +382,18 @@ export default function JobSearch({ cvId, suggestions, onAnalyse, search, import
         <span className="eyebrow">Recherche de stage</span>
         <h1>{run?.mode === 'profile' ? 'Les stages qui correspondent à votre profil' : 'Trouvez le stage qui vous correspond'}</h1>
         <p className="lead">
-          L’agent lit les offres publiées sur PFE Books, compare chacune à votre CV et les classe. Cherchez une
-          technologie ou un domaine, ou laissez-le partir de votre profil.
+          L’agent lit les offres publiées sur PFE Books et Keejob, compare chacune à votre CV et les classe.
+          Cherchez une technologie ou un domaine, ou laissez-le partir de votre profil.
         </p>
       </header>
+      <div className="segmented tabs" role="tablist" aria-label="Offres ou candidatures">
+        <button type="button" role="tab" aria-selected={tab === 'offres'} className={tab === 'offres' ? 'active' : ''} onClick={() => setTab('offres')}>Offres</button>
+        <button type="button" role="tab" aria-selected={tab === 'candidatures'} className={tab === 'candidatures' ? 'active' : ''} onClick={() => setTab('candidatures')}>
+          Mes candidatures{applied.list.length > 0 && ` (${applied.list.length})`}
+        </button>
+      </div>
+      {tab === 'candidatures' && <Applications applied={applied} />}
+      {tab === 'offres' && (<>
       {!cvId && <p className="note">Déposez d’abord votre CV sur l’accueil : chaque offre est comparée à votre profil.</p>}
 
       <div>
@@ -350,7 +431,7 @@ export default function JobSearch({ cvId, suggestions, onAnalyse, search, import
           {run.mode === 'profile' && run.interests && <Reading interests={run.interests} />}
           <Progress run={run} busy={busy} />
           <ErrorBox message={run.error} />
-          {run.found !== null && <Stats run={run} />}
+          {run.found !== null && <Stats run={run} hits={hits} />}
           {analysed.length > 0 && (
             <div className="toolbar" role="toolbar" aria-label="Filtrer les offres analysées">
               <div className="segmented">
@@ -371,7 +452,10 @@ export default function JobSearch({ cvId, suggestions, onAnalyse, search, import
           {run.found === 0 && !busy && <p className="note">Aucune offre trouvée. Essayez une recherche plus large, ou LinkedIn ci-dessous.</p>}
           {visible.length > 0 && (
             <ol className="jobs">
-              {visible.map((hit) => <JobCard key={hit.offer.url} hit={hit} state={status(hit, run, busy)} onAnalyse={onAnalyse} />)}
+              {visible.map((hit) => (
+                <JobCard key={hit.offer.url} hit={hit} state={status(hit, run, busy, refilling)} onAnalyse={onAnalyse}
+                  onApplied={() => applied.mark(application(hit, hit.offer.url))} />
+              ))}
             </ol>
           )}
           {analysed.length > 0 && visible.length === 0 && (
@@ -384,7 +468,10 @@ export default function JobSearch({ cvId, suggestions, onAnalyse, search, import
               </button>
               {showOthers && (
                 <ol className="jobs">
-                  {others.map((hit) => <JobCard key={hit.offer.url} hit={hit} state="listed" onAnalyse={onAnalyse} />)}
+                  {others.map((hit) => (
+                    <JobCard key={hit.offer.url} hit={hit} state={status(hit, run, busy, refilling)} onAnalyse={onAnalyse}
+                      onApplied={() => applied.mark(application(hit, hit.offer.url))} />
+                  ))}
                 </ol>
               )}
             </>
@@ -403,12 +490,13 @@ export default function JobSearch({ cvId, suggestions, onAnalyse, search, import
         </>
       )}
 
-      <LinkedIn imports={imports} cvId={cvId} url={linkedinUrl} onAnalyse={onAnalyse} />
+      <LinkedIn imports={imports} applied={applied} cvId={cvId} url={linkedinUrl} onAnalyse={onAnalyse} />
 
       <p className="note">
         Le score reprend l’analyse « CV × Offre » (technologies et domaines prouvés par votre CV) : ce n’est pas une
         probabilité d’être retenu. Chaque carte renvoie à l’offre d’origine.
       </p>
+      </>)}
     </div>
   )
 }

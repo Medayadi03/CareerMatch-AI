@@ -1,4 +1,26 @@
-# État réel — mise à jour du 9 décembre 2026
+# État réel — mise à jour du 10 décembre 2026
+
+## Candidatures et seconde source keejob.com — 10 décembre 2026 (non commité)
+
+- **Implémenté** (ADR-039) :
+  - `app/search/keejob.py`, lu en parallèle de pfebooks.com ;
+  - offres postulées exclues des recherches (`exclude`) ;
+  - `POST /api/v1/search/offer` ;
+  - bouton « J'ai postulé », onglet « Mes candidatures », remplacement automatique.
+- **Sites examinés** : keejob.com retenu ; tanitjobs.com, optioncarriere.tn, farojob.net
+  et emploitunisie.com écartés (robots.txt, flux trop limité ou accès refusé).
+- **Mesuré** (Docker, CV synthétique, sites réels, Chrome headless) :
+  - keejob.com : 9 offres de stage lues en 30,5 s, en parallèle de pfebooks.com ; 4 logos ;
+  - recherche d'après le CV : 165 offres (148 avant), 10 analysées, 290 s à froid, 25 s
+    avec le cache ;
+  - « J'ai postulé » : l'offre passe dans « Mes candidatures », sa remplaçante est
+    analysée en 9 s et la liste revient à 10 ; l'onglet garde la candidature après
+    rechargement ; la recherche suivante l'écarte (« 1 déjà postulées écartées ») ;
+  - aucune erreur JS.
+- **Corrigé pendant la vérification** : le classement final effaçait le logo venu de la
+  page de recherche (test ajouté).
+- **Limites** : peu de stages sur keejob.com ; statut « postulé » déclaratif, gardé dans le
+  navigateur.
 
 ## CV conservé, recherche v2, import LinkedIn, nouvelle présentation — 9 décembre 2026 (non commité)
 

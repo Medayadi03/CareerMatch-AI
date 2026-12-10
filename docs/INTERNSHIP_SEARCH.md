@@ -1,7 +1,16 @@
 # Agent de recherche de stage
 
 Page « Trouver des offres » (`#recherche`), endpoint `POST /api/v1/search/internships`.
-Décisions : ADR-035 (agent), ADR-037 (lecture du CV, nombre d'offres, import LinkedIn).
+Décisions : ADR-035 (agent), ADR-037 (lecture du CV, nombre d'offres, import LinkedIn),
+ADR-039 (keejob.com, candidatures).
+
+**Candidatures (implémenté)** :
+- sur chaque offre, le bouton « J'ai postulé » la range dans l'onglet « Mes candidatures »,
+  avec la date et le score vu (gardé dans ce navigateur, `careermatch.applied`) ;
+- l'offre suivante du classement est analysée à sa place (`POST /api/v1/search/offer`), et
+  le nombre d'offres analysées reste celui choisi ;
+- les recherches suivantes écartent les offres postulées (`exclude`) ;
+- « Retirer de mes candidatures » annule.
 
 ## Ce que fait l'agent (implémenté)
 
@@ -76,6 +85,7 @@ seulement, sans localStorage, et masqués si un autre CV est analysé.
 | Source | Mode | Pourquoi |
 |---|---|---|
 | PFE Books | lecture automatique du flux RSS public (`?feed=job_feed&search_keywords=…&search_location=…`) | `robots.txt` l'autorise, aucune connexion, flux prévu pour être lu par des programmes |
+| keejob.com | pages de recherche « stage » et « pfe », puis données JobPosting (JSON-LD) de chaque offre ; 1 lecture par heure | `robots.txt` autorise `/offres-emploi/`, pas de flux RSS, conditions muettes sur la lecture ; seules les offres de stage non expirées sont gardées (ADR-039) |
 | LinkedIn | **lien + import en un clic par le candidat** (favori « Envoyer à CareerMatch ») | les conditions de LinkedIn interdisent la lecture automatisée sans autorisation (AGENTS.md) ; CareerMatch ne se connecte jamais à LinkedIn |
 
 Logos (demande de l'utilisateur, 9 décembre) :

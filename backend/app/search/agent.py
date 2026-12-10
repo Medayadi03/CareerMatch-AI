@@ -9,7 +9,11 @@ them by the CV fields and skills they name. The candidate chooses how many offer
 analysed in detail (5 to 30).
 - plan: the query's wordings (taxonomy, ESCO, field tools) and the source keywords;
 - search: pfebooks.com RSS feed (one request, 1 h cache); a second request with the
-  canonical name only when the first finds fewer than MIN_FOUND offers;
+  canonical name only when the first finds fewer than MIN_FOUND offers. Meanwhile, the
+  internship pool of keejob.com (app/search/keejob.py, read once per hour), filtered by
+  place; both sources are ranked together;
+- offers the candidate already applied to are removed before the ranking, so the N
+  analysed offers are all new;
 - prefilter: 0-token ranking by query wordings and CV skills named in the text;
 - analyse: for the top N, the SAME pipeline as the Offer page: sectioned LLM extraction
   (verified against the text), skill judge, deterministic matching against the CV. The
@@ -19,7 +23,8 @@ Every node writes a step (what it did, how long). Offers are untrusted data: the
 only goes through the verified extraction, never into a prompt as an instruction.
 """
 
-from collections.abc import Iterator
+from collections.abc import Iterator, Sequence
+from concurrent.futures import Future, ThreadPoolExecutor
 from operator import add
 from time import perf_counter
 from typing import Annotated, Any, Literal, TypedDict
@@ -34,6 +39,7 @@ from app.matching.skill_judge import SkillJudge
 from app.matching.taxonomy import canonical, normalize_skill
 from app.offers.extractor import extract_offer
 from app.offers.sections import text_lines
+from app.search.keejob import Keejob
 from app.search.linkedin import search_link
 from app.search.models import (
     AgentStep,
@@ -50,10 +56,10 @@ from app.search.profile import CvInterests, read_cv
 MIN_FOUND = 5
 PROFILE_FETCH = 50  # no query: a wider pool of the latest offers, still one request
 LIMITS = [
-    "Source automatique : pfebooks.com (flux RSS public, 1 requête par recherche, plus la "
-    "page de chaque offre analysée pour le logo de l'entreprise ; 1 requête/s, cache 1 h). "
-    "LinkedIn n'est pas lu automatiquement : ouvrez le lien et importez une offre dans la "
-    "page Offre.",
+    "Sources automatiques : pfebooks.com (flux RSS public, plus la page de chaque offre "
+    "analysée pour le logo) et keejob.com (pages de recherche « stage » et « pfe », puis les "
+    "données JobPosting de chaque offre) ; 1 requête/s par site, cache 1 h, robots.txt "
+    "respecté. LinkedIn n'est pas lu automatiquement : importez une offre en un clic.",
     "Le tri rapide (mots de la recherche et compétences du CV présents dans le texte) choisit "
     "seulement les offres analysées ; seul le score de correspondance compare l'offre au CV.",
     "Le score mesure l'adéquation du CV aux exigences écrites de l'offre ; ce n'est pas une "
@@ -121,6 +127,8 @@ def build_graph(
     analyse_top: int = 10,
     fetch_count: int = 30,
     parallel: int = 1,
+    pools: Sequence[Keejob] = (),
+    exclude: frozenset[str] = frozenset(),
 ) -> Any:
     def plan(state: State) -> State:
         started = perf_counter()
@@ -146,11 +154,22 @@ def build_graph(
         detail = f"{len(wordings)} formulations ; mots-clés source : {', '.join(keywords)}"
         return {"wordings": wordings, "keywords": keywords, "steps": _step("plan", started, detail)}
 
+    def place_matches(offer: SourceOffer, location: str) -> bool:
+        wanted = location.casefold().strip()
+        if wanted in {"tunisie", "tunisia", "tunis, tunisie"} or not offer.location:
+            return True  # keejob.com only lists offers in Tunisia
+        return wanted in offer.location.casefold() or offer.location.casefold() in wanted
+
     def search(state: State) -> State:
         started = perf_counter()
         offers: dict[str, SourceOffer] = {}
         notes = []
         profile = not state["query"].strip()
+        # The other sites are read alongside pfebooks.com (another host, its own pacing).
+        executor = ThreadPoolExecutor(max_workers=max(1, len(pools)))
+        pending: list[tuple[Keejob, Future[tuple[list[SourceOffer], bool]]]] = [
+            (pool, executor.submit(pool.pool)) for pool in pools
+        ]
         for keyword in state["keywords"]:
             if not profile and len(offers) >= MIN_FOUND:
                 break  # a query: the fallback keyword only when the first finds too few
@@ -164,18 +183,35 @@ def build_graph(
             notes.append(f"{label} : {len(found)} offres{' (cache)' if cached else ''}")
             for offer in found:
                 offers.setdefault(offer.url, offer)
+        details = ["pfebooks.com — " + " ; ".join(notes)]
+        for pool, future in pending:
+            try:
+                found, cached = future.result()
+            except SourceError as error:
+                details.append(f"{pool.name} indisponible ({error})")
+                continue
+            kept = [o for o in found if place_matches(o, state["location"])]
+            details.append(
+                f"{pool.name} — {len(kept)} offres de stage{' (cache)' if cached else ''}"
+            )
+            for offer in kept:
+                offers.setdefault(offer.url, offer)
+        executor.shutdown(wait=False)
         return {
             "offers": list(offers.values()),
-            "steps": _step("search", started, "pfebooks.com — " + " ; ".join(notes)),
+            "steps": _step("search", started, " | ".join(details)),
         }
 
     def rank_quickly(state: State) -> State:
         started = perf_counter()
         interests = state.get("interests")
         fields = interests.fields if interests else []
-        ranked = prefilter(state["offers"], state["query"], cv, fields)
+        fresh = [o for o in state["offers"] if o.url not in exclude]
+        ranked = prefilter(fresh, state["query"], cv, fields)
         queue = [r for r in ranked if r.score > 0][:analyse_top]
         detail = f"{len(ranked)} offres triées, {len(queue)} retenues pour l'analyse détaillée"
+        if len(fresh) < len(state["offers"]):
+            detail += f" ; {len(state['offers']) - len(fresh)} déjà postulées écartées"
         return {
             "ranked": ranked,
             "queue": queue,
@@ -188,7 +224,7 @@ def build_graph(
         started = perf_counter()
         current, *rest = state["queue"]
         verdict = summarise(current.offer.text, cv, llm, judge, parallel)
-        logo = source.logo(current.offer.url)
+        logo = current.offer.logo or source.logo(current.offer.url)
         detail = f"{current.offer.title[:60]} — " + (
             f"score {verdict.score}" if verdict.score is not None else verdict.status
         )
@@ -218,7 +254,9 @@ def build_graph(
         hits = [
             SearchHit(
                 rank=index + 1,
-                offer=item.offer.model_copy(update={"logo": logos.get(item.offer.url)}),
+                offer=item.offer.model_copy(
+                    update={"logo": logos.get(item.offer.url) or item.offer.logo}
+                ),
                 prefilter=item.score,
                 query_terms=item.query_terms,
                 cv_skills=item.cv_skills,
@@ -257,6 +295,8 @@ def stream_search(
     judge: SkillJudge | None,
     analyse_top: int = 10,
     parallel: int = 1,
+    pools: Sequence[Keejob] = (),
+    exclude: frozenset[str] = frozenset(),
 ) -> Iterator[Event]:
     """Run the graph and yield its progress, so the page shows each offer once analysed.
 
@@ -266,7 +306,7 @@ def stream_search(
     mode: Literal["query", "profile"] = "query" if query else "profile"
     text = (query or "").strip()
     fetch = min(60, max(30, 2 * analyse_top))  # a pool wider than what gets analysed
-    graph = build_graph(cv, source, llm, judge, analyse_top, fetch, parallel)
+    graph = build_graph(cv, source, llm, judge, analyse_top, fetch, parallel, pools, exclude)
     state: dict[str, Any] = {"steps": []}
     updates = graph.stream(
         {"query": text, "location": location, "steps": []},
@@ -337,8 +377,13 @@ def run_search(
     judge: SkillJudge | None,
     analyse_top: int = 10,
     parallel: int = 1,
+    pools: Sequence[Keejob] = (),
+    exclude: frozenset[str] = frozenset(),
 ) -> SearchResponse:
-    for event in stream_search(cv, query, location, source, llm, judge, analyse_top, parallel):
+    events = stream_search(
+        cv, query, location, source, llm, judge, analyse_top, parallel, pools, exclude
+    )
+    for event in events:
         if event["type"] == "done":
             result: SearchResponse = event["result"]
             return result

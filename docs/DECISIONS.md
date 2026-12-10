@@ -1,5 +1,52 @@
 # Décisions d'architecture
 
+## ADR-039 — Candidatures marquées et seconde source : keejob.com (10 décembre 2026)
+
+**Demande** :
+- marquer une offre « postulée » (candidature ou e-mail envoyé) et la ranger à part ;
+- garder le nombre d'offres affichées : une autre offre est analysée à sa place ;
+- d'autres sites de PFE que pfebooks.com, par web scraping ou MCP.
+
+**Sites examinés le 10 décembre 2026** (robots.txt `User-agent: *`, flux, conditions) :
+
+| Site | Constat | Décision |
+|---|---|---|
+| keejob.com | `/offres-emploi/` autorisé ; pas de RSS ; conditions muettes sur la lecture automatique ; chaque offre publie ses données JobPosting (JSON-LD) | **retenu** |
+| tanitjobs.com | flux `/rss` autorisé mais limité aux 10 dernières offres, tous métiers ; filtres interdits (`Disallow: /*keyword`) | écarté (aucune offre de stage dans l'échantillon) |
+| optioncarriere.tn | `Disallow: /job/` et `/search/rss.html` | écarté |
+| farojob.net | `Disallow: */feed` | écarté |
+| emploitunisie.com | réponse 403 à notre client ; `Content-Signal: use=reference` | écarté |
+
+Pendant ces vérifications, une requête de test a visé `tanitjobs.com/rss?keywords=stage`,
+un chemin que robots.txt interdit (`/*keyword`). Elle n'est jamais faite par l'application.
+
+**Décision** :
+- `app/search/keejob.py` : pages de recherche « stage » et « pfe » (3 pages au plus
+  chacune), puis les données JobPosting de chaque offre (40 au plus). Seules les offres
+  de stage sont gardées (`employmentType` INTERN, ou « stage »/« PFE » dans le titre),
+  et celles qui ne sont pas expirées (`validThrough`). Le logo vient de la page de
+  recherche (`keejob.com/media/`). Mêmes règles que pfebooks.com : 1 requête/s, aucune
+  redirection suivie, 2 Mo par réponse, cache 1 h (mémoire et Redis, jamais disque),
+  rien du CV envoyé, lien d'origine affiché ;
+- l'agent lit keejob.com en parallèle de pfebooks.com (autre site, son propre rythme)
+  et classe les offres des deux sources ensemble ; une panne de keejob.com est signalée
+  sans arrêter la recherche ;
+- **méthode : lecture de pages publiques respectant robots.txt, pas MCP**. MCP est un
+  protocole qui expose des outils à un modèle de langage. Ici, aucun LLM ne choisit les
+  sources : le graphe appelle du code Python déterministe. Un serveur MCP ajouterait un
+  processus sans changer ce qui est lu ;
+- « J'ai postulé » : la liste est gardée dans le navigateur (`careermatch.applied`, 300 au
+  plus : détails publics de l'offre, date, score vu). Seuls les liens des offres sont
+  envoyés au serveur (`SearchRequest.exclude`), pour qu'une nouvelle recherche les écarte ;
+- remplacement : `POST /api/v1/search/offer` analyse l'offre suivante du classement (même
+  analyse). N'accepte que des offres de pfebooks.com et keejob.com.
+
+**Limites** :
+- keejob.com publie peu de stages (9 retenus le 10 décembre) ;
+- la structure HTML de ses pages de recherche peut changer (les données JobPosting sont
+  plus stables) ;
+- le statut « postulé » est déclaratif et reste dans ce navigateur.
+
 ## ADR-038 — Présentation claire et éditoriale (9 décembre 2026)
 
 **Demande** : un site qui ressemble au travail d'un designer web, pas à une interface

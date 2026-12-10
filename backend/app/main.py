@@ -27,6 +27,7 @@ from app.matching.skill_judge import SkillJudge, load_weights
 from app.matching.taxonomy import is_known_name
 from app.offers.models import OfferExtraction
 from app.persistence.cv_repository import PostgresCvRepository
+from app.search.keejob import Keejob
 from app.search.pfebooks import PfeBooks
 from app.semantic.embeddings import OllamaEmbedder
 from app.web import SiteFiles
@@ -71,6 +72,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     application.state.pfebooks = PfeBooks(
         settings.pfebooks_timeout_seconds,
         cache=caches.cache("src:pfebooks:v1", 64),  # memory + Redis 1 h, never disk
+        max_characters=settings.offer_max_characters,
+    )
+    application.state.keejob = Keejob(
+        settings.pfebooks_timeout_seconds,
+        cache=caches.cache("src:keejob:v1", 16),  # memory + Redis 1 h, never disk
         max_characters=settings.offer_max_characters,
     )
     application.state.vision = (

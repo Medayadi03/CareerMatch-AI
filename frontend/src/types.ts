@@ -245,7 +245,7 @@ export interface SearchResult {
 
 // ---------- internship search agent (/api/v1/search/internships) ----------
 export interface SourceOffer {
-  source: 'pfebooks' | 'linkedin'
+  source: 'pfebooks' | 'keejob' | 'linkedin'
   url: string
   title: string
   company: string | null

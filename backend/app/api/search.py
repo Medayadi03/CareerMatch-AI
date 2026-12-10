@@ -19,7 +19,17 @@ from starlette.concurrency import iterate_in_threadpool, run_in_threadpool
 from app.extraction.models import CandidateProfile, LlmExtraction
 from app.extraction.store import AnalysisStore
 from app.search.agent import run_search, stream_search, summarise
-from app.search.models import ImportedOffer, OfferVerdict, SearchRequest, SearchResponse
+from app.search.keejob import LISTING as KEEJOB_PAGES
+from app.search.keejob import LOGO_PREFIX as KEEJOB_LOGOS
+from app.search.models import (
+    AnalysedOffer,
+    ImportedOffer,
+    OfferToAnalyse,
+    OfferVerdict,
+    SearchRequest,
+    SearchResponse,
+)
+from app.search.pfebooks import ALLOWED_PAGE as PFEBOOKS_PAGES
 
 router = APIRouter(prefix="/api/v1/search", tags=["search"])
 _running = asyncio.Lock()
@@ -55,6 +65,8 @@ def _arguments(request: Request, body: SearchRequest, cv: CandidateProfile) -> t
         state.skill_judge,
         min(body.analyse, settings.search_analyse_max),
         settings.llm_max_parallel,
+        [state.keejob],
+        frozenset(body.exclude),
     )
 
 
@@ -126,3 +138,33 @@ async def analyse_imported(
     )
     response.headers["Cache-Control"] = "no-store"
     return verdict
+
+
+@router.post(
+    "/offer",
+    response_model=AnalysedOffer,
+    summary="Analyser une offre de la recherche (remplace une offre déjà postulée)",
+    description=(
+        "Même analyse que l'agent, pour une offre listée mais pas encore analysée : la page "
+        "garde ainsi le nombre d'offres choisi quand le candidat en marque une « postulée ». "
+        "Seules les offres de pfebooks.com et keejob.com sont acceptées."
+    ),
+)
+async def analyse_offer(
+    request: Request, response: Response, body: OfferToAnalyse
+) -> AnalysedOffer:
+    profile = _profile(request, body.cv_id)
+    offer = body.offer
+    allowed = {"pfebooks": PFEBOOKS_PAGES, "keejob": KEEJOB_PAGES}.get(offer.source)
+    if allowed is None or not offer.url.startswith(allowed) or len(offer.text) > 20_000:
+        raise _error(422, "unknown_offer", "Offre inconnue : relancez la recherche.")
+    state, settings = request.app.state, request.app.state.settings
+    verdict = await run_in_threadpool(
+        summarise, offer.text, profile, state.llm, state.skill_judge, settings.llm_max_parallel
+    )
+    if offer.source == "keejob":
+        logo = offer.logo if offer.logo and offer.logo.startswith(KEEJOB_LOGOS) else None
+    else:
+        logo = await run_in_threadpool(state.pfebooks.logo, offer.url)
+    response.headers["Cache-Control"] = "no-store"
+    return AnalysedOffer(analysis=verdict, logo=logo)

@@ -364,3 +364,12 @@ select { width: auto; padding: .45rem .7rem; }
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
+
+/* Applications: « J'ai postulé » and the « Mes candidatures » tab */
+.segmented.tabs { width: fit-content; align-self: flex-start; justify-self: start; margin: 0 0 1.5rem; }
+.btn.apply { display: inline-flex; align-items: center; gap: .35rem; color: var(--brand); border-color: var(--brand); background: var(--surface); }
+.btn.apply:hover:not(:disabled) { color: #fff; background: var(--brand); border-color: var(--brand); }
+.check-icon { flex: none; }
+.applied-mark { display: inline-flex; align-items: center; gap: .35rem; margin: .4rem 0 0; color: var(--brand); font-weight: 600; }
+.job.applied { border-left: 3px solid var(--brand); }
+.job.applied .job-actions { align-items: center; }

@@ -1,13 +1,14 @@
 """Contracts of the internship search agent (API and graph state)."""
 
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, StringConstraints
 
 from app.matching.models import Verdict
 from app.search.profile import CvInterests
 
-SourceName = Literal["pfebooks", "linkedin"]
+SourceName = Literal["pfebooks", "keejob", "linkedin"]
+OfferUrl = Annotated[str, StringConstraints(max_length=600)]
 
 
 class SourceOffer(BaseModel):
@@ -87,6 +88,23 @@ class SearchRequest(BaseModel):
         le=30,
         description="Offers analysed in detail (candidate's choice; about 15 s each)",
     )
+    exclude: list[OfferUrl] = Field(
+        default_factory=list,
+        max_length=500,
+        description="Offers the candidate already applied to: never listed nor analysed again",
+    )
+
+
+class OfferToAnalyse(BaseModel):
+    """One offer of a search, analysed later (it replaces an offer the candidate applied to)."""
+
+    cv_id: str
+    offer: SourceOffer
+
+
+class AnalysedOffer(BaseModel):
+    analysis: OfferVerdict
+    logo: str | None = None
 
 
 class ImportedOffer(BaseModel):
