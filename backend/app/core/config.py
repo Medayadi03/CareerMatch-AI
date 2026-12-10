@@ -31,6 +31,9 @@ class Settings(BaseSettings):
     redis_url: str | None = Field(default=None, pattern=r"^redis://[a-z0-9.-]+:\d{1,5}/\d{1,2}$")
     cache_ttl_seconds: int = Field(default=3600, gt=0, le=3600)
     cache_disk_dir: str | None = None
+    # Analysed CVs kept in the local PostgreSQL until replaced or deleted (user's choice
+    # 2026-12-09). Unset: memory only, the CV expires after result_store_ttl_seconds.
+    database_url: str | None = Field(default=None, pattern=r"^postgresql://\S+$")
     embedding_cache_entries: int = Field(default=4096, ge=0, le=100_000)
     # Escalation tier for sections the primary model fails (None = single model).
     llm_fallback_model: Literal["qwen3:8b", "qwen2.5-coder:7b"] | None = None
@@ -60,7 +63,7 @@ class Settings(BaseSettings):
     # (tests, local backend without a build): the API runs alone.
     web_dir: str | None = "/app/web"
 
-    @field_validator("vision_model", "redis_url", "cache_disk_dir", mode="before")
+    @field_validator("vision_model", "redis_url", "cache_disk_dir", "database_url", mode="before")
     @classmethod
     def empty_means_none(cls, value: object) -> object:
         return None if isinstance(value, str) and value.strip().lower() in {"", "none"} else value

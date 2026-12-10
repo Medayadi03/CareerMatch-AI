@@ -104,6 +104,11 @@ class CvResult(BaseModel):
     skill_judge: JudgeSummary | None = Field(
         default=None, description="Skills the judge removed as noise or kept (outside taxonomy)"
     )
+    kept: bool = Field(
+        default=False,
+        description="True: saved in the local database until replaced or deleted; "
+        "False: kept in memory only (expires)",
+    )
 
 
 def _dates(value: DateRange | None) -> Dates | None:

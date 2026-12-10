@@ -50,6 +50,8 @@ export interface CvResult {
   candidate: Candidate
   sections: CvSection[]
   skill_judge?: JudgeSummary | null
+  /** true: saved in the local database until replaced or deleted */
+  kept?: boolean
 }
 
 export interface OfferResult {

@@ -1,5 +1,26 @@
 # Décisions d'architecture
 
+## ADR-036 — CV conservé jusqu'à remplacement ou suppression (PostgreSQL local) (9 décembre 2026)
+
+**Demande** : « je veux que le cv reste jusqu'à modifier depuis le candidat », au lieu
+d'une analyse qui expire. **Choix de l'utilisateur** : « PostgreSQL local ». Cette
+autorisation étend le périmètre initial d'AGENTS.md (persistance) pour le CV analysé.
+
+**Décision** :
+- table `cv_analyses` (id, version de schéma, extraction JSONB, lignes JSONB, date) dans
+  le PostgreSQL de Compose (réseau interne, aucun port publié) ; `psycopg[binary]==3.3.10` ;
+- `PersistentStore` : la mémoire devant la base ; une base indisponible ne bloque pas
+  l'analyse (`kept=false`, le CV vit alors en mémoire comme avant) ;
+- une ligne d'une ancienne version de schéma est ignorée (le CV est à redéposer) ;
+- le navigateur ne garde que l'identifiant aléatoire (`localStorage`), jamais le contenu ;
+- rétention : jusqu'au dépôt d'un nouveau CV (l'ancien est supprimé) ou au bouton
+  « Supprimer mon CV » (`DELETE /api/v1/cv/{id}`) ;
+- le mot de passe n'est pas dans l'URL : `PGPASSWORD` (libpq), tout caractère accepté.
+
+**Limites** : usage local mono-utilisateur ; pas d'authentification ni de chiffrement au
+repos ; quiconque connaît l'identifiant sur cette machine peut rouvrir le CV. Une
+isolation par utilisateur serait nécessaire avant un usage partagé.
+
 ## ADR-035 — Agent de recherche de stage : LangGraph, PFE Books (RSS), LinkedIn en lien (9 décembre 2026)
 
 **Demande** : rechercher un stage par technologie ou domaine (Tunisie par défaut) et classer

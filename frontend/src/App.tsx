@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { evaluateAts, extractCv, extractOffer, isReady, matchCv, semanticMatch, type OfferInput } from './api'
+import { deleteCv, evaluateAts, extractCv, extractOffer, getCv, isReady, matchCv, semanticMatch, type OfferInput } from './api'
 import Navbar from './components/Navbar'
 import Coach from './pages/Coach'
 import CvDashboard from './pages/CvDashboard'
@@ -11,6 +11,20 @@ import { useInternshipSearch } from './useInternshipSearch'
 import type { AtsReport, CvResult } from './types'
 
 const MAX_BYTES = 10 * 1024 * 1024
+// Only the CV's random id is kept in the browser, never its content: the analysis itself is
+// saved in the local database until the candidate replaces or deletes it.
+const CV_KEY = 'careermatch.cv'
+
+function savedCvId(): string | null {
+  try { return window.localStorage.getItem(CV_KEY) } catch { return null }
+}
+
+function rememberCv(id: string | null) {
+  try {
+    if (id) window.localStorage.setItem(CV_KEY, id)
+    else window.localStorage.removeItem(CV_KEY)
+  } catch { /* private mode: the CV simply is not reopened next time */ }
+}
 
 function message(error: unknown): string {
   return error instanceof Error ? error.message : 'Erreur inattendue.'
@@ -19,8 +33,8 @@ function message(error: unknown): string {
 export default function App() {
   const [route, go] = useRoute()
   const [online, setOnline] = useState<boolean | null>(null)
-  // In memory only: closing the tab forgets the CV (no localStorage of personal data).
   const [cv, setCv] = useState<CvResult | null>(null)
+  const [restoring, setRestoring] = useState(() => savedCvId() !== null)
   const [cvAts, setCvAts] = useState<AtsReport | null>(null)
   const [cvBusy, setCvBusy] = useState(false)
   const [cvError, setCvError] = useState<string | null>(null)
@@ -37,6 +51,35 @@ export default function App() {
     return () => { active = false; window.clearInterval(interval) }
   }, [])
 
+  // Reopen the saved CV once, at start-up.
+  useEffect(() => {
+    const id = savedCvId()
+    if (!id) return
+    let active = true
+    getCv(id)
+      .then(async (saved) => {
+        if (!active) return
+        setCv(saved)
+        setCvAts(await evaluateAts(saved.document_id).catch(() => null))
+      })
+      .catch((error: unknown) => {
+        // Deleted, outdated or unknown: forget the id. Server down: keep it for next time.
+        if (error instanceof Error && 'status' in error && error.status === 404) rememberCv(null)
+      })
+      .finally(() => { if (active) setRestoring(false) })
+    return () => { active = false }
+  }, [])
+
+  async function onDeleteCv() {
+    if (!cv) return
+    await deleteCv(cv.document_id)
+    rememberCv(null)
+    setCv(null)
+    setCvAts(null)
+    setAnalysis(null)
+    go('accueil')
+  }
+
   async function onCv(file: File) {
     setCvError(null)
     if (!file.name.toLowerCase().endsWith('.pdf') && file.type !== 'application/pdf') {
@@ -50,6 +93,10 @@ export default function App() {
     setCvBusy(true)
     try {
       const result = await extractCv(file)
+      const previous = cv?.document_id
+      // The new CV replaces the previous one: the old analysis is deleted from the database.
+      if (previous && previous !== result.document_id) void deleteCv(previous).catch(() => undefined)
+      rememberCv(result.kept ? result.document_id : null)
       setCv(result)
       setAnalysis(null)
       setCvAts(await evaluateAts(result.document_id).catch(() => null))
@@ -107,7 +154,7 @@ export default function App() {
       <Navbar route={route} hasCv={cv !== null} online={online} />
       <main id="contenu">
         {route === 'accueil' && <Home busy={cvBusy} error={cvError} hasCv={cv !== null} onCv={onCv} />}
-        {route === 'cv' && <CvDashboard cv={cv} ats={cvAts} />}
+        {route === 'cv' && <CvDashboard cv={cv} ats={cvAts} restoring={restoring} onDelete={onDeleteCv} />}
         {route === 'offre' && (
           <OfferMatch hasCv={cv !== null} busy={offerBusy} error={offerError} analysis={analysis} onSubmit={onOffer} />
         )}
@@ -122,7 +169,7 @@ export default function App() {
         {route === 'coach' && <Coach />}
       </main>
       <footer className="footer">
-        <p>CareerMatch AI · projet de fin d’études · analyse locale, aucun CV conservé.</p>
+        <p>CareerMatch · projet de fin d’études · analyse locale, CV gardé sur cet ordinateur jusqu’à sa suppression.</p>
         <p className="muted small">Les scores décrivent l’adéquation d’un CV à une offre écrite, pas une probabilité d’embauche.</p>
       </footer>
     </>

@@ -21,11 +21,12 @@ from app.core.logging import configure_logging
 from app.core.upload_limits import DocumentUploadLimits
 from app.documents.vision import OllamaVision
 from app.extraction.models import LlmExtraction
-from app.extraction.store import AnalysisStore
+from app.extraction.store import AnalysisStore, PersistentStore
 from app.llm.routing import router_from_settings
 from app.matching.skill_judge import SkillJudge, load_weights
 from app.matching.taxonomy import is_known_name
 from app.offers.models import OfferExtraction
+from app.persistence.cv_repository import PostgresCvRepository
 from app.search.pfebooks import PfeBooks
 from app.semantic.embeddings import OllamaEmbedder
 from app.web import SiteFiles
@@ -77,8 +78,16 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         if settings.vision_model
         else None
     )
-    application.state.analyses = AnalysisStore[LlmExtraction](
-        settings.result_store_entries, settings.result_store_ttl_seconds
+    application.state.analyses = (
+        PersistentStore[LlmExtraction](
+            settings.result_store_entries,
+            settings.result_store_ttl_seconds,
+            PostgresCvRepository(settings.database_url),
+        )
+        if settings.database_url
+        else AnalysisStore[LlmExtraction](
+            settings.result_store_entries, settings.result_store_ttl_seconds
+        )
     )
     application.state.offers = AnalysisStore[OfferExtraction](
         settings.result_store_entries, settings.result_store_ttl_seconds
@@ -96,7 +105,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         CORSMiddleware,
         allow_origins=settings.cors_origins,
         allow_credentials=False,
-        allow_methods=["GET", "POST"],
+        allow_methods=["GET", "POST", "DELETE"],  # DELETE: « Supprimer mon CV »
         allow_headers=["Accept", "Content-Type"],
     )
     application.include_router(router)

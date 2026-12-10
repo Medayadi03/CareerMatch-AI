@@ -86,7 +86,7 @@ Le projet utilise un **monorepo modulaire**, avec un frontend et un backend. Les
 | Backend | Python 3.12, FastAPI, Pydantic | API et contrats de données |
 | Parsing documentaire | PyMuPDF | Extraction locale du texte et de sa provenance |
 | Frontend | React, TypeScript, Vite | Page de statut de connexion |
-| Données | PostgreSQL, Qdrant, Redis | Services Docker provisionnés, pas encore utilisés par l’application |
+| Données | PostgreSQL, Qdrant, Redis | PostgreSQL : CV analysé conservé jusqu’à remplacement ou suppression (ADR-036) ; Redis : cache 1 h ; Qdrant provisionné, non utilisé |
 | Qualité | Pytest, Ruff, mypy, ESLint, TypeScript | Tests et vérifications statiques |
 | Environnement | uv, npm, Docker Compose, GitHub Actions | Dépendances verrouillées, environnement local et workflow CI configuré |
 

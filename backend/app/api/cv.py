@@ -1,7 +1,9 @@
 """Two views of one CV extraction.
 
-POST /api/v1/cv/extract              -> the clean result (what the CV says, one block per item)
-GET  /api/v1/cv/{id}/details?ref=... -> backend verification of that same analysis
+POST   /api/v1/cv/extract              -> the clean result (what the CV says, one block per item)
+GET    /api/v1/cv/{id}                 -> the same result again (the site reopens the saved CV)
+GET    /api/v1/cv/{id}/details?ref=... -> backend verification of that same analysis
+DELETE /api/v1/cv/{id}                 -> forget the CV (database and memory)
 """
 
 from typing import Annotated
@@ -14,7 +16,7 @@ from app.core.config import Settings
 from app.documents.layout import inspect_layout
 from app.extraction.extractor import extract_with_llm
 from app.extraction.models import LlmExtraction
-from app.extraction.store import AnalysisStore
+from app.extraction.store import AnalysisStore, PersistentStore
 from app.extraction.view import CvDetails, CvResult, UnknownRef, build_details, build_result
 from app.llm.routing import CascadeRouter
 from app.matching.judging import judge_cv
@@ -71,7 +73,51 @@ async def extract_cv(
     store: AnalysisStore[LlmExtraction] = request.app.state.analyses
     document_id = store.put(extraction, lines)
     response.headers["Cache-Control"] = "no-store"
-    return build_result(extraction, document_id, f"/api/v1/cv/{document_id}/details")
+    return _result(store, extraction, document_id)
+
+
+def _result(
+    store: AnalysisStore[LlmExtraction], extraction: LlmExtraction, document_id: str
+) -> CvResult:
+    result = build_result(extraction, document_id, f"/api/v1/cv/{document_id}/details")
+    result.kept = isinstance(store, PersistentStore) and store.durable
+    return result
+
+
+def _unknown() -> HTTPException:
+    message = "CV inconnu ou supprimé : déposez-le à nouveau."
+    return HTTPException(404, detail={"code": "unknown_cv", "message": message})
+
+
+@router.get(
+    "/{document_id}",
+    response_model=CvResult,
+    response_model_exclude_none=True,
+    summary="Rouvrir un CV déjà analysé",
+    description="Même résultat que l'extraction, sans nouvelle analyse (CV enregistré).",
+    responses={404: {"description": "CV inconnu ou supprimé"}},
+)
+async def cv_result(request: Request, response: Response, document_id: str) -> CvResult:
+    store: AnalysisStore[LlmExtraction] = request.app.state.analyses
+    stored = await run_in_threadpool(store.get, document_id)
+    if stored is None:
+        raise _unknown()
+    response.headers["Cache-Control"] = "no-store"
+    return _result(store, stored.value, document_id)
+
+
+@router.delete(
+    "/{document_id}",
+    status_code=204,
+    summary="Supprimer le CV",
+    description="Efface l'analyse du CV de la base locale et de la mémoire.",
+    responses={404: {"description": "CV inconnu ou déjà supprimé"}},
+)
+async def delete_cv(request: Request, document_id: str) -> Response:
+    store: AnalysisStore[LlmExtraction] = request.app.state.analyses
+    if not await run_in_threadpool(store.delete, document_id):
+        raise _unknown()
+    return Response(status_code=204)
 
 
 @router.get(
@@ -83,7 +129,8 @@ async def extract_cv(
         "Avec `ref` (ex. `experience.0`, `skills.3`, `candidate`, `section.2`) : la valeur "
         "complète, l'origine de chaque champ (llm vérifié ou règle), les lignes sources "
         "(texte, page, bbox, police) et les valeurs rejetées de sa section. "
-        "Conservé en mémoire seulement (16 analyses, 30 min par défaut)."
+        "CV enregistré dans la base locale jusqu'à son remplacement ou sa suppression "
+        "(mémoire seulement, 30 min, sans DATABASE_URL)."
     ),
     responses={404: {"description": "Analyse inconnue ou expirée, ou ref inexistante"}},
 )
@@ -96,7 +143,7 @@ async def cv_details(
     ] = None,
 ) -> CvDetails:
     store: AnalysisStore[LlmExtraction] = request.app.state.analyses
-    stored = store.get(document_id)
+    stored = await run_in_threadpool(store.get, document_id)
     if stored is None:
         raise HTTPException(
             404,

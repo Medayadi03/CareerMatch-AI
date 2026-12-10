@@ -75,6 +75,16 @@ export function extractOffer(input: OfferInput): Promise<OfferResult> {
   return call('/api/v1/offers/extract', { method: 'POST', body: form }, timeout)
 }
 
+// The saved CV, reopened without a new analysis (404 once deleted or outdated).
+export function getCv(cvId: string): Promise<CvResult> {
+  return call(`/api/v1/cv/${encodeURIComponent(cvId)}`, { method: 'GET' }, 15_000)
+}
+
+export async function deleteCv(cvId: string): Promise<void> {
+  const response = await fetch(`${apiUrl}/api/v1/cv/${encodeURIComponent(cvId)}`, { method: 'DELETE' })
+  if (!response.ok && response.status !== 404) throw new ApiError(response.status, 'Suppression impossible. Réessayez.')
+}
+
 export function evaluateAts(cvId: string, offerId?: string): Promise<AtsReport> {
   return call('/api/v1/ats', json({ cv_id: cvId, offer_id: offerId ?? null }), 60_000)
 }

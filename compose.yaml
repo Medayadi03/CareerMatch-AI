@@ -23,6 +23,10 @@ services:
       REDIS_URL: redis://redis:6379/0
       CACHE_TTL_SECONDS: ${CACHE_TTL_SECONDS:-3600}
       CACHE_DISK_DIR: /var/cache/careermatch
+      # Analysed CVs kept until replaced or deleted (local PostgreSQL, internal network).
+      # The password stays out of the URL (any character works): libpq reads PGPASSWORD.
+      DATABASE_URL: postgresql://${POSTGRES_USER:-careermatch}@postgres:5432/${POSTGRES_DB:-careermatch}
+      PGPASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
       # langgraph pulls langchain-core/langsmith: no trace ever leaves the machine.
       LANGSMITH_TRACING: "false"
       LANGCHAIN_TRACING_V2: "false"

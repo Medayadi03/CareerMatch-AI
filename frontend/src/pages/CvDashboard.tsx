@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { JudgeCard } from '../components/JudgeCard'
 import { CvSearch } from '../components/Semantic'
 import { Card, Chips, ScoreRing } from '../components/ui'
@@ -92,7 +93,46 @@ export function Corrections({ ats }: { ats: AtsReport }) {
   )
 }
 
-export default function CvDashboard({ cv, ats }: { cv: CvResult | null; ats: AtsReport | null }) {
+interface Props {
+  cv: CvResult | null
+  ats: AtsReport | null
+  restoring: boolean
+  onDelete: () => Promise<void>
+}
+
+function DeleteCv({ kept, onDelete }: { kept: boolean; onDelete: () => Promise<void> }) {
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  async function remove() {
+    if (!window.confirm('Supprimer votre CV ? Son analyse sera effacée de la base locale.')) return
+    setBusy(true)
+    setError(null)
+    try { await onDelete() } catch (e) { setError(e instanceof Error ? e.message : 'Suppression impossible.') } finally { setBusy(false) }
+  }
+  return (
+    <div className="cv-storage">
+      <p className="small muted">
+        {kept
+          ? 'CV enregistré sur cet ordinateur jusqu’à ce que vous le remplaciez ou le supprimiez.'
+          : 'Base locale indisponible : ce CV est gardé en mémoire 30 minutes seulement.'}
+      </p>
+      <button type="button" className="btn ghost small" onClick={() => void remove()} disabled={busy}>
+        {busy ? 'Suppression…' : 'Supprimer mon CV'}
+      </button>
+      {error && <p className="error small" role="alert">{error}</p>}
+    </div>
+  )
+}
+
+export default function CvDashboard({ cv, ats, restoring, onDelete }: Props) {
+  if (!cv && restoring) {
+    return (
+      <div className="empty">
+        <span className="spinner" aria-hidden="true" />
+        <p role="status">Ouverture de votre CV enregistré…</p>
+      </div>
+    )
+  }
   if (!cv) {
     return (
       <div className="empty">
@@ -127,6 +167,7 @@ export default function CvDashboard({ cv, ats }: { cv: CvResult | null; ats: Ats
               <li key={c.label}>{c.href ? <a href={c.href} target="_blank" rel="noreferrer noopener">{c.label}</a> : c.label}</li>
             ))}
           </ul>
+          <DeleteCv kept={cv.kept === true} onDelete={onDelete} />
         </Card>
         {ats && (
           <Card title="Lisibilité ATS" icon="⌕">
