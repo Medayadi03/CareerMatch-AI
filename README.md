@@ -146,6 +146,18 @@ L’interface permet de déposer un CV, de le comparer à une offre et de prépa
 
 Pour arrêter les conteneurs en conservant leurs volumes : `docker compose down`.
 
+### Vérifier avant de pousser
+
+```powershell
+.\scripts\check.ps1                 # backend, frontend et compose, comme la CI
+.\scripts\check.ps1 -Only backend   # un seul groupe (backend, frontend, compose)
+.\scripts\check.ps1 -Clean          # réinstalle le frontend avec npm ci, comme la CI
+```
+
+Le script lance les mêmes commandes que `.github/workflows/ci.yml` et affiche un résumé. Il
+renvoie le code 1 si une étape échoue. Sans `uv`, il utilise `backend\.venv` et ne vérifie
+pas `uv.lock` ; installez `uv` pour reproduire la CI à l'identique.
+
 ## Organisation du dépôt
 
 ```text
@@ -156,6 +168,7 @@ datasets/         Conventions pour les données synthétiques
 experiments/      Futurs benchmarks reproductibles
 docs/             Architecture, décisions et suivi du projet
 .github/workflows/ Vérifications CI
+scripts/          Vérification locale identique à la CI (check.ps1)
 ```
 
 ## Documentation
