@@ -71,7 +71,7 @@ function SectionBody({ section }: { section: CvSection }) {
 export function Corrections({ ats }: { ats: AtsReport }) {
   const total = ats.language_issues.length + ats.technology_spelling.length
   return (
-    <Card title={`Corrections (${total})`} icon="✎">
+    <Card title={`Corrections (${total})`}>
       {total === 0 && <p className="ok-text">Aucune faute détectée par le correcteur.</p>}
       <ul className="fixes">
         {ats.language_issues.map((issue) => (
@@ -170,7 +170,7 @@ export default function CvDashboard({ cv, ats, restoring, onDelete }: Props) {
           <DeleteCv kept={cv.kept === true} onDelete={onDelete} />
         </Card>
         {ats && (
-          <Card title="Lisibilité ATS" icon="⌕">
+          <Card title="Lisibilité ATS">
             <ScoreRing value={ats.scores.readability} label="sur 100" />
             <ul className="checks">
               {ats.parsing.map((check) => (
@@ -179,7 +179,7 @@ export default function CvDashboard({ cv, ats, restoring, onDelete }: Props) {
             </ul>
           </Card>
         )}
-        <Card title="Sections attendues" icon="☰">
+        <Card title="Sections attendues">
           <ul className="checklist">
             {EXPECTED.map((type) => (
               <li key={type} className={present.has(type) ? 'yes' : 'no'}>
@@ -196,7 +196,7 @@ export default function CvDashboard({ cv, ats, restoring, onDelete }: Props) {
         {cv.status !== 'completed' && (
           <p className="warning">Extraction incomplète ({cv.status}) : certaines sections peuvent manquer.</p>
         )}
-        {person.presentation && <Card title="Présentation" icon="❝"><p>{person.presentation}</p></Card>}
+        {person.presentation && <Card title="Présentation"><p>{person.presentation}</p></Card>}
         <nav className="section-tabs" aria-label="Sections du CV">
           {cv.sections.map((s) => <a key={s.ref} href={`#cv`} onClick={(event) => {
             event.preventDefault()
@@ -205,13 +205,13 @@ export default function CvDashboard({ cv, ats, restoring, onDelete }: Props) {
         </nav>
         {cv.sections.map((section) => (
           <div id={`sec-${section.ref}`} key={section.ref}>
-            <Card title={sectionLabel(section)} icon="▸"><SectionBody section={section} /></Card>
+            <Card title={sectionLabel(section)}><SectionBody section={section} /></Card>
           </div>
         ))}
         <CvSearch cvId={cv.document_id} />
         {ats && <Corrections ats={ats} />}
         {ats && ats.recommendations.length > 0 && (
-          <Card title="Conseils pour votre CV" icon="↗">
+          <Card title="Conseils pour votre CV">
             <ul className="bullets">{ats.recommendations.map((r) => <li key={r}>{r}</li>)}</ul>
           </Card>
         )}

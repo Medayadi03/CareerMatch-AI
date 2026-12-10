@@ -19,7 +19,7 @@ function Terms({ items, tone }: { items: JudgedTerm[]; tone: string }) {
 export function JudgeCard({ judge, source }: { judge?: JudgeSummary | null; source: 'CV' | 'offre' }) {
   if (!judge || (!judge.removed.length && !judge.kept.length)) return null
   return (
-    <Card title="Termes évalués par le juge de compétences" icon="⚖" className="judge-card">
+    <Card title="Termes évalués par le juge de compétences" className="judge-card">
       <p className="muted small">
         Termes de l’{source === 'CV' ? 'extraction du CV' : 'offre'} inconnus de la taxonomie, notés par un classifieur
         local (probabilité d’être une compétence). Le score classe les termes ; il ne prouve aucune maîtrise.

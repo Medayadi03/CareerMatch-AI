@@ -1,5 +1,20 @@
 # Décisions d'architecture
 
+## ADR-038 — Présentation claire et éditoriale (9 décembre 2026)
+
+**Demande** : un site qui ressemble au travail d'un designer web, pas à une interface
+« générée par IA ». **Choix de l'utilisateur** : « Clair et éditorial ».
+
+**Décision** (`frontend/src/style.css` réécrit, classes existantes conservées) :
+- fond papier (`#faf8f4`), une couleur de marque (vert sapin `#1f4d45`), titres en serif,
+  texte en sans-serif ;
+- ni dégradés, ni halos, ni emojis décoratifs (✨ et icônes de cartes retirés) ;
+- fonctionnalités numérotées (01, 02…), filets fins, cartes sobres ;
+- textes revus : « Coach carrière », « CareerMatch », promesses vérifiables seulement.
+
+Vérifié en navigateur headless sur chaque page (bureau 1440 px, mobile 390 px sans
+débordement horizontal). Aucune nouvelle dépendance (polices système).
+
 ## ADR-036 — CV conservé jusqu'à remplacement ou suppression (PostgreSQL local) (9 décembre 2026)
 
 **Demande** : « je veux que le cv reste jusqu'à modifier depuis le candidat », au lieu

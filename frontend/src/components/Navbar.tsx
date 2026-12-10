@@ -11,15 +11,14 @@ const LINKS: { route: Route; label: string; needsCv?: boolean }[] = [
   { route: 'cv', label: 'Mon CV', needsCv: true },
   { route: 'offre', label: 'CV × Offre', needsCv: true },
   { route: 'recherche', label: 'Trouver des offres' },
-  { route: 'coach', label: 'Coach IA' },
+  { route: 'coach', label: 'Coach' },
 ]
 
 export default function Navbar({ route, hasCv, online }: Props) {
   return (
     <header className="navbar">
-      <a className="brand" href="#accueil" aria-label="CareerMatch AI, accueil">
-        <span className="brand-mark" aria-hidden="true">CM</span>
-        <span>CareerMatch<span className="accent"> AI</span></span>
+      <a className="brand" href="#accueil" aria-label="CareerMatch, accueil">
+        Career<span className="accent">Match</span>
       </a>
       <nav aria-label="Sections principales">
         <ul>

@@ -8,14 +8,14 @@ interface Props {
 }
 
 const FEATURES = [
-  { icon: '◎', title: 'Lecture de votre CV', text: 'Identité, formation, expériences, projets, compétences et langues, présentés section par section.' },
-  { icon: '⌕', title: 'Filtre ATS', text: 'Ce qu’un logiciel de recrutement lit vraiment : mots-clés de l’offre, critères bloquants, fautes.' },
-  { icon: '✦', title: 'Recruteur senior', text: 'Points forts, lacunes, preuves dans vos projets et questions d’entretien probables.' },
-  { icon: '↗', title: 'Recommandations', text: 'Des actions concrètes pour renforcer votre candidature à une offre précise.' },
+  { n: '01', title: 'Lecture de votre CV', text: 'Identité, formation, expériences, projets, compétences et langues, présentés section par section.' },
+  { n: '02', title: 'Filtre ATS', text: 'Ce qu’un logiciel de recrutement lit vraiment : mots-clés de l’offre, critères bloquants, fautes.' },
+  { n: '03', title: 'Offres de stage', text: 'Les offres publiées, classées selon votre profil, et les offres LinkedIn que vous importez.' },
+  { n: '04', title: 'Recommandations', text: 'Des actions concrètes pour renforcer votre candidature à une offre précise.' },
 ]
 
 const STEPS = [
-  { n: '01', title: 'Déposez votre CV', text: 'Un PDF texte (pas un scan). Analyse locale, rien n’est conservé.' },
+  { n: '01', title: 'Déposez votre CV', text: 'Un PDF texte (pas un scan). Analysé sur votre ordinateur, gardé jusqu’à ce que vous le supprimiez.' },
   { n: '02', title: 'Découvrez votre tableau de bord', text: 'Vos sections, votre lisibilité ATS et vos fautes éventuelles.' },
   { n: '03', title: 'Ajoutez une offre', text: 'Texte, PDF ou capture LinkedIn : comparaison, score et conseils.' },
 ]
@@ -24,15 +24,15 @@ export default function Home({ busy, error, hasCv, onCv }: Props) {
   return (
     <>
       <section className="hero">
-        <div className="hero-glow" aria-hidden="true" />
         <div className="hero-text">
-          <span className="eyebrow">Pour les étudiants · stages · PFE · premiers emplois</span>
+          <span className="eyebrow">Stages, PFE et premiers emplois</span>
           <h1>
             Votre CV, lu comme un <span className="gradient">recruteur</span> le lirait.
           </h1>
           <p className="lead">
-            CareerMatch AI analyse votre CV, le compare à une offre et vous dit précisément
-            quoi corriger et quoi mettre en avant, preuves à l’appui.
+            CareerMatch lit votre CV, le compare aux offres de stage et vous dit précisément
+            quoi corriger et quoi mettre en avant, en citant à chaque fois la ligne de votre CV
+            qui le prouve.
           </p>
           <div className="hero-actions">
             <button
@@ -45,8 +45,8 @@ export default function Home({ busy, error, hasCv, onCv }: Props) {
             <a className="btn ghost" href="#recherche">Trouver des offres</a>
           </div>
           <ul className="trust">
-            <li>Modèle IA local</li>
-            <li>Aucun CV conservé</li>
+            <li>Tout reste sur votre ordinateur</li>
+            <li>CV supprimable à tout moment</li>
             <li>Chaque conclusion a sa source</li>
           </ul>
         </div>
@@ -71,7 +71,7 @@ export default function Home({ busy, error, hasCv, onCv }: Props) {
         <div className="grid four">
           {FEATURES.map((feature) => (
             <article key={feature.title} className="feature">
-              <span className="feature-icon" aria-hidden="true">{feature.icon}</span>
+              <span className="feature-icon" aria-hidden="true">{feature.n}</span>
               <h3>{feature.title}</h3>
               <p>{feature.text}</p>
             </article>

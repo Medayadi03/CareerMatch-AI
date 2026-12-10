@@ -24,12 +24,12 @@ export function ScoreRing({ value, label, size = 132 }: { value: number; label: 
   )
 }
 
-export function Card({ title, icon, children, className = '' }: {
-  title?: string; icon?: string; children: ReactNode; className?: string
+export function Card({ title, children, className = '' }: {
+  title?: string; children: ReactNode; className?: string
 }) {
   return (
     <section className={`card ${className}`}>
-      {title && <h3><span aria-hidden="true">{icon}</span> {title}</h3>}
+      {title && <h3>{title}</h3>}
       {children}
     </section>
   )
@@ -71,7 +71,6 @@ export function Dropzone({ accept, hint, onFile, disabled }: {
         if (file && !disabled) onFile(file)
       }}
     >
-      <span className="drop-icon" aria-hidden="true">⇪</span>
       <p><strong>Glissez votre fichier ici</strong> ou</p>
       <button type="button" className="btn ghost" disabled={disabled} onClick={() => input.current?.click()}>
         Parcourir

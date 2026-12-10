@@ -40,10 +40,10 @@ export function Hit({ hit, open = false }: { hit: PassageHit; open?: boolean }) 
 }
 
 export function SemanticCard({ report, error }: { report: SemanticReport | null; error: string | null }) {
-  if (error) return <Card title="Matching sémantique" icon="◇"><p className="warning">Indisponible : {error}</p></Card>
+  if (error) return <Card title="Matching sémantique"><p className="warning">Indisponible : {error}</p></Card>
   if (!report) return null
   return (
-    <Card title="Matching sémantique (ESCO · BM25 + embeddings · reranking)" icon="◇" className="semantic">
+    <Card title="Matching sémantique (ESCO · BM25 + embeddings · reranking)" className="semantic">
       <div className="sem-summary">
         <span className="pill good">{report.counts.confirme ?? 0} confirmées</span>
         <span className="pill mid">{report.counts.preuve_possible ?? 0} preuves possibles</span>
@@ -115,7 +115,7 @@ export function CvSearch({ cvId }: { cvId: string }) {
     }
   }
   return (
-    <Card title="Rechercher dans mon CV par le sens" icon="⌕">
+    <Card title="Rechercher dans mon CV par le sens">
       <p className="muted small">
         Testez une compétence : la recherche combine les mots exacts (BM25) et le sens (embeddings bge-m3),
         puis explique le classement. Seuls les passages pertinents sont affichés. Exemple : « vision par ordinateur », « travail en équipe », « déploiement ».

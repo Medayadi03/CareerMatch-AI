@@ -10,7 +10,7 @@ export default function Coach() {
     <div className="page">
       <header className="page-head">
         <span className="eyebrow">Bientôt</span>
-        <h1>Coach IA</h1>
+        <h1>Coach carrière</h1>
         <p className="lead">
           Troisième évaluation de la plateforme, après l’ATS et le recruteur senior. Elle n’est pas
           encore implémentée : voici ce qui est prévu.

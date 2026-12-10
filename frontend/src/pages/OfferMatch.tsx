@@ -122,7 +122,7 @@ const GAP_STATUS: Record<string, string> = {
 /** Unproven tools of the offer: what the candidate builds on, and a concrete plan. */
 function AdaptationCard({ plan }: { plan: Adaptation }) {
   return (
-    <Card title="Capacité d’adaptation et plan d’action" icon="⇄" className="adaptation">
+    <Card title="Capacité d’adaptation et plan d’action" className="adaptation">
       <div className="adapt-head">
         {plan.score != null && <ScoreRing value={plan.score} label="Adaptation" size={112} />}
         <p className="small">
@@ -211,7 +211,7 @@ function Results({ analysis }: { analysis: Analysis }) {
       {[...(offer.warnings ?? []), ...(match?.warnings ?? [])].map((w) => <p key={w} className="warning">{w}</p>)}
 
       <div className="grid two">
-        <Card title="Ce que demande l’offre" icon="◈">
+        <Card title="Ce que demande l’offre">
           <h4 className="sub">Compétences obligatoires</h4><Chips items={offer.mandatory_skills} tone="strong" />
           <h4 className="sub">Souhaitées</h4><Chips items={offer.preferred_skills} />
           <h4 className="sub">Technologies du projet</h4><Chips items={offer.project_technologies} tone="soft" />
@@ -225,7 +225,7 @@ function Results({ analysis }: { analysis: Analysis }) {
           )}
         </Card>
         {ats && (
-          <Card title="Critères d’éligibilité" icon="⚑">
+          <Card title="Critères d’éligibilité">
             <ul className="criteria">
               {ats.eligibility.criteria.filter((c) => c.status !== 'non_applicable').map((c) => (
                 <li key={c.criterion} className={c.status}>
@@ -241,7 +241,7 @@ function Results({ analysis }: { analysis: Analysis }) {
       <JudgeCard judge={offer.skill_judge} source="offre" />
 
       {match && (
-        <Card title={`État de votre CV face à l’offre · ${VERDICT[match.verdict]}`} icon="◎">
+        <Card title={`État de votre CV face à l’offre · ${VERDICT[match.verdict]}`}>
           <p className="muted small">
             {`Score = 72 % technologies (${match.requirement_score}) + 28 % domaines (${match.domain_alignment})`}
             {match.bonus_points ? ` + bonus ${match.bonus_points} (${(match.bonus_terms ?? []).join(', ')})` : ''}
@@ -266,7 +266,7 @@ function Results({ analysis }: { analysis: Analysis }) {
       <SemanticCard report={analysis.semantic} error={analysis.semanticError} />
 
       {keywords.length > 0 && (
-        <Card title="Mots-clés vus par un ATS" icon="⌕">
+        <Card title="Mots-clés vus par un ATS">
           <div className="grid three">
             <div><h4 className="sub">Écrits comme dans l’offre</h4><Chips items={keywords.filter((k) => k.status === 'trouve_litteral').map(keywordLabel)} tone="good" /></div>
             <div><h4 className="sub">Écrits autrement</h4><Chips items={keywords.filter((k) => k.status === 'trouve_normalise').map((k) => `${keywordLabel(k)} ← ${k.normalized_match.cv_form ?? ''}`)} tone="mid" /></div>
@@ -276,7 +276,7 @@ function Results({ analysis }: { analysis: Analysis }) {
       )}
 
       {match?.review && (
-        <Card title="Avis du recruteur senior" icon="✦" className="review">
+        <Card title="Avis du recruteur senior" className="review">
           <p className="lead small">{match.review.summary}</p>
           <div className="grid two">
             <div><h4 className="sub">Points forts</h4><ul className="bullets good">{(match.review.strengths ?? []).map((s) => <li key={s}>{s}</li>)}</ul></div>
@@ -289,7 +289,7 @@ function Results({ analysis }: { analysis: Analysis }) {
       )}
 
       {tips.length > 0 && (
-        <Card title="Recommandations pour augmenter votre score" icon="↗" className="tips">
+        <Card title="Recommandations pour augmenter votre score" className="tips">
           <ol className="numbered">{tips.map((t) => <li key={t}>{t}</li>)}</ol>
         </Card>
       )}
