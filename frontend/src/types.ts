@@ -245,7 +245,7 @@ export interface SearchResult {
 
 // ---------- internship search agent (/api/v1/search/internships) ----------
 export interface SourceOffer {
-  source: 'pfebooks'
+  source: 'pfebooks' | 'linkedin'
   url: string
   title: string
   company: string | null
@@ -275,7 +275,16 @@ export interface SearchHit {
   prefilter: number
   query_terms: string[]
   cv_skills: string[]
+  cv_fields?: string[]
   analysis: OfferVerdict | null
+}
+
+/** What the agent understood of the CV (fields worked in, stated intent, keywords). */
+export interface CvInterests {
+  target_role: string | null
+  fields: { field: string; weight: number; skills: string[]; stated: boolean }[]
+  skills: string[]
+  keywords: string[]
 }
 
 export interface AgentStep { node: string; detail: string; elapsed_ms: number }
@@ -289,13 +298,14 @@ export interface InternshipSearch {
   analysed: number
   hits: SearchHit[]
   linkedin: { url: string; note: string }
+  interests?: CvInterests | null
   steps: AgentStep[]
   limits: string[]
 }
 
 export type SearchEvent =
   | { type: 'step'; step: AgentStep }
-  | { type: 'candidates'; found: number; queued: string[]; hits: SearchHit[] }
+  | { type: 'candidates'; found: number; queued: string[]; hits: SearchHit[]; interests: CvInterests | null }
   | { type: 'analysed'; url: string; analysis: OfferVerdict; logo: string | null }
   | { type: 'done'; result: InternshipSearch }
   | { type: 'error'; message: string }

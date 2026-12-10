@@ -7,6 +7,7 @@ import Home from './pages/Home'
 import JobSearch from './pages/JobSearch'
 import OfferMatch, { type Analysis } from './pages/OfferMatch'
 import { useRoute } from './routes'
+import { useImports } from './useImports'
 import { useInternshipSearch } from './useInternshipSearch'
 import type { AtsReport, CvResult } from './types'
 
@@ -42,6 +43,7 @@ export default function App() {
   const [offerBusy, setOfferBusy] = useState(false)
   const [offerError, setOfferError] = useState<string | null>(null)
   const search = useInternshipSearch(cv?.document_id ?? null)
+  const imports = useImports(cv?.document_id ?? null)
 
   useEffect(() => {
     let active = true
@@ -164,6 +166,7 @@ export default function App() {
             suggestions={suggestions}
             onAnalyse={(text) => { go('offre'); void onOffer({ kind: 'texte', text }) }}
             search={search}
+            imports={imports}
           />
         )}
         {route === 'coach' && <Coach />}

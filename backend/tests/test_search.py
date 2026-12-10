@@ -4,6 +4,7 @@ import json
 from typing import Any
 
 from fastapi.testclient import TestClient
+from test_ats import EXTRACTION, LINES
 
 from app.core.config import Settings
 from app.extraction.models import CandidateProfile, Entry, Skill
@@ -11,6 +12,7 @@ from app.llm.gateway import LlmGateway
 from app.llm.routing import CascadeRouter
 from app.llm.types import Completion, CompletionRequest
 from app.main import create_app
+from app.matching.taxonomy import concept_domain
 from app.search.agent import PROFILE_FETCH, build_graph, run_search, stream_search
 from app.search.linkedin import search_link
 from app.search.models import SourceOffer
@@ -23,6 +25,7 @@ from app.search.pfebooks import (
     parse_logo,
 )
 from app.search.prefilter import prefilter
+from app.search.profile import read_cv
 
 FEED = """<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/"
@@ -213,14 +216,41 @@ def test_logos_are_read_for_the_analysed_offers_only() -> None:
     assert all(h.offer.logo is None for h in result.hits if h.offer.title != "backend")
 
 
-def test_spontaneous_search_ranks_the_latest_offers_by_cv_skills() -> None:
+def test_spontaneous_search_reads_the_cv_then_searches_its_fields_and_skills() -> None:
     source = FakeSource(OFFERS)
     result = run_search(cv(), None, "Tunisie", source, router(), None, 2)
-    assert source.requests == [("", PROFILE_FETCH)]  # no keyword: latest offers, one request
     assert result.mode == "profile" and result.query == "" and result.expanded == []
+    assert result.interests is not None
+    keywords = result.interests.keywords
+    assert {"DevOps", "Backend", "Python"} <= set(keywords) and len(keywords) <= 4
+    # latest offers first, then one request per keyword drawn from the CV (1 req/s)
+    assert source.requests == [("", PROFILE_FETCH), *((k, 30) for k in keywords)]
     assert result.hits[0].offer.title == "backend" and not result.hits[0].query_terms
-    assert result.hits[-1].analysis is None  # 'comptable' names no CV skill: not analysed
-    assert "keywords=stage&" in result.linkedin.url
+    assert set(result.hits[0].cv_fields) >= {"Backend", "DevOps & Cloud"}
+    assert result.hits[-1].analysis is None  # 'comptable' names nothing of the CV
+    assert f"keywords=stage+{keywords[0]}" in result.linkedin.url
+
+
+def test_reading_the_cv_counts_proofs_and_stated_intent() -> None:
+    profile = cv()
+    profile.identity.presentation = "Je souhaite un stage en NLP et LLM."
+    read = read_cv(profile)
+    fields = {f.field: f for f in read.fields}
+    assert fields["NLP"].stated and fields["IA générative & LLM"].stated  # intent, no project
+    assert fields["Backend"].skills == ["FastAPI"] and not fields["Backend"].stated
+    assert "Intelligence artificielle" not in fields  # root dropped next to precise AI fields
+    assert "Langages" not in fields  # 'Python' is a language, not a field of interest
+    assert all(not concept_domain(k) for k in read.keywords if k in read.skills)
+
+
+def test_the_candidate_chooses_how_many_offers_are_analysed() -> None:
+    many = [offer(f"backend-{i}", "- Python\n- FastAPI") for i in range(6)]
+    result = run_search(cv(), "Python", "Tunisie", FakeSource(many), router(), None, 5)
+    assert result.analysed == 5 and len(result.hits) == 6
+    with TestClient(create_app(Settings(web_dir=None))) as client:
+        for analyse in (0, 31):
+            body = {"cv_id": "absent", "query": "Python", "analyse": analyse}
+            assert client.post("/api/v1/search/internships", json=body).status_code == 422
 
 
 def test_stream_announces_candidates_then_each_analysis_then_the_result() -> None:
@@ -244,3 +274,21 @@ def test_stream_api_needs_an_analysed_cv() -> None:
             "/api/v1/search/internships/stream", json={"cv_id": "absent", "query": "x"}
         )
         assert short.status_code == 422  # a query, when given, has 2 characters at least
+
+
+def test_an_imported_linkedin_offer_gets_the_same_analysis() -> None:
+    app = create_app(Settings(web_dir=None))
+    with TestClient(app) as client:
+        app.state.llm = router()
+        cv_id = app.state.analyses.put(EXTRACTION, {line.id: line for line in LINES})
+        text = "Stage PFE\nCompétences requises\n- Python\n- Docker\n- Kubernetes"
+        body = {"cv_id": cv_id, "text": text, "title": "Stage DevOps", "company": "Exemple"}
+        response = client.post("/api/v1/search/imported", json=body)
+        assert response.status_code == 200, response.text
+        verdict = response.json()
+        assert verdict["status"] == "completed" and verdict["score"] is not None
+        assert verdict["mandatory"] == "1.8/3"  # Docker, Kubernetes only listed in this CV
+        short = client.post("/api/v1/search/imported", json={**body, "text": "trop court"})
+        assert short.status_code == 422
+        unknown = client.post("/api/v1/search/imported", json={**body, "cv_id": "absent"})
+        assert unknown.status_code == 404

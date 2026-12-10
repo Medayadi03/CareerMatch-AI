@@ -182,7 +182,7 @@ scripts/          Vérification locale identique à la CI (check.ps1)
 - [Architecture](docs/ARCHITECTURE.md) et [décisions techniques](docs/DECISIONS.md)
 - [Roadmap](docs/ROADMAP.md) et [état détaillé de l’avancement](docs/PROGRESS.md)
 - [Stack technique](docs/TECH_STACK.md) et [stratégie d’évaluation](docs/EVALUATION.md)
-- [Agent de recherche de stage](docs/INTERNSHIP_SEARCH.md) (PFE Books RSS, LinkedIn en lien, LangGraph)
+- [Agent de recherche de stage](docs/INTERNSHIP_SEARCH.md) (PFE Books RSS, lecture du CV, nombre d’offres au choix, import LinkedIn en un clic, LangGraph)
 - [Juge de compétences](docs/SKILL_JUDGE.md), [cache multi-niveaux](docs/CACHE.md) et [matching sémantique / retrieval](docs/SEMANTIC_MATCHING.md)
 
 ---

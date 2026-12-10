@@ -5,8 +5,9 @@ from typing import Literal
 from pydantic import BaseModel, Field
 
 from app.matching.models import Verdict
+from app.search.profile import CvInterests
 
-SourceName = Literal["pfebooks"]
+SourceName = Literal["pfebooks", "linkedin"]
 
 
 class SourceOffer(BaseModel):
@@ -31,6 +32,7 @@ class Prefiltered(BaseModel):
     score: float = Field(description="Quick ranking: query terms + CV skills named in the text")
     query_terms: list[str] = Field(default_factory=list)
     cv_skills: list[str] = Field(default_factory=list)
+    cv_fields: list[str] = Field(default_factory=list, description="CV fields the offer names")
 
 
 class OfferVerdict(BaseModel):
@@ -53,6 +55,7 @@ class SearchHit(BaseModel):
     prefilter: float
     query_terms: list[str]
     cv_skills: list[str]
+    cv_fields: list[str] = Field(default_factory=list)
     analysis: OfferVerdict | None = Field(
         default=None, description="None: listed only (beyond the analysed top N)"
     )
@@ -78,6 +81,27 @@ class SearchRequest(BaseModel):
         description="Technology or field; omitted: spontaneous search for the CV profile",
     )
     location: str = Field(default="Tunisie", min_length=2, max_length=60)
+    analyse: int = Field(
+        default=10,
+        ge=1,
+        le=30,
+        description="Offers analysed in detail (candidate's choice; about 15 s each)",
+    )
+
+
+class ImportedOffer(BaseModel):
+    """An offer the candidate sent from a page they were reading (LinkedIn one-click import).
+
+    Read by the candidate's own browser on the page they opened, one offer per click: no
+    automated access to LinkedIn. Untrusted text: it only goes through the verified
+    extraction, like any offer.
+    """
+
+    cv_id: str
+    text: str = Field(min_length=40, max_length=20_000)
+    title: str | None = Field(default=None, max_length=200)
+    company: str | None = Field(default=None, max_length=120)
+    url: str | None = Field(default=None, max_length=500)
 
 
 class SearchResponse(BaseModel):
@@ -89,5 +113,8 @@ class SearchResponse(BaseModel):
     analysed: int
     hits: list[SearchHit]
     linkedin: LinkedInLink
+    interests: CvInterests | None = Field(
+        default=None, description="What the agent read in the CV (spontaneous search)"
+    )
     steps: list[AgentStep]
     limits: list[str]

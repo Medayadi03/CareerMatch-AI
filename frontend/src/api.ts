@@ -1,6 +1,6 @@
 // Typed client of the CareerMatch backend. Nothing is stored in the browser: the CV and the
 // offer stay in memory on the page and in the backend's short-lived analysis store.
-import type { AtsReport, CvResult, MatchResult, OfferResult, SearchEvent, SearchResult, SemanticReport } from './types'
+import type { AtsReport, CvResult, MatchResult, OfferResult, OfferVerdict, SearchEvent, SearchResult, SemanticReport } from './types'
 
 // Unset (npm run dev): the backend on localhost:8000. Empty (Docker build): same origin.
 export const apiUrl = (import.meta.env.VITE_API_URL ?? 'http://localhost:8000').replace(/\/$/, '')
@@ -107,13 +107,14 @@ export async function streamInternships(
   cvId: string,
   query: string | null,
   location: string,
+  analyse: number,
   onEvent: (event: SearchEvent) => void,
 ): Promise<void> {
   const controller = new AbortController()
   const timeout = window.setTimeout(() => controller.abort(), 600_000)
   try {
     const response = await fetch(`${apiUrl}/api/v1/search/internships/stream`, {
-      ...json({ cv_id: cvId, query, location }),
+      ...json({ cv_id: cvId, query, location, analyse }),
       signal: controller.signal,
     })
     if (!response.ok || !response.body) {
@@ -144,4 +145,12 @@ export async function streamInternships(
   } finally {
     window.clearTimeout(timeout)
   }
+}
+
+export interface ImportedOfferInput { text: string; title: string | null; company: string | null; url: string | null }
+
+// One offer the candidate sent from a LinkedIn page they were reading (one-click import):
+// the same analysis as the agent's offers.
+export function analyseImported(cvId: string, offer: ImportedOfferInput): Promise<OfferVerdict> {
+  return call('/api/v1/search/imported', json({ cv_id: cvId, ...offer }), 180_000)
 }

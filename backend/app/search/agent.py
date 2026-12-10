@@ -3,7 +3,10 @@
     plan -> search -> prefilter -> analyse (loop, one offer per step) -> rank -> END
 
 Two modes: a query ('Python', 'data science') or none, the spontaneous search for the CV
-profile: the latest offers of the place, ranked by the CV skills they name.
+profile: the agent reads the CV (app/search/profile.py: fields worked in, presentation,
+target role), searches the latest offers plus a few keywords drawn from it, and ranks
+them by the CV fields and skills they name. The candidate chooses how many offers are
+analysed in detail (5 to 30).
 - plan: the query's wordings (taxonomy, ESCO, field tools) and the source keywords;
 - search: pfebooks.com RSS feed (one request, 1 h cache); a second request with the
   canonical name only when the first finds fewer than MIN_FOUND offers;
@@ -42,6 +45,7 @@ from app.search.models import (
 )
 from app.search.pfebooks import PfeBooks, SourceError
 from app.search.prefilter import prefilter, query_wordings
+from app.search.profile import CvInterests, read_cv
 
 MIN_FOUND = 5
 PROFILE_FETCH = 50  # no query: a wider pool of the latest offers, still one request
@@ -67,6 +71,7 @@ class State(TypedDict, total=False):
     queue: list[Prefiltered]
     verdicts: dict[str, OfferVerdict]
     logos: dict[str, str]
+    interests: CvInterests
     hits: list[SearchHit]
     steps: Annotated[list[AgentStep], add]
 
@@ -121,8 +126,18 @@ def build_graph(
         started = perf_counter()
         query = state["query"].strip()
         if not query:
-            detail = "recherche spontanée : dernières offres du lieu, triées par vos compétences"
-            return {"wordings": [], "keywords": [""], "steps": _step("plan", started, detail)}
+            interests = read_cv(cv)
+            fields = ", ".join(f.field for f in interests.fields[:3]) or "aucun domaine reconnu"
+            detail = (
+                f"lecture du CV : {fields} ; mots-clés source : dernières offres, "
+                + ", ".join(interests.keywords)
+            )
+            return {
+                "wordings": [],
+                "keywords": ["", *interests.keywords],
+                "interests": interests,
+                "steps": _step("plan", started, detail),
+            }
         keywords = [query]
         named = canonical(normalize_skill(query))
         if named.casefold() != query.casefold():
@@ -135,9 +150,10 @@ def build_graph(
         started = perf_counter()
         offers: dict[str, SourceOffer] = {}
         notes = []
+        profile = not state["query"].strip()
         for keyword in state["keywords"]:
-            if len(offers) >= MIN_FOUND:
-                break
+            if not profile and len(offers) >= MIN_FOUND:
+                break  # a query: the fallback keyword only when the first finds too few
             try:
                 count = fetch_count if keyword else PROFILE_FETCH
                 found, cached = source.search(keyword, state["location"], count)
@@ -155,7 +171,9 @@ def build_graph(
 
     def rank_quickly(state: State) -> State:
         started = perf_counter()
-        ranked = prefilter(state["offers"], state["query"], cv)
+        interests = state.get("interests")
+        fields = interests.fields if interests else []
+        ranked = prefilter(state["offers"], state["query"], cv, fields)
         queue = [r for r in ranked if r.score > 0][:analyse_top]
         detail = f"{len(ranked)} offres triées, {len(queue)} retenues pour l'analyse détaillée"
         return {
@@ -204,6 +222,7 @@ def build_graph(
                 prefilter=item.score,
                 query_terms=item.query_terms,
                 cv_skills=item.cv_skills,
+                cv_fields=item.cv_fields,
                 analysis=verdicts.get(item.offer.url),
             )
             for index, item in enumerate(ordered)
@@ -246,7 +265,8 @@ def stream_search(
     """
     mode: Literal["query", "profile"] = "query" if query else "profile"
     text = (query or "").strip()
-    graph = build_graph(cv, source, llm, judge, analyse_top, parallel=parallel)
+    fetch = min(60, max(30, 2 * analyse_top))  # a pool wider than what gets analysed
+    graph = build_graph(cv, source, llm, judge, analyse_top, fetch, parallel)
     state: dict[str, Any] = {"steps": []}
     updates = graph.stream(
         {"query": text, "location": location, "steps": []},
@@ -261,8 +281,10 @@ def stream_search(
             state.update({k: v for k, v in change.items() if k != "steps"})
             state["steps"] = [*state["steps"], *change.get("steps", [])]
             if node == "prefilter":
+                read = state.get("interests")
                 yield {
                     "type": "candidates",
+                    "interests": read.model_dump() if read else None,
                     "found": len(state.get("offers", [])),
                     "queued": [item.offer.url for item in change.get("queue", [])],
                     "hits": [
@@ -272,6 +294,7 @@ def stream_search(
                             prefilter=item.score,
                             query_terms=item.query_terms,
                             cv_skills=item.cv_skills,
+                            cv_fields=item.cv_fields,
                         ).model_dump()
                         for index, item in enumerate(change.get("ranked", []))
                     ],
@@ -285,7 +308,8 @@ def stream_search(
                     "logo": change.get("logos", {}).get(url),
                 }
     hits: list[SearchHit] = state.get("hits", [])
-    label = text or (cv.identity.target_role or "")
+    interests: CvInterests | None = state.get("interests")
+    label = text or (interests.keywords[0] if interests and interests.keywords else "")
     yield {
         "type": "done",
         "result": SearchResponse(
@@ -297,6 +321,7 @@ def stream_search(
             analysed=sum(1 for h in hits if h.analysis is not None),
             hits=hits,
             linkedin=search_link(label, location),
+            interests=interests,
             steps=state["steps"],
             limits=LIMITS,
         ),

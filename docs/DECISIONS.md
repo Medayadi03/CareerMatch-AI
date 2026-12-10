@@ -15,6 +15,35 @@
 Vérifié en navigateur headless sur chaque page (bureau 1440 px, mobile 390 px sans
 débordement horizontal). Aucune nouvelle dépendance (polices système).
 
+## ADR-037 — Recherche v2 : lecture du CV, nombre d'offres au choix, import LinkedIn en un clic (9 décembre 2026)
+
+**Demande** :
+- garder toutes les offres bien notées, avec un nombre affiché au choix (5, 10, 15, 20…) ;
+- chercher d'après le CV entier (présentation, domaines travaillés) ;
+- extraire plus d'offres LinkedIn « par scraping ou agent spécial ».
+
+**Choix de l'utilisateur** : « Import en un clic » pour LinkedIn.
+
+**Décision** :
+- `read_cv` (`app/search/profile.py`, déterministe) : poids par domaine selon la preuve
+  des compétences (1 / 0,6 / 0,5 / 0,25, parents à moitié) et +1 pour ce qui est cité dans
+  la présentation, le titre ou le poste visé ; au plus 4 mots-clés de recherche ;
+- en mode profil, un flux par mot-clé (5 au plus) ; le tri rapide ajoute un bonus pour
+  les domaines du CV nommés par l'offre (jusqu'à 1,5) ;
+- `SearchRequest.analyse` (1 à 30, défaut 10), plafonné par `SEARCH_ANALYSE_MAX`
+  (remplace `SEARCH_ANALYSE_TOP`) ;
+- LinkedIn : un favori (*bookmarklet*) que le candidat clique sur l'offre qu'il lit ; les
+  données passent dans le fragment d'URL (`#importer=`), jamais par un serveur ;
+  `POST /api/v1/search/imported` applique la même analyse.
+
+**Refusé** : scraping LinkedIn ou agent navigateur qui parcourt LinkedIn (conditions de
+LinkedIn, AGENTS.md, risque de bannissement du compte). L'import en un clic est une action
+du candidat, une offre à la fois.
+
+**Limites** : sélecteurs CSS de LinkedIn susceptibles de changer (repli : texte
+sélectionné) ; domaine « Mobile » absent de la taxonomie ; la lecture du CV reste une
+heuristique (ce qui est cité n'est pas une maîtrise).
+
 ## ADR-036 — CV conservé jusqu'à remplacement ou suppression (PostgreSQL local) (9 décembre 2026)
 
 **Demande** : « je veux que le cv reste jusqu'à modifier depuis le candidat », au lieu

@@ -1,16 +1,35 @@
 # Agent de recherche de stage
 
 Page « Trouver des offres » (`#recherche`), endpoint `POST /api/v1/search/internships`.
-Décision : ADR-035.
+Décisions : ADR-035 (agent), ADR-037 (lecture du CV, nombre d'offres, import LinkedIn).
 
 ## Ce que fait l'agent (implémenté)
 
 Le candidat tape une technologie ou un domaine (« Python », « data science »). Le lieu par
 défaut est « Tunisie ».
 
-**Recherche spontanée** : à l'ouverture de la page avec un CV analysé, ou avec le bouton
-« ✨ Pour mon profil », l'agent part sans requête. Il lit les 50 dernières offres du lieu
-(une requête) et les trie par les compétences du CV qu'elles citent.
+**Recherche d'après le CV** : à l'ouverture de la page avec un CV analysé, ou avec le bouton
+« D'après tout mon CV », l'agent part sans requête. Il lit d'abord le CV
+(`app/search/profile.py`, déterministe, sans LLM) :
+- chaque compétence crédite son domaine de la taxonomie selon sa preuve (utilisée 1,
+  certifiée 0,6, listée 0,5, en apprentissage 0,25) et ses domaines parents à moitié ;
+- une compétence ou un domaine cité dans la présentation, le titre ou le poste visé
+  ajoute +1 (intention déclarée) ;
+- « Langages » est ignoré ; « Intelligence artificielle » s'efface derrière un domaine IA
+  plus précis sauf s'il est cité dans la présentation.
+
+Il en tire au plus 4 mots-clés : le poste visé s'il est court (3 mots au plus), le mot de
+recherche des 2 premiers domaines et les 2 premiers outils. Il lit les 50 dernières offres
+du lieu, puis 30 offres par mot-clé, et les trie par les compétences du CV qu'elles citent
+et par les domaines du CV qu'elles nomment (bonus jusqu'à 1,5 selon le poids du domaine).
+La page affiche ce que l'agent a retenu : domaines avec leurs compétences, poste visé et
+recherches lancées.
+
+**Nombre d'offres analysées** : le candidat choisit 5, 10, 15, 20 ou 30 (10 par défaut ;
+plafond serveur `SEARCH_ANALYSE_MAX`, 30). La page affiche la durée estimée (environ 15 s
+par offre la première fois, quelques secondes avec le cache). Les offres analysées sont
+classées par score ; les autres sont repliées derrière « Voir les N autres offres
+trouvées (non analysées) ».
 
 **Affichage progressif** : `POST /api/v1/search/internships/stream` envoie des événements
 NDJSON (une ligne JSON par événement) :
@@ -26,15 +45,15 @@ l'API.
 
 | Nœud | Rôle | LLM |
 |---|---|---|
-| `plan` | mots-clés de recherche : la requête, plus sa forme canonique dans la taxonomie si elle diffère | non |
-| `search` | flux RSS public de PFE Books ; le second mot-clé n'est lu que si la première lecture donne moins de 5 offres | non |
-| `prefilter` | tri rapide : mots de la requête (et outils du domaine) présents dans le texte, compétences du CV citées (pondérées par le niveau de preuve) | non |
+| `plan` | mots-clés de recherche : la requête, plus sa forme canonique dans la taxonomie si elle diffère ; sans requête, lecture du CV (domaines, intention, mots-clés) | non |
+| `search` | flux RSS public de PFE Books ; avec une requête, le second mot-clé n'est lu que si la première lecture donne moins de 5 offres ; d'après le CV, tous les mots-clés sont lus (5 flux au plus) | non |
+| `prefilter` | tri rapide : mots de la requête (et outils du domaine) présents dans le texte, compétences du CV citées (pondérées par le niveau de preuve), domaines du CV nommés | non |
 | `analyse` | **la même analyse que la page CV × Offre** (extraction de l'offre, juge de compétences, matching déterministe), une offre par passage dans la boucle | oui (local, Ollama) |
 | `rank` | offres notées classées par score, puis les autres par tri rapide | non |
 
 `analyse` boucle sur lui-même (arête conditionnelle) jusqu'à ce que la file soit vide :
-10 offres au plus (`SEARCH_ANALYSE_TOP`, 1 à 20). Les offres suivantes sont listées sans
-note, avec leur lien.
+le nombre choisi par le candidat (1 à 30). Les offres suivantes sont listées sans note,
+avec leur lien.
 
 Chaque résultat affiche :
 - le logo de l'entreprise, ou un monogramme coloré ;
@@ -45,11 +64,11 @@ Chaque résultat affiche :
 - le lien vers l'offre d'origine.
 
 Au-dessus, quatre indicateurs (offres trouvées, analysées, meilleur score, scores ≥ 45) et
-des filtres (Toutes / Notées / Score ≥ 45, par type). Le bouton « Analyser en détail » envoie le texte de l'offre à la page CV × Offre
+des filtres (Toutes les offres analysées / Bons scores ≥ 45, par type). Le bouton « Analyse complète » envoie le texte de l'offre à la page CV × Offre
 (ATS, revue recruteur, couche sémantique).
 
-Les résultats restent affichés quand on passe à une autre page, par exemple après « Analyser
-en détail ». Ils sont remplacés par la recherche suivante. Ils sont gardés en mémoire
+Les résultats restent affichés quand on passe à une autre page, par exemple après « Analyse
+complète ». Ils sont remplacés par la recherche suivante. Ils sont gardés en mémoire
 seulement, sans localStorage, et masqués si un autre CV est analysé.
 
 ## Sources
@@ -57,7 +76,7 @@ seulement, sans localStorage, et masqués si un autre CV est analysé.
 | Source | Mode | Pourquoi |
 |---|---|---|
 | PFE Books | lecture automatique du flux RSS public (`?feed=job_feed&search_keywords=…&search_location=…`) | `robots.txt` l'autorise, aucune connexion, flux prévu pour être lu par des programmes |
-| LinkedIn | **lien seulement** (recherche de stages préremplie) | les conditions de LinkedIn interdisent la lecture automatisée sans autorisation (AGENTS.md) ; le candidat ouvre le lien puis importe une offre (texte ou capture) dans la page CV × Offre |
+| LinkedIn | **lien + import en un clic par le candidat** (favori « Envoyer à CareerMatch ») | les conditions de LinkedIn interdisent la lecture automatisée sans autorisation (AGENTS.md) ; CareerMatch ne se connecte jamais à LinkedIn |
 
 Logos (demande de l'utilisateur, 9 décembre) :
 - seules les offres analysées (10 au plus) sont concernées ;
@@ -70,8 +89,27 @@ Logos (demande de l'utilisateur, 9 décembre) :
 
 Le point d'accès AJAX interne du site n'est pas utilisé.
 
+### Import LinkedIn en un clic (implémenté)
+
+Le candidat glisse le bouton « Envoyer à CareerMatch » dans ses favoris (un *bookmarklet*,
+`frontend/src/useImports.ts`). Sur une offre LinkedIn qu'il lit lui-même, un clic :
+- prend le texte sélectionné (plus de 200 caractères) ou le bloc de description de la page,
+  le titre et l'entreprise ;
+- ouvre CareerMatch avec ces données dans le fragment d'URL (`#importer=…`) : le fragment
+  n'est jamais envoyé à un serveur, et la page LinkedIn n'envoie aucune requête ailleurs ;
+- une offre par clic, aucune navigation ni lecture automatique.
+
+CareerMatch valide l'import (texte de 40 à 20 000 caractères, seuls les liens
+`https://*.linkedin.com` sont gardés), le garde dans `localStorage` (`careermatch.imports`,
+30 offres au plus, texte d'offre public seulement), puis l'analyse avec
+`POST /api/v1/search/imported` : la même analyse que PFE Books, une offre à la fois.
+
+Limite : les sélecteurs CSS de LinkedIn peuvent changer ; le favori demande alors de
+sélectionner le texte de l'offre puis de cliquer à nouveau.
+
 Règles de politesse pour PFE Books (`app/search/pfebooks.py`) :
-- une requête de flux par recherche (deux au plus) et une page par offre analysée (logo),
+- une requête de flux par mot-clé (deux au plus avec une requête, cinq au plus d'après le
+  CV) et une page par offre analysée (logo),
   1 requête/s au maximum pour tout le processus ;
 - User-Agent générique qui annonce un outil étudiant local ; pas de redirection suivie ;
   réponse limitée à 2 Mo ; seuls les liens `pfebooks.com` sont gardés ;
@@ -110,8 +148,11 @@ et analysées, mesurées sur pfebooks.com avec le CV synthétique).
 ## Planifié / optionnel (non implémenté)
 
 - Autres sources avec API ou autorisation (ex. API d'offres officielle) : optionnel.
-- LinkedIn automatique : seulement avec une API autorisée par LinkedIn.
+- LinkedIn automatique : seulement avec une API autorisée par LinkedIn ; l'import en un clic
+  le remplace.
 - Scraping LinkedIn : refusé (conditions de LinkedIn, AGENTS.md), voir ADR-035.
 - Analyse parallèle de plusieurs offres : possible (`parallel`) mais limitée par la mémoire
   GPU du LLM local ; non activée.
-- Alertes ou historique de recherche : exige persistance et rétention, hors périmètre.
+- Alertes ou historique de recherche : non implémenté (seul le CV est conservé, ADR-036).
+- Domaine « Mobile » (Flutter, Dart) absent de la taxonomie : ces compétences ne donnent pas
+  de domaine de recherche.

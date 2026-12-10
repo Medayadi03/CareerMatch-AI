@@ -1,5 +1,32 @@
 # État réel — mise à jour du 9 décembre 2026
 
+## CV conservé, recherche v2, import LinkedIn, nouvelle présentation — 9 décembre 2026 (non commité)
+
+- **Implémenté** :
+  - CV conservé dans PostgreSQL jusqu'à remplacement ou suppression (ADR-036) :
+    `app/persistence/`, `PersistentStore`, `GET`/`DELETE /api/v1/cv/{id}`, bouton
+    « Supprimer mon CV », réouverture automatique au chargement ;
+  - lecture du CV pour la recherche (`app/search/profile.py`), mots-clés multiples, bonus de
+    domaine, nombre d'offres analysées au choix 5 à 30 (ADR-037) ;
+  - import LinkedIn en un clic (favori) et `POST /api/v1/search/imported` ;
+  - présentation claire et éditoriale (ADR-038) ;
+  - `scripts/check.ps1` : mêmes vérifications que la CI.
+- **Mesuré** (Docker, CV synthétique, pfebooks.com réel, Chrome headless) :
+  - CV : `kept=true`, rouvert après redémarrage du backend (200) et après rechargement de
+    la page ; suppression 204 puis 404, ligne retirée de la table ;
+  - recherche d'après le CV, 5 offres : 148 offres trouvées (5 flux), 113 s, scores 48 à 68 ;
+  - même recherche dans la page, 10 offres : 104 s (5 analyses déjà en cache), meilleur
+    score 72, 10 scores ≥ 45, 138 autres offres repliées ;
+  - import LinkedIn simulé (offre synthétique via `#importer=`) : reçu, analysé, score 73 ;
+  - mobile 390 px sans débordement ; aucune erreur JS.
+- **Corrigé pendant la vérification** : le mot de passe de `.env` contenait un caractère
+  réservé des URL ; il passe maintenant par `PGPASSWORD`.
+- **Vérifié** : `scripts/check.ps1` vert (Ruff, format, mypy, pytest 353 réussis /
+  2 ignorés, ESLint, build, compose config).
+- **Limites** : domaine « Mobile » absent de la taxonomie ; sélecteurs LinkedIn
+  susceptibles de changer ; pas d'authentification (usage local) ; le test de la base
+  réelle (`CAREERMATCH_TEST_DATABASE_URL`) est ignoré sans base, vérifié ici par l'API.
+
 ## Recherche de stage (agent LangGraph) — 9 décembre 2026
 
 - **Implémenté** (ADR-035, docs/INTERNSHIP_SEARCH.md) :

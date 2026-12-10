@@ -4,6 +4,8 @@ export type Route = 'accueil' | 'cv' | 'offre' | 'recherche' | 'coach'
 const ROUTES: Route[] = ['accueil', 'cv', 'offre', 'recherche', 'coach']
 
 function current(): Route {
+  // '#importer=...' is an offer sent by the LinkedIn bookmarklet: shown on the search page.
+  if (window.location.hash.startsWith('#importer=')) return 'recherche'
   const hash = window.location.hash.replace('#', '') as Route
   return ROUTES.includes(hash) ? hash : 'accueil'
 }

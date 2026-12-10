@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { streamInternships } from './api'
-import type { AgentStep, InternshipSearch, SearchEvent, SearchHit } from './types'
+import type { AgentStep, CvInterests, InternshipSearch, SearchEvent, SearchHit } from './types'
 
 export interface SearchRun {
   cvId: string
@@ -12,6 +12,7 @@ export interface SearchRun {
   queued: string[]
   analysed: string[]
   steps: AgentStep[]
+  interests: CvInterests | null
   result: InternshipSearch | null
   error: string | null
 }
@@ -21,6 +22,8 @@ export interface SearchState {
   setQuery: (value: string) => void
   where: string
   setWhere: (value: string) => void
+  count: number
+  setCount: (value: number) => void
   busy: boolean
   run: SearchRun | null
   start: (query: string | null) => Promise<void>
@@ -31,7 +34,7 @@ function apply(run: SearchRun, event: SearchEvent): SearchRun {
     case 'step':
       return { ...run, steps: [...run.steps, event.step] }
     case 'candidates':
-      return { ...run, found: event.found, queued: event.queued, hits: event.hits }
+      return { ...run, found: event.found, queued: event.queued, hits: event.hits, interests: event.interests }
     case 'analysed':
       return {
         ...run,
@@ -41,7 +44,13 @@ function apply(run: SearchRun, event: SearchEvent): SearchRun {
           : hit)),
       }
     case 'done':
-      return { ...run, result: event.result, hits: event.result.hits, found: event.result.found }
+      return {
+        ...run,
+        result: event.result,
+        hits: event.result.hits,
+        found: event.result.found,
+        interests: event.result.interests ?? run.interests,
+      }
     case 'error':
       return { ...run, error: `La recherche s’est interrompue (${event.message}).` }
   }
@@ -53,6 +62,7 @@ function apply(run: SearchRun, event: SearchEvent): SearchRun {
 export function useInternshipSearch(cvId: string | null): SearchState {
   const [query, setQuery] = useState('')
   const [where, setWhere] = useState('Tunisie')
+  const [count, setCount] = useState(10)
   const [busy, setBusy] = useState(false)
   const [run, setRun] = useState<SearchRun | null>(null)
 
@@ -64,10 +74,10 @@ export function useInternshipSearch(cvId: string | null): SearchState {
     setBusy(true)
     setRun({
       cvId, mode: raw === null ? 'profile' : 'query', query: text, location,
-      hits: [], found: null, queued: [], analysed: [], steps: [], result: null, error: null,
+      hits: [], found: null, queued: [], analysed: [], steps: [], interests: null, result: null, error: null,
     })
     try {
-      await streamInternships(cvId, raw === null ? null : text, location, (event) => {
+      await streamInternships(cvId, raw === null ? null : text, location, count, (event) => {
         setRun((current) => (current ? apply(current, event) : current))
       })
     } catch (e) {
@@ -80,7 +90,7 @@ export function useInternshipSearch(cvId: string | null): SearchState {
   }
 
   return {
-    query, setQuery, where, setWhere, busy,
+    query, setQuery, where, setWhere, count, setCount, busy,
     run: run && run.cvId === cvId ? run : null,
     start,
   }
