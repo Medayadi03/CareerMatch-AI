@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { OfferInput } from '../api'
+import CvTex from '../components/CvTex'
 import { Card, Chips, Dropzone, ErrorBox, Loader, ScoreRing } from '../components/ui'
 import { JudgeCard } from '../components/JudgeCard'
 import { SemanticCard } from '../components/Semantic'
@@ -294,6 +295,7 @@ function Results({ analysis }: { analysis: Analysis }) {
         </Card>
       )}
       {ats && <Corrections ats={ats} />}
+      {match && <CvTex key={match.match_id} matchId={match.match_id} />}
     </div>
   )
 }

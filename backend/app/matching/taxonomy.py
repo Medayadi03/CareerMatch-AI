@@ -14,7 +14,7 @@ from app.documents.structured import EXTENDED_TECHNOLOGIES
 from app.extraction.grounding import norm
 from app.matching.esco import esco_aliases
 
-TAXONOMY_VERSION = "skills-v5"
+TAXONOMY_VERSION = "skills-v6"  # v6: names written in two words
 
 DOMAINS: dict[str, tuple[str, ...]] = {
     # Root field: 'AI', 'IA', 'Artificial Intelligence' are one skill (2026-12-06).
@@ -196,6 +196,11 @@ ALIASES: dict[str, str] = {
     "ai & ml": "Intelligence artificielle", "ai/ml": "Intelligence artificielle",
     "ia/ml": "Intelligence artificielle",
     "postgres": "PostgreSQL", "k8s": "Kubernetes", "sklearn": "scikit-learn",
+    # Names often written in two words in CVs (2026-12-10, LaTeX agent tests).
+    "fast api": "FastAPI", "node js": "Node.js", "vue js": "Vue.js", "react js": "React",
+    "next js": "Next.js", "tensor flow": "TensorFlow", "py torch": "PyTorch",
+    "postgre sql": "PostgreSQL", "my sql": "MySQL", "mongo db": "MongoDB",
+    "type script": "TypeScript", "java script": "JavaScript",
     "scikit learn": "scikit-learn", "ml": "Machine Learning",
     "apprentissage automatique": "Machine Learning", "deep-learning": "Deep Learning",
     "apprentissage profond": "Deep Learning", "js": "JavaScript", "ts": "TypeScript",

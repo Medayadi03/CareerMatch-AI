@@ -309,3 +309,41 @@ export type SearchEvent =
   | { type: 'analysed'; url: string; analysis: OfferVerdict; logo: string | null }
   | { type: 'done'; result: InternshipSearch }
   | { type: 'error'; message: string }
+
+// ---------------------------------------------------------------- LaTeX CV agent (docs/CV_LATEX.md)
+
+export interface TexProposal {
+  id: string
+  kind: 'orthographe' | 'competence' | 'reformulation'
+  line: number
+  section: string
+  before: string
+  after: string
+  before_text: string
+  after_text: string
+  reason: string
+  requirements: string[]
+  evidence: string[]
+}
+
+export interface TexNote {
+  requirement: string
+  status: 'transferable' | 'adaptable' | 'missing' | 'listed'
+  message: string
+}
+
+export interface TexReview {
+  offer: string
+  score: number | null
+  proposals: TexProposal[]
+  notes: TexNote[]
+  rejected: { line: number; reason: string }[]
+  steps: { name: string; detail: string; elapsed_ms: number }[]
+  limits: string[]
+}
+
+export interface TexApplied {
+  tex: string
+  applied: string[]
+  refused: { id: string; reason: string }[]
+}

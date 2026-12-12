@@ -5,9 +5,14 @@ import asyncio
 from starlette.responses import JSONResponse
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
-# Every route that receives a document (CV PDF or job offer).
+# Every route that receives a document (CV PDF, LaTeX CV or job offer).
 UPLOAD_PATHS = frozenset(
-    {"/api/v1/documents/analyze", "/api/v1/cv/extract", "/api/v1/offers/extract"}
+    {
+        "/api/v1/documents/analyze",
+        "/api/v1/cv/extract",
+        "/api/v1/offers/extract",
+        "/api/v1/cvtex/proposals",
+    }
 )
 
 

@@ -11,6 +11,7 @@ from app.api.ats import router as ats_router
 from app.api.auth import limiters
 from app.api.auth import router as auth_router
 from app.api.cv import router as cv_router
+from app.api.cvtex import router as cvtex_router
 from app.api.documents import router as documents_router
 from app.api.health import router
 from app.api.match import MatchAnalysis
@@ -152,6 +153,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         ats_router,
         semantic_router,
         search_router,
+        cvtex_router,
     ):
         application.include_router(business, dependencies=signed_in)
     if settings.web_dir and Path(settings.web_dir).is_dir():

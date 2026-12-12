@@ -116,19 +116,19 @@ def test_each_requirement_gets_its_strongest_cv_evidence() -> None:
     assert python.evidence[0].label == "« Stagiaire IA » @ Datalab (juin 2025 - août 2025)"
     assert report.languages[0].status == "met"  # B2 >= 'courant'
     assert report.soft_skills_to_check == ["esprit d'équipe"]  # not scored
-    # mandatory: Python 1 + DL .8 + TF .5 + K8s .3 + anglais 1 = 3.6 / 5
-    assert (report.mandatory.covered, report.mandatory.total) == (3.6, 5)
+    # mandatory: Python 1 + DL .8 + TF .7 (PyTorch practised) + K8s .3 + anglais 1 = 3.8 / 5
+    assert (report.mandatory.covered, report.mandatory.total) == (3.8, 5)
     # main domain = Intelligence artificielle: title 'Ingénieur IA' (3) + Deep Learning and
     # TensorFlow (3 + 3, via Deep Learning -> ML -> IA); those two count x1.5.
-    # requirements: Python 3*1 + DL 4.5*.8 + TF 4.5*.5 + K8s 3*.3 + SQL 1*.6 + Airflow 0
-    # + Docker .5*1 + anglais 3*1 = 13.85 / 20.5 = 68 %
+    # requirements: Python 3*1 + DL 4.5*.8 + TF 4.5*.7 + K8s 3*.3 + SQL 1*.6 + Airflow 0
+    # + Docker .5*1 + anglais 3*1 = 14.75 / 20.5 = 72 %
     # domains: Langages 3, Deep Learning 6, DevOps 3.5 practised; databases 1 declared (0.5);
     # data engineering 1 absent -> 13 / 14.5 = 90 %
     assert report.main_domain == "Intelligence artificielle"
-    assert (report.requirement_score, report.domain_alignment) == (68, 90)
-    # no missions in this offer: (0.65 * 67.6 + 0.25 * 89.7) / 0.9 = 73.7
-    assert report.score == 74
-    assert report.verdict == "bon"  # 55 <= 74 < 75
+    assert (report.requirement_score, report.domain_alignment) == (72, 90)
+    # no missions in this offer: (0.65 * 72.0 + 0.25 * 89.7) / 0.9 = 76.9
+    assert report.score == 77
+    assert report.verdict == "fort"  # 77 >= 75: the practised twin tool is no longer weak
     assert report.experience.candidate_months == 4  # June-September, overlap merged
     assert report.experience.status == "below"
     domains = {d.domain: d.candidate for d in report.domains}

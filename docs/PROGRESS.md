@@ -1,5 +1,21 @@
 # État réel — mise à jour du 10 décembre 2026
 
+## Agent CV LaTeX et crédit de l'outil proche — 10 décembre 2026
+
+- **Implémenté** (ADR-042, docs/CV_LATEX.md) :
+  - `app/cvtex/` (lecture LaTeX, garde, agent), `POST /api/v1/cvtex/proposals` et `/apply` ;
+  - carte « Améliorer mon CV LaTeX pour cette offre » dans « CV × Offre » : propositions
+    avant/après, accepter/refuser chacune, téléchargement du `.tex` ;
+  - score : outil proche pratiqué 0,5 → 0,7, seulement déclaré 0,3 → 0,4 (jamais écrit dans
+    le CV) ; taxonomie skills-v6 (noms en deux mots) ; ATS : variante d'écriture conservée.
+- **Mesuré en direct** (Docker, modèle local, données synthétiques) : 4 propositions en 4,2 s ;
+  défauts trouvés et corrigés : traduction en anglais, changement de virgule seulement,
+  phrases renvoyées inchangées, FastAPI ajouté deux fois, explication du modèle inexacte.
+  Navigateur : seule la ligne acceptée change dans le fichier téléchargé.
+- **Vérifié** : `scripts/check.ps1` vert ; pytest 423 réussis, 2 ignorés (20 tests de l'agent).
+- **Limites** : fichier principal UTF-8 seulement, pas de puces sur plusieurs lignes, pas de
+  réordonnancement, pas de compilation PDF intégrée, mesuré sur un seul CV synthétique.
+
 ## Comptes, connexion obligatoire et sécurité — 10 décembre 2026
 
 - **Implémenté** (ADR-041, docs/AUTH.md) :

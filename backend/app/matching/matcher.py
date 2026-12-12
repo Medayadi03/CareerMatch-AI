@@ -4,7 +4,10 @@ For each requirement of the offer, the strongest evidence in the CV:
   used         named in an experience/project/activity (technologies or text)   1.0
   via_domain   the offer names a field ('Deep Learning') practised with tools    0.8
   listed       only in the skills section, or studied in a degree                0.6
-  transferable not present, but a same-family tool is used (TensorFlow ~ PyTorch) 0.5
+  transferable not present, but a same-family tool is used (TensorFlow ~ PyTorch) 0.7
+               (0.4 when that tool is only listed). User's decision 2026-12-10: a
+               practised twin tool must not give a weak score; it stays below 'used'
+               and is never written into the CV as the asked tool
   adaptable    not present, no same-family tool, but tools of the same field are
                practised (0.35) or of a close field (0.2): the engineer can adapt
                (user's idea, 2026-12-06); the CV still does not prove the tool
@@ -74,6 +77,7 @@ from app.offers.models import OfferProfile, Requirement
 WEIGHT = {"mandatory": 3.0, "optional": 1.0, "mentioned": 0.5}
 MAIN_DOMAIN_FACTOR = 1.5
 ADAPTABLE_NEAR = 0.2  # close field practised (same field: COVERAGE["adaptable"])
+TRANSFERABLE_LISTED = 0.4  # twin tool only listed in the skills
 ADAPT_CREDIT = {"same": 1.0, "near": 0.5}
 FAMILY_MEMBERS = {name for family in FAMILIES for name in family}
 # User's choice (2026-12-07): technologies first, then domains, a little for the missions.
@@ -92,7 +96,7 @@ COVERAGE: dict[Status, float] = {
     "used": 1.0,
     "via_domain": 0.8,
     "listed": 0.6,
-    "transferable": 0.5,
+    "transferable": 0.7,
     "certified": 0.4,
     "adaptable": 0.35,
     "learning": 0.3,
@@ -260,7 +264,7 @@ def match_requirement(requirement: Requirement, cv: dict[str, Practice]) -> Requ
     evidence = list({e.ref: e for e in evidence}.values())  # one project cited once
     coverage = COVERAGE[status]
     if status == "transferable" and cv[norm(via[0])].level == "listed":
-        coverage = 0.3
+        coverage = TRANSFERABLE_LISTED
     if status == "adaptable" and close == "near":
         coverage = ADAPTABLE_NEAR
     return RequirementMatch(

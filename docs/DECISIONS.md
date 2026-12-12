@@ -1,5 +1,35 @@
 # Décisions d'architecture
 
+## ADR-042 — Agent CV LaTeX et crédit d'un outil proche relevé (10 décembre 2026)
+
+**Demande** : un outil dans « CV × Offre » qui améliore le CV LaTeX du candidat en gardant son
+modèle, chaque modification acceptée ou refusée ; une technologie similaire ne doit pas être
+« parachutée » dans le CV, mais ne doit pas donner un score faible.
+
+**Décision** :
+- option A : le candidat fournit son `.tex` ; seul le texte change, le squelette LaTeX de
+  chaque ligne est vérifié identique ; pas de compilation sur le serveur ;
+- agent en chaîne fixe : orthographe de l'offre et compétences prouvées (déterministes), puis
+  reformulations par le modèle local en **texte brut** (il n'écrit jamais de LaTeX), puis une
+  garde de code (technologies, nombres, noms, langue, taille, injection) ; revérification au
+  téléchargement ;
+- l'explication affichée d'une reformulation est écrite par le code (ce qu'il a vérifié), pas
+  par le modèle (mesuré : le modèle affirmait un changement qui n'avait pas eu lieu) ;
+- score : un outil de la même famille **pratiqué** passe de 0,5 à **0,7** (au-dessus d'un
+  outil seulement déclaré, 0,6 ; sous « utilisé », 1) ; seulement déclaré : 0,3 → 0,4. Il
+  reste affiché « outil proche », jamais comme l'outil demandé ;
+- taxonomie skills-v6 : écritures en deux mots (« Fast API », « Node JS », « Mongo DB »…) ;
+  l'ATS les classe toujours comme variante d'écriture, pas comme alias.
+
+**Alternatives écartées** : reconstruire le LaTeX depuis le PDF (approximatif) ; faire écrire
+du LaTeX au modèle (échappements JSON fragiles, risque de casser la mise en page) ; ajouter la
+technologie proche au CV (compétence inventée, AGENTS.md) ; LangGraph (aucune branche).
+
+Mesure du changement de score : sur le cas de test de référence (TensorFlow demandé, PyTorch
+pratiqué), le score passe de 74 à 77 et le verdict de « bon » à « fort ».
+
+Détails : docs/CV_LATEX.md, docs/MATCHING.md.
+
 ## ADR-041 — Comptes obligatoires, sessions par cookie, garde anti-injection déterministe (10 décembre 2026)
 
 **Demande** : connexion/inscription obligatoire avant toute fonction, fenêtre d'inscription,

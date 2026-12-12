@@ -37,7 +37,7 @@ Pourquoi c'est aussi plus **solide** :
 | pratiqué | Docker cité dans un projet ou une expérience | 1,0 |
 | pratiqué via le domaine | l'offre demande « Deep Learning » ; PyTorch est utilisé en stage | 0,8 |
 | déclaré / étudié | seulement dans les compétences, ou un cours de la formation | 0,6 |
-| outil proche | TensorFlow demandé, PyTorch utilisé (même famille) | 0,5 (0,3 si seulement déclaré) |
+| outil proche | TensorFlow demandé, PyTorch utilisé (même famille) | 0,7 (0,4 si seulement déclaré) — ADR-042 |
 | adaptable | l'outil demandé n'est jamais utilisé, mais des outils du même domaine sont pratiqués (YOLO demandé, un projet de vision par ordinateur réalisé) ; idée de l'utilisateur du 6 décembre 2026 | 0,35 (0,2 si domaine proche) |
 | certifié | seulement dans une certification ou un cours en ligne (« Deep Learning with PyTorch », DataCamp). Preuve légère, choix de l'utilisateur du 6 décembre 2026 ; jamais cumulée avec une preuve plus forte | 0,4 |
 | en apprentissage | « Kubernetes (en cours) » | 0,3 |
@@ -76,7 +76,8 @@ pratiqué son domaine.
   LangGraph.
 - **Bases** : seuls les outils pratiqués (projets, expériences) servent de base, les outils
   d'une famille d'abord. Un domaine pratiqué ne sert de base que s'il n'y a aucun outil.
-- **Ordre des crédits** : outil proche de la même famille (0,5) > certifié (0,4) > adaptable
+- **Ordre des crédits** : outil proche de la même famille pratiqué (0,7) > déclaré (0,6) >
+  outil proche seulement déclaré = certifié (0,4) > adaptable
   (0,35) > adaptable proche (0,2). Pas de cumul.
 - **Score d'adaptation** = Σ poids × a / Σ poids sur les technologies non prouvées, avec
   a = 1 pour un outil de la même famille ou le même domaine, 0,5 pour un domaine proche et
@@ -271,3 +272,9 @@ Limites :
 Évolution recommandée : embeddings seulement pour les compétences inconnues de la taxonomie,
 marquées « proche (similarité) », au plus 0,3 de crédit. Les agents (phase 4) appelleront ces
 fonctions comme outils.
+
+## Taxonomie skills-v6 (10 décembre 2026)
+
+Écritures en deux mots reconnues (« Fast API », « Node JS », « Vue JS », « React JS », « Next JS »,
+« Tensor Flow », « Py Torch », « Postgre SQL », « My SQL », « Mongo DB », « Type Script »,
+« Java Script »). L'ATS les classe comme variante d'écriture. Outil proche : voir ADR-042.

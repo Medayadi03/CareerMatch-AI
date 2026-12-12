@@ -1,7 +1,7 @@
 // Typed client of the CareerMatch backend. Every call carries the session cookie (HttpOnly:
 // this code never sees it). Nothing personal is stored in the browser: the CV, applications
 // and imports live on the server under the signed-in account (docs/AUTH.md).
-import type { AtsReport, CvResult, MatchResult, OfferResult, OfferVerdict, SearchEvent, SearchResult, SemanticReport, SourceOffer } from './types'
+import type { AtsReport, CvResult, MatchResult, OfferResult, OfferVerdict, SearchEvent, SearchResult, SemanticReport, SourceOffer, TexApplied, TexProposal, TexReview } from './types'
 
 // Unset (npm run dev): the backend on localhost:8000. Empty (Docker build): same origin.
 export const apiUrl = (import.meta.env.VITE_API_URL ?? 'http://localhost:8000').replace(/\/$/, '')
@@ -230,4 +230,19 @@ export function saveImport<T>(offer: T): Promise<T> {
 export async function removeImports(id?: string): Promise<void> {
   const query = id ? `?id=${encodeURIComponent(id)}` : ''
   await call(`/api/v1/me/imports${query}`, { method: 'DELETE' }, 15_000)
+}
+
+// ---------------------------------------------------------------- LaTeX CV agent
+
+// Proposals for the candidate's own .tex, built on the « CV × Offre » comparison. The local
+// model rewrites up to 8 sentences (about 15-30 s per batch of 4).
+export function proposeTex(file: File, matchId: string): Promise<TexReview> {
+  const form = new FormData()
+  form.append('file', file)
+  form.append('match_id', matchId)
+  return call('/api/v1/cvtex/proposals', { method: 'POST', body: form }, 300_000)
+}
+
+export function applyTex(tex: string, accepted: TexProposal[]): Promise<TexApplied> {
+  return call('/api/v1/cvtex/apply', json({ tex, accepted }), 30_000)
 }

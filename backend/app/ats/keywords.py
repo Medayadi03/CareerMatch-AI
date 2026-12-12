@@ -181,9 +181,13 @@ def normalized_match(requirement: Requirement, items: list[CvItem]) -> Normalize
         if named is not None:
             # 'identique' only if the CV uses the offer's own word; 'English' vs 'Anglais'
             # is a translation even though both normalize to 'anglais'.
-            record(
-                item, named, "identique" if norm(named) in offer_words else "alias_ou_traduction"
-            )
+            if norm(named) in offer_words:
+                how = "identique"
+            elif not language and tech_key(named) == target_key:
+                how = "ecriture"  # 'Fast API' for FastAPI: same letters, other spacing
+            else:
+                how = "alias_ou_traduction"
+            record(item, named, how)
             continue
         text = norm(item.text)
         # 2. The normalized name, or one of its aliases/translations, in the item's text.
@@ -200,7 +204,9 @@ def normalized_match(requirement: Requirement, items: list[CvItem]) -> Normalize
             None,
         )
         if alias is not None:
-            record(item, alias, "alias_ou_traduction")
+            # 'fast api' is an alias only in spacing: still a spelling variant of FastAPI.
+            spelling = tech_key(alias) == target_key
+            record(item, alias, "ecriture" if spelling else "alias_ou_traduction")
             continue
         # 3. Same letters, other spacing or punctuation: 'Fast API' for FastAPI.
         spelled = (
