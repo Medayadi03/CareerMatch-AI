@@ -7,7 +7,7 @@ benefits and practical-information sections cost 0 requirement tokens.
 
 import re
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from dataclasses import field as dataclass_field
 from time import perf_counter
 
@@ -41,7 +41,7 @@ from app.offers.models import (
     RequirementsDraft,
     Strength,
 )
-from app.offers.prompts import PROMPT_VERSION, build_messages, output_budget
+from app.offers.prompts import LIST_SEPARATOR, PROMPT_VERSION, build_messages, output_budget
 from app.offers.sections import (
     DEFAULT_STRENGTH,
     Section,
@@ -86,6 +86,30 @@ def _years(text: str | None) -> int | None:
     return int(match.group(1)) if match else None
 
 
+# Items one requirements call may return. A PwC offer listed 61 tools in 3 lines: one call
+# needed 1 672 output tokens, beyond the budget and the 60 s timeout, so the whole section
+# was lost on every search (measured 2026-12-11). Smaller calls stay fast and are cached.
+MAX_ITEMS_PER_CALL = 24
+
+
+def _parts(section: Section) -> list[Section]:
+    """A dense section split into groups of whole lines, each one call. Every item is
+    still verified against its own line, under the same heading."""
+    groups: list[list[LayoutLine]] = []
+    current: list[LayoutLine] = []
+    items = 0
+    for line in section.lines:
+        count = 1 + len(LIST_SEPARATOR.findall(line.text))
+        if current and items + count > MAX_ITEMS_PER_CALL:
+            groups.append(current)
+            current, items = [], 0
+        current.append(line)
+        items += count
+    if current:
+        groups.append(current)
+    return [replace(section, lines=group) for group in groups] if len(groups) > 1 else [section]
+
+
 def _call(
     router: CascadeRouter, task: str, lines: list[LayoutLine], heading: str | None
 ) -> tuple[BaseModel | None, list[CallRecord]]:
@@ -95,7 +119,13 @@ def _call(
         prompt_version=PROMPT_VERSION,
         messages=build_messages(task, lines, heading),
         output=output,
-        max_tokens=output_budget(task, len(lines), sum(len(line.text) for line in lines)),
+        max_tokens=output_budget(
+            task,
+            len(lines),
+            sum(len(line.text) for line in lines),
+            sum(len(LIST_SEPARATOR.findall(line.text)) for line in lines),
+        ),
+        cv_free=True,  # the offer's text only: cached 24 h (public offers, never on disk)
     )
     return draft, records
 
@@ -501,7 +531,7 @@ def extract_offer(
         for s in sections
         if s.kind not in NO_REQUIREMENTS and s.lines and not (structured and s.kind == "header")
     ]
-    jobs += [("requirements", s, s.lines) for s in readable]
+    jobs += [("requirements", part, part.lines) for s in readable for part in _parts(s)]
     with ThreadPoolExecutor(max_workers=max(1, max_parallel)) as pool:
         outputs = list(
             pool.map(

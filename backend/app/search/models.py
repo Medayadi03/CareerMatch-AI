@@ -136,3 +136,14 @@ class SearchResponse(BaseModel):
     )
     steps: list[AgentStep]
     limits: list[str]
+
+
+class LastSearch(BaseModel):
+    """The account's latest results (user's request 2026-12-12): shown again at once when the
+    page is reloaded, while a new search looks for offers published since. Kept with the
+    account like the CV, dropped with the CV or the account; replaced by the next search."""
+
+    cv_id: str = Field(max_length=100)
+    at: int = Field(ge=0, description="End of the search, epoch milliseconds")
+    target: int = Field(ge=1, le=50, description="Offers the candidate chose to see")
+    result: SearchResponse

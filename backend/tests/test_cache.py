@@ -153,3 +153,28 @@ def test_settings_accept_internal_redis_url(url: str | None) -> None:
     assert Settings(redis_url=url).redis_url == url
     with pytest.raises(ValueError):
         Settings(redis_url="redis://user:secret@redis:6379/0")
+
+
+def test_offer_extraction_lives_24_h_and_cv_answers_keep_1_h(tmp_path: Path) -> None:
+    from pydantic import BaseModel
+
+    from app.llm.gateway import LlmGateway
+    from app.llm.types import ChatMessage, Completion, CompletionRequest
+
+    class Out(BaseModel):
+        value: str
+
+    class Provider:
+        name = "scripted"
+
+        def complete(self, request: CompletionRequest) -> Completion:
+            return Completion(content='{"value": "ok"}')
+
+    redis = FakeRedis()
+    gateway = LlmGateway(Provider(), "m", ResponseCache(8, tiered(tmp_path, redis), 86_400))
+    offer = [ChatMessage(role="user", content="- Python\n- Docker")]  # an offer's text only
+    cv = [ChatMessage(role="user", content=SECRET)]
+    gateway.structured(task="offer", prompt_version="v", messages=offer, output=Out, cv_free=True)
+    gateway.structured(task="judge", prompt_version="v", messages=cv, output=Out)
+    assert sorted(ttl or 0 for _, ttl in redis.data.values()) == [3600, 86_400]
+    assert not any(tmp_path.rglob("*.bin"))  # third-party text and CV: never on disk

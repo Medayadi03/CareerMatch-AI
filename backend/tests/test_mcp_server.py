@@ -128,7 +128,15 @@ def test_cv_reading_and_offer_analysis_return_no_identity() -> None:
         async with Client(build_server(FakeApi())) as client:
             cv = await client.call_tool("lire_mon_cv", {"cv_id": "cv-1"})
             assert cv.structured_content is not None
-            assert set(cv.structured_content) == {"target_role", "fields", "skills", "keywords"}
+            assert set(cv.structured_content) == {
+                "target_role",
+                "fields",
+                "skills",
+                "keywords",
+                "summary",
+                "intents",
+                "spares",
+            }
             offer = await client.call_tool(
                 "analyser_offre", {"cv_id": "cv-1", "texte": "Stage PFE Python " * 5}
             )
@@ -182,7 +190,15 @@ def test_interests_endpoint_reads_the_cv_without_identity() -> None:
         cv_id = app.state.analyses.put(EXTRACTION, {line.id: line for line in LINES})
         response = client.get(f"/api/v1/search/interests/{cv_id}")
         assert response.status_code == 200, response.text
-        assert set(response.json()) == {"target_role", "fields", "skills", "keywords"}
+        assert set(response.json()) == {
+            "target_role",
+            "fields",
+            "skills",
+            "keywords",
+            "summary",
+            "intents",
+            "spares",
+        }
         assert client.get("/api/v1/search/interests/absent").status_code == 404
 
 

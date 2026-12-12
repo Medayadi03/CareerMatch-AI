@@ -210,12 +210,17 @@ class TieredCache:
             self.stats.misses += 1
         return None
 
-    def put(self, key: str, value: bytes, public: bool = False) -> None:
-        """`public=True` only for data that holds nothing from a CV (taxonomy names...)."""
+    def put(
+        self, key: str, value: bytes, public: bool = False, ttl_seconds: int | None = None
+    ) -> None:
+        """`public=True` only for data that holds nothing from a CV (taxonomy names...).
+        `ttl_seconds` overrides the expiry, for values the caller knows hold no CV data
+        (offer extraction, 24 h, user's choice 2026-12-12)."""
         digest = self.digest(key)
-        self.memory.put(digest, value, None if public else self.ttl_seconds)
+        ttl = ttl_seconds or self.ttl_seconds
+        self.memory.put(digest, value, None if public else ttl)
         if self.redis is not None:
-            self.redis.put(digest, value, self.ttl_seconds)
+            self.redis.put(digest, value, ttl)
         if public and self.disk is not None:
             self.disk.put(digest, value, None)
         with self._lock:

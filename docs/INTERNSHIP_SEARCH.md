@@ -147,8 +147,93 @@ comme dépendances. Aucun modèle LangChain n'est utilisé. Le traçage LangSmit
 dans `compose.yaml` (`LANGSMITH_TRACING=false`, `LANGCHAIN_TRACING_V2=false`) : aucune trace
 ne quitte la machine.
 
-Une recherche à la fois (`429 search_running` sinon). Le LLM local traite les offres l'une
-après l'autre.
+Une recherche à la fois (`429 search_running` sinon). Le nœud `analyse` traite autant d'offres
+par étape que le serveur local a d'emplacements (`LLM_MAX_PARALLEL` = `OLLAMA_NUM_PARALLEL` = 2
+par défaut, ADR-043), et chaque résultat est diffusé dès que son étape se termine.
+
+## Catalogue d'offres et ingestion en arrière-plan (implémenté, 12 décembre 2026)
+
+Voir ADR-048.
+
+```
+INGESTION (sans CV, fil de fond)              RECHERCHE (pour le candidat)
+ pfebooks (200 dernières) + keejob, 1 h        plan : mots-clés du CV + choix + secours
+   │ + offres pertinentes des recherches         │
+   ▼                                             ▼
+ file par priorité (PostgreSQL)                collecte : 200 offres par mot-clé
+   │ attend tant qu'un candidat                  │
+   ▼ utilise le modèle                           ▼
+ extraction LLM + juge (1 emplacement)         tri rapide (0 token) -> offres pertinentes
+   │                                             │
+   ▼                                             ▼
+ catalogue : offre + extraction ─────────────► score immédiat (matching, sans LLM)
+                                                 │ nouvelles offres : LLM (N premières)
+                                                 ▼
+                                               classement + analyse continue (30)
+```
+
+- `GET /api/v1/search/catalog` : offres extraites, en attente, mises de côté.
+- Réglages : `CATALOG_INGESTION`, `CATALOG_FEED_SECONDS` (3600), `CATALOG_RETENTION_DAYS` (21).
+
+## Derniers résultats au rechargement (implémenté, 12 décembre 2026)
+
+Voir ADR-047. Au rechargement, les offres présentées à la fin de la dernière recherche
+s'affichent tout de suite avec leur pourcentage (`GET /api/v1/me/last-search`), pendant
+qu'une recherche en arrière-plan cherche les offres publiées depuis. Une nouvelle offre
+porte le badge « Nouveau » et se place selon son pourcentage. L'extraction des offres est
+gardée 24 h (texte de l'offre seulement) : une offre déjà lue dans la journée n'est pas
+réextraite.
+
+## Mots-clés modifiables (implémenté, 12 décembre 2026)
+
+Voir ADR-046. Sous « Ce que l'agent a retenu de votre CV », les mots-clés de la recherche
+s'affichent en puces : « × » en retire un, le champ « Ajouter une technologie » en ajoute un
+(8 au plus), « ↺ » rétablit un mot retiré. Le choix est enregistré par compte
+(`GET/PUT /api/v1/me/search-keywords`) et appliqué par le serveur à chaque recherche depuis le
+CV, y compris après une nouvelle version du CV. Chaque changement relance la recherche : les
+offres déjà analysées gardent leur score (cache), les nouvelles sont analysées. Un mot ajouté
+sert à chercher et à trier, jamais de compétence : le pourcentage affiché reste la
+correspondance CV × offre.
+
+## Mots-clés tirés des projets, expériences et présentation (implémenté, 12 décembre 2026)
+
+Voir ADR-045. La page « Trouver des offres » montre ce que les projets et expériences
+racontent (termes les plus répétés, « ×2 » quand plusieurs entrées les citent) et les sujets
+cités seulement dans la présentation, que l'agent cherche aussi. Mots-clés : poste visé, 3
+domaines, 2 outils les plus répétés, 2 intentions (6 au plus).
+
+## Nouvelle version du CV (implémenté, 12 décembre 2026)
+
+Voir ADR-044. Les candidatures et offres masquées restent (elles appartiennent au compte).
+Quand un nouveau CV remplace celui des résultats, le serveur indique ce qui a changé pour la
+recherche (`GET /api/v1/me/cv-change`) :
+
+| Changement | Ce que fait la page |
+|---|---|
+| important : autres mots-clés, autre poste visé, autres domaines principaux, ≥ 30 % des compétences | nouvelle recherche (même mode, même lieu) |
+| léger | mêmes offres, scores recalculés avec la nouvelle version |
+| premier CV ou inconnu | nouvelle recherche |
+
+À la prochaine connexion, le dernier CV est rouvert et la recherche part de lui.
+
+## Recherche toujours active (implémenté, 11 décembre 2026)
+
+- **Préchauffage** : dès que le CV est disponible, `POST /api/v1/search/warm` lit en arrière-plan
+  les sources de la recherche spontanée (mêmes requêtes et cadence, cache 1 h, aucun LLM).
+- **Réserve** : après les N offres choisies, la page fait analyser jusqu'à 3 offres de plus
+  (`POST /api/v1/search/offer`, offres du tri rapide > 0). Une offre marquée « J'ai postulé » ou
+  « Ne plus afficher » est remplacée aussitôt par la meilleure offre de la réserve.
+- **Offres masquées** : `GET/PUT/DELETE /api/v1/me/dismissed`, liées au compte (500 au plus) ;
+  le serveur les ajoute à `exclude` de chaque recherche, comme les candidatures. Section
+  « Offres masquées » avec « Réafficher ».
+- **Épuisement** : quand plus aucune offre pertinente n'est à analyser, la page annonce l'heure
+  de la prochaine lecture des sources (1 h après la recherche, fin de leur cache) et relance la
+  même recherche à ce moment-là.
+
+Vérifié dans le navigateur (11 décembre 2026, compte et CV synthétiques) : 10 offres affichées,
+réserve de 3 prête 111 s après la fin de la recherche ; « Ne plus afficher » puis « J'ai
+postulé » : toujours 10 offres affichées 200 ms après ; après rechargement, la nouvelle
+recherche ne montre ni l'une ni l'autre ; aucune erreur JavaScript.
 
 ## Mesures
 
@@ -161,8 +246,8 @@ et analysées, mesurées sur pfebooks.com avec le CV synthétique).
 - LinkedIn automatique : seulement avec une API autorisée par LinkedIn ; l'import en un clic
   le remplace.
 - Scraping LinkedIn : refusé (conditions de LinkedIn, AGENTS.md), voir ADR-035.
-- Analyse parallèle de plusieurs offres : possible (`parallel`) mais limitée par la mémoire
-  GPU du LLM local ; non activée.
+- Cache de l'extraction des offres au-delà d'1 h (recherches suivantes plus rapides) :
+  optionnel, demande de revenir sur le choix « TTL 1 h ».
 - Alertes ou historique de recherche : non implémenté (seul le CV est conservé, ADR-036).
 - Domaine « Mobile » (Flutter, Dart) absent de la taxonomie : ces compétences ne donnent pas
   de domaine de recherche.

@@ -23,13 +23,18 @@ class Settings(BaseSettings):
     hybrid_max_characters: int = Field(default=12000, gt=0, le=20000)
     ner_model: Literal["fr_core_news_sm"] = "fr_core_news_sm"
     # Sectioned LLM extraction (mode=llm). One bounded call per CV section.
-    llm_request_timeout_seconds: float = Field(default=60, gt=0, le=300)
+    # 2 requests at once: ~22 tokens/s each (measured 2026-12-12), so a 1 500-token answer
+    # needs ~70 s; at 60 s, long sections were dropped (6 timeouts in one search).
+    llm_request_timeout_seconds: float = Field(default=120, gt=0, le=300)
     llm_max_parallel: int = Field(default=1, ge=1, le=8)  # match OLLAMA_NUM_PARALLEL
     llm_cache_entries: int = Field(default=512, ge=0, le=10_000)  # 0 disables caching
     # Multi-level cache (app/cache): L1 memory, L2 local Redis, L3 disk for public data.
     # User's choice (2026-12-08): CV-derived values expire from Redis after 1 hour at most.
     redis_url: str | None = Field(default=None, pattern=r"^redis://[a-z0-9.-]+:\d{1,5}/\d{1,2}$")
     cache_ttl_seconds: int = Field(default=3600, gt=0, le=3600)
+    # Offer extraction holds no CV data (the offer's text only): 24 h in memory and Redis,
+    # never on disk (user's choice 2026-12-12). CV-derived values keep the 1-hour limit.
+    offer_cache_ttl_seconds: int = Field(default=86_400, gt=0, le=86_400)
     cache_disk_dir: str | None = None
     # Analysed CVs kept in the local PostgreSQL until replaced or deleted (user's choice
     # 2026-12-09). Unset: memory only, the CV expires after result_store_ttl_seconds.
@@ -59,6 +64,12 @@ class Settings(BaseSettings):
     # analysed in detail (5 to 30, user's request 2026-12-09); this is the ceiling. Also the
     # pfebooks.com feed timeout.
     search_analyse_max: int = Field(default=30, ge=1, le=30)
+    # Local catalogue of public offers extracted ahead (user's choice 2026-12-12): PostgreSQL
+    # when DATABASE_URL is set, memory otherwise. The background worker is off by default
+    # (tests, CI); compose turns it on. It waits whenever a candidate uses the model.
+    catalog_ingestion: bool = False
+    catalog_feed_seconds: int = Field(default=3600, ge=600, le=86_400)
+    catalog_retention_days: int = Field(default=21, ge=1, le=90)
     pfebooks_timeout_seconds: float = Field(default=20, gt=0, le=60)
     # Built student site (frontend/dist), served on / by the same container. Absent folder
     # (tests, local backend without a build): the API runs alone.

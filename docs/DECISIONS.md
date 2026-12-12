@@ -1,5 +1,210 @@
 # Décisions d'architecture
 
+## ADR-048 — Collecte complète, mots-clés de secours, catalogue d'offres et ingestion en arrière-plan (12 décembre 2026)
+
+**Demande** : plus de sujets proposés ; un sujet n'a pas besoin de contenir tous les mots
+recherchés (préférable, pas obligatoire) ; le scraping au mieux de ses performances, puis
+extraction, matching avec le CV et résultat. L'utilisateur a validé les points 1 à 4 et
+l'ingestion avec un stock local des offres publiques.
+
+**Diagnostic mesuré** (CV synthétique, 12 décembre 2026) :
+- pfebooks.com proposait 474 offres pour les 5 mots-clés (643 avec les dernières), la
+  recherche en lisait 30 par mot-clé : 165 trouvées ;
+- un mot-clé (« CamemBERT ») ne rapportait qu'1 offre ;
+- 107 offres très liées au CV, 10 seulement analysées ;
+- la note du tri rapide ne prédisait pas le score final des 10 offres analysées (rang :
+  0,01) ; une estimation de couverture à partir du texte non plus (−0,21) : **non livrée**.
+- Le flux RSS lu est la barre de recherche du site (même moteur WP Job Manager : tous les
+  mots d'un mot-clé dans l'offre, « Learning Machine » = « Machine Learning » = 192) ; les
+  mots-clés différents sont déjà cherchés séparément (OU), et le tri rapide ajoute des points
+  par mot trouvé : la remarque « préférable, pas obligatoire » était déjà respectée.
+
+**Décisions** :
+1. Collecte complète : 200 offres par mot-clé et pour les dernières (`SOURCE_FETCH`), même
+   nombre de requêtes (1 par seconde, cache 1 h) ; seules les offres pertinentes (tri
+   rapide > 0) sont listées.
+2. Mots-clés de secours (`CvInterests.spares`, jusqu'à 6) : un mot-clé du CV qui rapporte
+   moins de 5 offres est complété par le suivant (3 au plus) ; jamais un mot retiré par le
+   candidat.
+3. Tri par le vrai score : une offre du catalogue reçoit son score de matching tout de
+   suite (déterministe, sans LLM) ; le LLM n'analyse que les nouvelles offres (les N
+   premières au tri rapide).
+4. Analyse continue : après la recherche, la page continue d'analyser les offres
+   pertinentes jusqu'à 30 ; « Afficher N offres analysées de plus » montre les suivantes.
+5. Catalogue local (`app/search/catalog.py`, table PostgreSQL `offer_catalog`) : l'offre
+   publiée et son extraction vérifiée après le juge de compétences ; aucune donnée de CV,
+   aucun compte, aucun score. Réutilisée seulement pour le même texte (SHA-256) et la même
+   version (méthode, prompt, schéma, modèle). Supprimée si elle n'est plus vue dans une source
+   depuis 21 jours.
+6. Ingestion (`app/search/ingestion.py`) : un fil de fond dans le backend (pas de service
+   séparé : un seul GPU, une seule file). Toutes les heures, il met en file les 200 dernières
+   offres de pfebooks.com et le vivier keejob.com ; les recherches y ajoutent les offres
+   pertinentes non analysées, en priorité. Il extrait une offre à la fois sur un seul
+   emplacement du modèle et s'arrête tant qu'un candidat utilise le modèle (toute requête
+   POST de l'API, flux compris). Désactivé par défaut (tests, CI), activé par compose.
+
+**Mesures** (CV synthétique, 12 décembre 2026) : offres trouvées 165 → 788, pertinentes
+124 → 643 ; « CamemBERT » (1 offre) complété par « DevOps » (200) ; recherche à froid avec
+10 nouvelles offres : environ 297 s d'étapes, comme avant (294 s) : le gain vient du
+catalogue, pas du chemin à froid. Ingestion : environ 23 s par offre (13 offres en 5 min).
+La mesure d'une seconde recherche, catalogue partiellement rempli, n'a pas pu être faite : la
+VM Docker a manqué de mémoire (`Cannot allocate memory`, Ollama occupe 5,9 Go sur 7,6 Go),
+puis une recherche lancée depuis le navigateur occupait le serveur.
+Le fil attend 60 s de calme après la dernière requête d'un candidat avant de reprendre.
+
+**Limites** : le premier remplissage occupe le GPU plusieurs heures (environ 25 s par offre
+non mise en cache) ; une extraction déjà commencée finit (environ 25 s) même si un candidat
+arrive ; le catalogue ne rend pas le score plus « juste », il le rend disponible plus tôt et
+pour plus d'offres.
+
+## ADR-047 — Extraction des offres en cache 24 h ; derniers résultats affichés au rechargement (12 décembre 2026)
+
+**Demande** : garder le cache 24 h (accord donné sur la proposition « offres publiques
+seulement ») ; au rechargement du site, réafficher les derniers sujets présentés et, en même
+temps, chercher les sujets publiés depuis, en affichant ceux qui ont un meilleur pourcentage.
+
+**Décision — cache** : seule l'extraction des offres (texte de l'offre, aucune donnée du CV)
+est gardée 24 h en mémoire et dans Redis (`OFFER_CACHE_TTL_SECONDS=86400`, appel
+`cv_free=True` dans `app/offers/extractor.py`), jamais sur disque (contenu tiers). Tout ce qui
+dérive du CV (juge, matching, embeddings privés) garde la limite de 1 h du choix « Mémoire +
+Redis, TTL 1 h ». Les listes des sources restent à 1 h : c'est ce qui permet de voir les
+nouvelles offres.
+
+**Décision — rechargement** :
+- à la fin de chaque recherche, le serveur garde avec le compte (`user_items`, type
+  `last_search`) les offres analysées et 10 offres pertinentes encore à analyser (la réserve),
+  pas toute la liste ; `GET /api/v1/me/last-search`. Remplacé par la recherche suivante,
+  effacé avec le CV ou le compte ;
+- une offre de réserve analysée après la recherche (`/api/v1/search/offer`) met à jour ces
+  résultats : sans cela, une offre manquait au rechargement (constaté en test navigateur) ;
+- au rechargement, la page affiche ces résultats tout de suite (même CV seulement), puis
+  relance la même recherche en arrière-plan ; chaque offre analysée y est fusionnée : un
+  nouveau score remplace l'ancien, une nouvelle offre s'ajoute avec le badge « Nouveau », et
+  le tri par pourcentage la fait monter si elle est meilleure. Les contrôles de recherche sont
+  verrouillés pendant ce temps (une seule recherche à la fois côté serveur) ;
+- le rafraîchissement horaire (sources épuisées) utilise la même fusion au lieu de vider la
+  page.
+
+**Mesure** (test navigateur, CV synthétique, cache chaud) : offres réaffichées 1,0-1,1 s
+après le rechargement, identiques à celles d'avant ; recherche d'arrière-plan terminée en
+1 s, sans nouvelle offre ce jour-là. Le cas « nouvelle offre » n'a pas pu être observé en
+direct (aucune publication pendant le test) ; il est couvert par le code de fusion, pas par un
+test automatisé du frontend.
+
+**Limites** : une offre retirée de la source reste affichée jusqu'à la recherche suivante ;
+le pourcentage reste la correspondance CV × offre, pas une probabilité d'être retenu.
+
+## ADR-046 — Mots-clés de recherche modifiables par le candidat (12 décembre 2026)
+
+**Demande** : afficher les mots-clés de la recherche automatique avec une icône pour en retirer,
+pouvoir ajouter une technologie, relancer la recherche avec ces mots et garder le matching avec
+le CV et son pourcentage.
+
+**Décision** :
+- `KeywordChoice` (`app/search/profile.py`) : mots retirés et ajoutés (2 à 40 caractères, 8
+  ajoutés au plus), enregistrés par compte (`user_items`, type `search_keywords`) via
+  `GET/PUT /api/v1/me/search-keywords`. Le choix survit à une nouvelle version du CV.
+- `apply_choice` : mots-clés du CV moins les retirés, plus les ajoutés, 8 au plus (9 requêtes
+  par recherche avec les dernières offres, 1 par seconde, cache 1 h). Appliqué par le serveur à
+  la recherche, au préchauffage et au flux NDJSON, quoi que la page envoie.
+- Un mot ajouté est cherché et compte dans le tri rapide (poids d'un terme de requête) ; il n'est
+  **jamais** ajouté au CV : le pourcentage de chaque offre reste le matching déterministe CV ×
+  offre (couverture des exigences par les preuves du CV), pas une probabilité d'être retenu.
+- Page : puces avec « × », champ « + Ajouter », mots retirés avec « ↺ » pour les rétablir. Chaque
+  changement relance la recherche ; les offres déjà analysées reprennent leur score depuis le
+  cache, les offres postulées ou masquées restent exclues. L'anneau affiche « NN % —
+  correspondance CV ».
+
+**Écarté** : modifier les mots-clés sans relancer (résultats incohérents avec les mots
+affichés) ; compter un mot ajouté comme compétence (inventerait une compétence).
+
+## ADR-045 — Mots-clés de recherche tirés des projets, expériences et de la présentation (12 décembre 2026)
+
+**Demande** : chercher plus d'offres compatibles, à partir des domaines et technologies des
+projets et expériences (un résumé, les mots répétés étant un bon signe) et des mots de la
+présentation, même absents du reste du CV.
+
+**Décision** (déterministe, 0 token, `app/search/profile.py`) :
+- résumé : chaque terme connu (outils et domaines de la taxonomie, alias) compté dans les titres,
+  descriptions, puces et technologies des expériences, projets et activités ; un terme présent
+  dans plusieurs entrées renforce son domaine (+0,25 par entrée en plus) ;
+- intentions : termes de la présentation, du titre, du poste visé ou du résumé qu'aucune
+  expérience, aucun projet ni aucune compétence ne montre ; ils deviennent des mots-clés et
+  valent 0,5 dans le tri rapide (comme une compétence seulement listée) ;
+- 6 mots-clés au lieu de 4 : poste visé court, 3 domaines, 2 outils les plus répétés, 2
+  intentions (7 requêtes à pfebooks.com au plus, 1 par seconde, cache 1 h).
+Un mot inconnu de la taxonomie n'est pas cherché (bruit : « motivé », « rigoureux »).
+Une intention n'est pas une compétence : seul le matching de chaque offre compare les preuves.
+
+**Mesure** (CV synthétique, mêmes sources, 12 décembre 2026) : offres trouvées 141 → 172,
+pertinentes au tri rapide 93 → 124, fortement liées (≥ 2) 81 → 112. Un seul CV : cela montre
+l'effet, pas un gain général.
+
+## ADR-044 — Nouvelle version du CV : candidatures gardées, recherche mise à jour (12 décembre 2026)
+
+**Demande** : en déposant une nouvelle version du CV, ne pas oublier les offres postulées,
+mettre la recherche à jour sur le dernier CV (nouvelle recherche seulement en cas de grand
+changement) et retrouver cette dernière version à la prochaine connexion.
+
+**Déjà vrai, désormais testé** : les candidatures et les offres masquées appartiennent au
+compte (`user_items`), pas au CV ; un nouveau CV ne les touche pas et le serveur continue de les
+exclure des recherches. À la connexion, `cv_id` est le dernier CV du compte (PostgreSQL garde
+un seul CV par compte, ADR-036).
+
+**Décision** : à chaque `/cv/extract`, le serveur compare ce que la recherche lit de l'ancien et
+du nouveau CV (`read_cv` : domaines, compétences, poste visé, mots-clés ; ni identité ni texte)
+et garde le résultat sous le compte (`GET /api/v1/me/cv-change`). Changement **important** si
+au moins une condition : mots-clés de recherche différents (l'agent lirait d'autres offres),
+poste visé différent, 3 domaines principaux différents, au moins 30 % des compétences ajoutées
+ou retirées. Seuils choisis par CareerMatch (heuristique écrite dans `reasons`), non mesurés.
+- important (ou inconnu) : nouvelle recherche, même mode, même lieu ;
+- léger : mêmes offres, analysées à nouveau contre la nouvelle version (le cache d'extraction
+  des offres rend cela rapide dans l'heure) ; le tri rapide d'origine est conservé.
+La page affiche ce qui a changé (compétences ajoutées ou retirées, raison) et rappelle que les
+candidatures sont conservées.
+
+## ADR-043 — Recherche toujours active, offres masquées, sections denses découpées (11 décembre 2026)
+
+**Demande** : que la recherche reste active (une offre postulée est remplacée tout de suite par
+une autre, avec son score), pouvoir supprimer une offre pour qu'elle ne revienne jamais, et une
+recherche plus rapide que 3 minutes.
+
+**Mesures avant décision** (CV synthétique, 10 offres, à froid) : 330 s, premier résultat à
+54 s ; 36 s de lecture des sources ; 15 à 70 s de LLM par offre, une à la fois. À chaud,
+encore 82 s : 4 offres repassaient par le LLM à chaque recherche.
+
+**Défaut trouvé** : une ligne « Technologies : Python, Ragas / DeepEval, Langfuse… » (20
+exigences en 160 caractères) dépassait le budget de sortie calculé sur la longueur : réponse
+tronquée, section « Profil recherché » perdue (score faux), rien en cache, même échec à chaque
+recherche. Une offre en listait 61 en 3 lignes (1 672 tokens, au-delà du délai de 60 s).
+
+**Décisions** :
+- budget de sortie compté aussi en éléments de liste (32 tokens par élément, mesuré) ;
+- une section dense est découpée en groupes de lignes entières (24 éléments au plus par
+  appel) : chaque élément reste vérifié contre sa ligne, sous le même titre ;
+- une réponse tronquée est redemandée une fois avec un budget double (passerelle LLM) ;
+- `OLLAMA_NUM_PARALLEL=2` et `LLM_MAX_PARALLEL=2` : le nœud `analyse` traite 2 offres par étape,
+  jamais plus de requêtes en vol que d'emplacements (sinon l'attente dans le serveur atteint le
+  délai de 60 s) ; 6 offres : 61-69 s au lieu de 87 s ; 3 à la fois n'apporte rien ;
+- `POST /api/v1/search/warm` : les sources sont lues en arrière-plan dès que le CV est là (mêmes
+  requêtes, même cadence, cache 1 h, aucun LLM) ;
+- réserve de 3 offres analysées d'avance, côté page : une offre postulée ou masquée est
+  remplacée aussitôt, la suivante est analysée derrière ; quand tout est épuisé, la même
+  recherche est relancée après l'expiration du cache des sources (1 h) ;
+- « Ne plus afficher » : liste `dismissed` du compte (500 au plus), exclue par le serveur de
+  toute recherche, comme les candidatures ; réversible (« Réafficher »).
+
+**Écarté** : demander un JSON compact pour économiser des tokens ; le modèle a renvoyé une liste
+vide dans 2 cas sur 3.
+
+**Limite honnête** : une recherche complète de 10 offres longues reste au-delà de 3 minutes à
+froid sur une RTX 4050 (402 s mesurées, dont 34 s de sources, avec l'extraction désormais
+complète ; 294 s, premier résultat à 63 s, après le passage du délai LLM à 120 s, des
+générations longues dépassant 60 s avec 2 emplacements). Ce qui change pour le candidat : les résultats arrivent au fil de l'eau, le
+remplacement est immédiat, et une recherche refaite dans l'heure est servie par le cache.
+Garder plus longtemps l'extraction des offres (au-delà de 1 h) accélérerait les recherches
+suivantes, mais modifierait le choix « Mémoire + Redis, TTL 1 h » : non fait sans accord.
+
 ## ADR-042 — Agent CV LaTeX et crédit d'un outil proche relevé (10 décembre 2026)
 
 **Demande** : un outil dans « CV × Offre » qui améliore le CV LaTeX du candidat en gardant son

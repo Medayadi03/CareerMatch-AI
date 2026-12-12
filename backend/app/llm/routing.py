@@ -37,6 +37,7 @@ class CascadeRouter:
         output: type[T],
         max_tokens: int = 1024,
         accept: Callable[[T], bool] | None = None,
+        cv_free: bool = False,
     ) -> tuple[T | None, list[CallRecord], str | None]:
         """Return (result, one record per tier tried, model that produced the result)."""
         records: list[CallRecord] = []
@@ -48,6 +49,7 @@ class CascadeRouter:
                 messages=messages,
                 output=output,
                 max_tokens=max_tokens,
+                cv_free=cv_free,
             )
             records.append(record)
             if result is None:

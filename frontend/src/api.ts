@@ -1,7 +1,7 @@
 // Typed client of the CareerMatch backend. Every call carries the session cookie (HttpOnly:
 // this code never sees it). Nothing personal is stored in the browser: the CV, applications
 // and imports live on the server under the signed-in account (docs/AUTH.md).
-import type { AtsReport, CvResult, MatchResult, OfferResult, OfferVerdict, SearchEvent, SearchResult, SemanticReport, SourceOffer, TexApplied, TexProposal, TexReview } from './types'
+import type { AtsReport, CvChange, CvResult, KeywordChoice, LastSearch, MatchResult, OfferResult, OfferVerdict, SearchEvent, SearchResult, SemanticReport, SourceOffer, TexApplied, TexProposal, TexReview } from './types'
 
 // Unset (npm run dev): the backend on localhost:8000. Empty (Docker build): same origin.
 export const apiUrl = (import.meta.env.VITE_API_URL ?? 'http://localhost:8000').replace(/\/$/, '')
@@ -177,6 +177,19 @@ export function analyseOffer(cvId: string, offer: SourceOffer): Promise<{ analys
   return call('/api/v1/search/offer', json({ cv_id: cvId, offer }), 180_000)
 }
 
+// Reads now, in the background, the sources the next search will read (no LLM): the search
+// then starts from the 1 h cache instead of waiting ~35 s for the network. Best effort.
+export async function warmSearch(cvId: string, query: string | null, location: string, analyse: number): Promise<void> {
+  await call('/api/v1/search/warm', json({ cv_id: cvId, query, location, analyse }), 10_000).catch(() => undefined)
+}
+
+/** The local catalogue of public offers extracted ahead (scored without the LLM). */
+export interface CatalogCounts { ready: number; pending: number; failed: number; ingestion: boolean }
+
+export function getCatalog(): Promise<CatalogCounts> {
+  return call('/api/v1/search/catalog', { method: 'GET' }, 10_000)
+}
+
 // ---------------------------------------------------------------- accounts (docs/AUTH.md)
 
 export interface Account { id: string; email: string; name: string | null; created_at: string }
@@ -217,6 +230,38 @@ export function saveApplication<T>(application: T): Promise<T> {
 
 export async function removeApplication(key: string): Promise<void> {
   await call(`/api/v1/me/applications?key=${encodeURIComponent(key)}`, { method: 'DELETE' }, 15_000)
+}
+
+// What the latest CV version changed for the search: a new search, or the same offers rescored.
+export function getCvChange(): Promise<CvChange | null> {
+  return call('/api/v1/me/cv-change', { method: 'GET' }, 15_000)
+}
+
+// The latest results of the account: shown at once after a reload (null: none yet).
+export function getLastSearch(): Promise<LastSearch | null> {
+  return call('/api/v1/me/last-search', { method: 'GET' }, 15_000)
+}
+
+// Search keywords the candidate removed or added: the server applies them to every search.
+export function getKeywordChoice(): Promise<KeywordChoice> {
+  return call('/api/v1/me/search-keywords', { method: 'GET' }, 15_000)
+}
+
+export function saveKeywordChoice(choice: KeywordChoice): Promise<KeywordChoice> {
+  return call('/api/v1/me/search-keywords', json(choice, 'PUT'), 15_000)
+}
+
+// Offers removed with « Ne plus afficher »: excluded by the server from every later search.
+export function listDismissed<T>(): Promise<T[]> {
+  return call('/api/v1/me/dismissed', { method: 'GET' }, 15_000)
+}
+
+export function saveDismissed<T>(offer: T): Promise<T> {
+  return call('/api/v1/me/dismissed', json(offer, 'PUT'), 15_000)
+}
+
+export async function removeDismissed(key: string): Promise<void> {
+  await call(`/api/v1/me/dismissed?key=${encodeURIComponent(key)}`, { method: 'DELETE' }, 15_000)
 }
 
 export function listImports<T>(): Promise<T[]> {

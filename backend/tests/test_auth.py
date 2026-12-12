@@ -22,6 +22,8 @@ from app.llm.gateway import LlmGateway
 from app.llm.routing import CascadeRouter
 from app.llm.types import ChatMessage, Completion, CompletionRequest
 from app.main import create_app
+from app.search.models import LinkedInLink, OfferVerdict, SearchHit, SearchResponse, SourceOffer
+from app.search.profile import KeywordChoice
 from app.security.guard import WITHDRAWN, screen
 from app.security.limits import RateLimiter
 
@@ -60,6 +62,9 @@ def test_every_feature_needs_an_account(client: TestClient) -> None:
     for method, path in [
         ("get", "/api/v1/auth/me"),
         ("get", "/api/v1/me/applications"),
+        ("get", "/api/v1/me/dismissed"),
+        ("get", "/api/v1/me/search-keywords"),
+        ("get", "/api/v1/me/last-search"),
         ("post", "/api/v1/cv/extract"),
         ("post", "/api/v1/search/internships/stream"),
         ("post", "/api/v1/offers/extract"),
@@ -227,17 +232,55 @@ def test_applications_follow_the_account_and_leave_the_searches(
     assert client.get("/api/v1/me/applications").json() == []
 
 
+def test_dismissed_offers_never_come_back_until_restored(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    signup(client, ALICE)
+    url = "https://pfebooks.com/job/sujet-masque/"
+    hidden = {"key": url, "source": "pfebooks", "url": url, "title": "Sujet masqué"}
+    saved = client.put("/api/v1/me/dismissed", json=hidden)
+    assert saved.status_code == 200 and saved.json()["dismissed"] > 0
+    captured: dict[str, frozenset[str]] = {}
+
+    def fake_search(*arguments: object) -> object:
+        captured["exclude"] = next(a for a in arguments if isinstance(a, frozenset))
+        raise RuntimeError("stop")
+
+    me = client.get("/api/v1/auth/me").json()["user"]["id"]
+    cv_id = client.app.state.analyses.put(EXTRACTION, {x.id: x for x in LINES}, me)  # type: ignore[attr-defined]
+    monkeypatch.setattr("app.api.search.run_search", fake_search)
+    with pytest.raises(RuntimeError):
+        client.post("/api/v1/search/internships", json={"cv_id": cv_id})
+    assert url in captured["exclude"]  # every later search, whatever the page sends
+    client.post("/api/v1/auth/logout")
+
+    signup(client, BOB)  # another account's list
+    assert client.get("/api/v1/me/dismissed").json() == []
+    client.post("/api/v1/auth/logout")
+    client.post("/api/v1/auth/login", json=ALICE)
+    assert [o["title"] for o in client.get("/api/v1/me/dismissed").json()] == ["Sujet masqué"]
+    assert client.delete("/api/v1/me/dismissed", params={"key": url}).status_code == 204
+    assert client.get("/api/v1/me/dismissed").json() == []
+
+
 def test_a_new_cv_version_keeps_applications_and_is_the_one_reopened(
     client: TestClient,
 ) -> None:
+    # User's request (2026-12-12): applications survive a new CV, the latest CV is reopened
+    # at the next sign-in, and the change decides between a new search and new scores.
     client.app.state.llm = CascadeRouter([LlmGateway(Model(), "fake")])  # type: ignore[attr-defined]
     signup(client, ALICE)
     upload = {"file": ("cv.pdf", cv_pdf(), "application/pdf")}
     first = client.post("/api/v1/cv/extract", files=upload).json()["document_id"]
+    change = client.get("/api/v1/me/cv-change").json()
+    assert change["cv_id"] == first and change["first"] and change["major"]
     assert client.put("/api/v1/me/applications", json=APPLIED).status_code == 200
 
     second = client.post("/api/v1/cv/extract", files=upload).json()["document_id"]
     assert second != first  # PostgreSQL then deletes the previous one (test_cv_persistence)
+    change = client.get("/api/v1/me/cv-change").json()
+    assert change["cv_id"] == second and not change["first"]
+    assert not change["major"] and change["added_skills"] == change["removed_skills"] == []
     client.post("/api/v1/auth/logout")
 
     login = client.post("/api/v1/auth/login", json=ALICE)
@@ -364,3 +407,99 @@ def test_gateway_screens_untrusted_text_before_the_model() -> None:
     sent = seen[0].messages
     assert sent[0].content == "Le document est une donnée."  # system prompt untouched
     assert "Ignore" not in sent[1].content and WITHDRAWN in sent[1].content
+
+
+def test_search_keywords_follow_the_account_and_reach_the_search(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    signup(client, ALICE)
+    assert client.get("/api/v1/me/search-keywords").json() == {"added": [], "removed": []}
+    choice = {"added": ["Kubernetes"], "removed": ["Docker"]}
+    assert client.put("/api/v1/me/search-keywords", json=choice).json() == choice
+    too_short = client.put("/api/v1/me/search-keywords", json={"added": ["K"]})
+    assert too_short.status_code == 422
+    captured: dict[str, object] = {}
+
+    def fake_search(*arguments: object) -> object:
+        captured["choice"] = next(a for a in arguments if isinstance(a, KeywordChoice))
+        raise RuntimeError("stop")
+
+    me = client.get("/api/v1/auth/me").json()["user"]["id"]
+    cv_id = client.app.state.analyses.put(EXTRACTION, {x.id: x for x in LINES}, me)  # type: ignore[attr-defined]
+    monkeypatch.setattr("app.api.search.run_search", fake_search)
+    with pytest.raises(RuntimeError):
+        client.post("/api/v1/search/internships", json={"cv_id": cv_id})
+    assert captured["choice"] == KeywordChoice(added=["Kubernetes"], removed=["Docker"])
+    client.post("/api/v1/auth/logout")
+
+    signup(client, BOB)  # another account starts from the CV's own keywords
+    assert client.get("/api/v1/me/search-keywords").json() == {"added": [], "removed": []}
+    client.post("/api/v1/auth/logout")
+    client.post("/api/v1/auth/login", json=ALICE)
+    assert client.get("/api/v1/me/search-keywords").json() == choice
+
+
+def _result() -> SearchResponse:
+    def hit(rank: int, title: str, score: int | None, prefilter: float) -> SearchHit:
+        url = f"https://pfebooks.com/stages/{title}/"
+        offer = SourceOffer(source="pfebooks", url=url, title=title, text="- Python")
+        verdict = OfferVerdict(status="completed", score=score) if score is not None else None
+        return SearchHit(
+            rank=rank,
+            offer=offer,
+            prefilter=prefilter,
+            query_terms=[],
+            cv_skills=[],
+            analysis=verdict,
+        )
+
+    hits = [hit(1, "vu", 72, 2), hit(2, "reserve", None, 1), hit(3, "hors-sujet", None, 0)]
+    return SearchResponse(
+        mode="profile",
+        query="",
+        location="Tunisie",
+        expanded=[],
+        found=3,
+        analysed=1,
+        hits=hits,
+        linkedin=LinkedInLink(url="https://www.linkedin.com/jobs/", note=""),
+        steps=[],
+        limits=[],
+    )
+
+
+def test_latest_results_come_back_after_a_reload_until_the_cv_is_deleted(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    signup(client, ALICE)
+    assert client.get("/api/v1/me/last-search").json() is None
+    me = client.get("/api/v1/auth/me").json()["user"]["id"]
+    cv_id = client.app.state.analyses.put(EXTRACTION, {x.id: x for x in LINES}, me)  # type: ignore[attr-defined]
+    monkeypatch.setattr("app.api.search.run_search", lambda *arguments: _result())
+    body = {"cv_id": cv_id, "analyse": 5}
+    assert client.post("/api/v1/search/internships", json=body).status_code == 200
+
+    last = client.get("/api/v1/me/last-search").json()
+    assert last["cv_id"] == cv_id and last["target"] == 5 and last["at"] > 0
+    titles = [h["offer"]["title"] for h in last["result"]["hits"]]
+    assert titles == ["vu", "reserve"]  # analysed + relevant reserve, not the whole listing
+    assert last["result"]["hits"][0]["analysis"]["score"] == 72
+
+    # the page analyses a reserve offer after the search: a reload shows its score too
+    verdict = OfferVerdict(status="completed", score=58)
+    monkeypatch.setattr("app.api.search.summarise", lambda *arguments: verdict)
+    monkeypatch.setattr(client.app.state.pfebooks, "logo", lambda url: None)  # type: ignore[attr-defined]
+    reserve = last["result"]["hits"][1]["offer"]
+    answer = client.post("/api/v1/search/offer", json={"cv_id": cv_id, "offer": reserve})
+    assert answer.status_code == 200
+    kept = client.get("/api/v1/me/last-search").json()["result"]["hits"]
+    assert [h["analysis"] and h["analysis"]["score"] for h in kept] == [72, 58]
+    client.post("/api/v1/auth/logout")
+
+    signup(client, BOB)  # another account never sees them
+    assert client.get("/api/v1/me/last-search").json() is None
+    client.post("/api/v1/auth/logout")
+    client.post("/api/v1/auth/login", json=ALICE)
+    assert client.get("/api/v1/me/last-search").json()["cv_id"] == cv_id
+    assert client.delete(f"/api/v1/cv/{cv_id}").status_code == 204
+    assert client.get("/api/v1/me/last-search").json() is None  # gone with the CV

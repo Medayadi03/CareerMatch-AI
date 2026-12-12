@@ -280,11 +280,43 @@ export interface SearchHit {
 }
 
 /** What the agent understood of the CV (fields worked in, stated intent, keywords). */
+/** The account's latest results (GET /api/v1/me/last-search), shown again after a reload. */
+export interface LastSearch {
+  cv_id: string
+  at: number
+  target: number
+  result: InternshipSearch
+}
+
+/** Keywords the candidate removed from or added to the spontaneous search (kept by account). */
+export interface KeywordChoice {
+  added: string[]
+  removed: string[]
+}
+
+/** What a new CV version changed for the search (GET /api/v1/me/cv-change). */
+export interface CvChange {
+  cv_id: string
+  first: boolean
+  major: boolean
+  reasons: string[]
+  added_skills: string[]
+  removed_skills: string[]
+  added_fields: string[]
+  removed_fields: string[]
+  keywords: string[]
+  at: number
+}
+
 export interface CvInterests {
   target_role: string | null
   fields: { field: string; weight: number; skills: string[]; stated: boolean }[]
   skills: string[]
   keywords: string[]
+  /** Known terms of the experiences and projects, most repeated first. */
+  summary?: { name: string; count: number; entries: number; stated: boolean }[]
+  /** Named in the presentation only: wanted, not shown elsewhere in the CV. */
+  intents?: string[]
 }
 
 export interface AgentStep { node: string; detail: string; elapsed_ms: number }

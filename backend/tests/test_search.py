@@ -13,7 +13,14 @@ from app.llm.routing import CascadeRouter
 from app.llm.types import Completion, CompletionRequest
 from app.main import create_app
 from app.matching.taxonomy import concept_domain
-from app.search.agent import PROFILE_FETCH, build_graph, run_search, stream_search
+from app.search.agent import (
+    PROFILE_FETCH,
+    SOURCE_FETCH,
+    build_graph,
+    run_search,
+    stream_search,
+    warm_sources,
+)
 from app.search.linkedin import search_link
 from app.search.models import SourceOffer
 from app.search.pfebooks import (
@@ -25,7 +32,7 @@ from app.search.pfebooks import (
     parse_logo,
 )
 from app.search.prefilter import prefilter
-from app.search.profile import read_cv
+from app.search.profile import KeywordChoice, apply_choice, compare, read_cv
 
 FEED = """<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/"
@@ -155,12 +162,11 @@ def test_agent_analyses_the_top_offers_and_ranks_them_by_score() -> None:
         "plan", "search", "prefilter", "analyse", "analyse", "rank",
     ]  # fmt: skip
     assert result.found == 3 and result.analysed == 2
-    first, second, third = result.hits
+    first, second = result.hits  # 'comptable' names nothing of the CV: not listed
     assert first.offer.title == "backend" and first.analysis is not None
     assert first.analysis.score is not None and first.analysis.mandatory == "3/3"
     assert second.offer.title == "data" and second.analysis is not None
     assert "Spark" in second.analysis.gaps
-    assert third.analysis is None  # beyond the analysed top N (and no query word)
     assert result.linkedin.url.startswith("https://www.linkedin.com/")
 
 
@@ -222,12 +228,12 @@ def test_spontaneous_search_reads_the_cv_then_searches_its_fields_and_skills() -
     assert result.mode == "profile" and result.query == "" and result.expanded == []
     assert result.interests is not None
     keywords = result.interests.keywords
-    assert {"DevOps", "Backend", "Python"} <= set(keywords) and len(keywords) <= 4
+    assert {"DevOps", "Backend", "Docker", "FastAPI"} <= set(keywords) and len(keywords) <= 6
     # latest offers first, then one request per keyword drawn from the CV (1 req/s)
-    assert source.requests == [("", PROFILE_FETCH), *((k, 30) for k in keywords)]
+    assert source.requests == [("", PROFILE_FETCH), *((k, SOURCE_FETCH) for k in keywords)]
     assert result.hits[0].offer.title == "backend" and not result.hits[0].query_terms
     assert set(result.hits[0].cv_fields) >= {"Backend", "DevOps & Cloud"}
-    assert result.hits[-1].analysis is None  # 'comptable' names nothing of the CV
+    assert "comptable" not in [h.offer.title for h in result.hits]  # names nothing of the CV
     assert f"keywords=stage+{keywords[0]}" in result.linkedin.url
 
 
@@ -292,3 +298,102 @@ def test_an_imported_linkedin_offer_gets_the_same_analysis() -> None:
         assert short.status_code == 422
         unknown = client.post("/api/v1/search/imported", json={**body, "cv_id": "absent"})
         assert unknown.status_code == 404
+
+
+def test_warming_reads_exactly_what_the_next_search_reads() -> None:
+    # The search after a warm-up is served from the 1 h cache: same keywords, same counts.
+    warmed, searched = FakeSource(OFFERS), FakeSource(OFFERS)
+    warm_sources(cv(), None, "Tunisie", warmed, analyse_top=10)
+    run_search(cv(), None, "Tunisie", searched, router(), None, 10)
+    assert warmed.requests == searched.requests and warmed.logo_pages == []
+    query = FakeSource(OFFERS)
+    warm_sources(cv(), "Python", "Tunisie", query, analyse_top=20)
+    assert query.requests == [("Python", SOURCE_FETCH)]
+    warm_sources(cv(), None, "Tunisie", FakeSource([], fail=True))  # a source down: no error
+
+
+def test_warm_api_answers_at_once_for_an_analysed_cv_only() -> None:
+    app = create_app(Settings(web_dir=None))
+    with TestClient(app) as client:
+        assert client.post("/api/v1/search/warm", json={"cv_id": "absent"}).status_code == 404
+        app.state.pfebooks = FakeSource(OFFERS)
+        app.state.keejob.pool = lambda: ([], True)  # no network in tests
+        cv_id = app.state.analyses.put(EXTRACTION, {line.id: line for line in LINES})
+        response = client.post("/api/v1/search/warm", json={"cv_id": cv_id})
+        assert response.status_code == 202 and "started" in response.json()
+
+
+def test_two_slots_analyse_two_offers_per_step_and_stream_each() -> None:
+    many = [offer(f"backend-{i}", "- Python\n- FastAPI") for i in range(4)]
+    events = list(stream_search(cv(), "Python", "Tunisie", FakeSource(many), router(), None, 3, 2))
+    steps = [e["step"]["node"] for e in events if e["type"] == "step"]
+    assert steps == ["plan", "search", "prefilter", "analyse", "analyse", "rank"]
+    analysed = [e["url"] for e in events if e["type"] == "analysed"]
+    assert len(analysed) == len(set(analysed)) == 3  # every offer once, as soon as ready
+    assert events[-1]["result"].analysed == 3
+
+
+def test_a_new_cv_version_is_a_large_change_only_when_the_search_would_differ() -> None:
+    old = read_cv(cv())
+    assert compare(None, old, "cv-1").first and compare(None, old, "cv-1").major
+    same = compare(old, read_cv(cv()), "cv-2")
+    assert not same.major and same.reasons == ["mêmes domaines et mêmes mots-clés de recherche"]
+
+    richer = cv()  # one more listed skill of a field already there: a light change
+    richer.skills.append(Skill(name="Flask", evidence=["p1-l10"]))
+    light = compare(old, read_cv(richer), "cv-3")
+    assert light.added_skills == ["Flask"] and not light.major
+
+    moved = cv()  # a new target role, new skills: the agent would search other offers
+    moved.identity.target_role = "Stage Data Science"
+    moved.skills += [Skill(name=n, evidence=["p1-l11"]) for n in ("Pandas", "Spark", "Tableau")]
+    large = compare(old, read_cv(moved), "cv-4")
+    assert large.major and any(r.startswith("poste visé") for r in large.reasons)
+
+
+def test_search_words_come_from_repeated_project_terms_and_the_presentation() -> None:
+    profile = cv()
+    profile.experience.append(
+        Entry(
+            kind="experience",
+            title="Stage",
+            highlights=["Conteneurs Docker en production"],
+            technologies=["Docker"],
+            evidence=["p1-l7"],
+        )  # fmt: skip
+    )
+    profile.identity.presentation = "Je souhaite un stage en NLP et en cybersécurité."
+    read = read_cv(profile)
+    docker = next(t for t in read.summary if t.name == "Docker")
+    assert (docker.entries, docker.count) == (2, 4)  # repeated: the right way
+    assert read.summary[0].name == "Docker"
+    assert read.intents == ["Cybersécurité", "NLP"]  # wanted, shown nowhere else in the CV
+    assert {"Docker", "NLP", "Cybersécurité"} <= set(read.keywords) and len(read.keywords) <= 6
+
+
+def test_an_offer_naming_a_presentation_intent_ranks_higher() -> None:
+    nlp = offer("nlp", "- Traitement du langage NLP")
+    plain = prefilter([nlp], "", cv())[0].score
+    assert prefilter([nlp], "", cv(), intents=["NLP"])[0].score == plain + 0.5
+
+
+def test_the_candidate_removes_and_adds_search_keywords() -> None:
+    words = ["DevOps", "Backend", "Docker"]
+    choice = KeywordChoice(added=["Kubernetes", "docker"], removed=["devops"])
+    assert apply_choice(words, choice) == ["Backend", "Docker", "Kubernetes"]
+    assert apply_choice(words, None) == words
+    many = KeywordChoice(added=[f"Outil{i}" for i in range(8)])
+    assert len(apply_choice(words, many)) == 8  # 9 requests at most with the latest offers
+
+
+def test_a_spontaneous_search_uses_the_candidate_keywords() -> None:
+    source = FakeSource([*OFFERS, offer("k8s", "- Kubernetes\n- Helm")])
+    choice = KeywordChoice(added=["Kubernetes"], removed=["Docker"])
+    result = run_search(cv(), None, "Tunisie", source, router(), None, 2, choice=choice)
+    assert result.interests is not None
+    keywords = result.interests.keywords
+    assert "Kubernetes" in keywords and "Docker" not in keywords
+    assert ("Kubernetes", SOURCE_FETCH) in source.requests
+    assert ("Docker", SOURCE_FETCH) not in source.requests
+    k8s = next(hit for hit in result.hits if hit.offer.title == "k8s")
+    assert k8s.prefilter > 0  # the added word counts in the ranking, never as a CV skill

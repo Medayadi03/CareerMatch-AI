@@ -4,8 +4,8 @@ import pytest
 
 from app.matching.taxonomy import normalize_skill
 from app.offers.entities import classify, constraint_text, is_degree_field, normalized_name
-from app.offers.extractor import deliverables
-from app.offers.prompts import output_budget
+from app.offers.extractor import _parts, deliverables
+from app.offers.prompts import LIST_SEPARATOR, output_budget
 from app.offers.sections import segment, strength_of, text_lines
 
 
@@ -97,3 +97,27 @@ def test_one_paragraph_offer_gets_an_output_budget_by_length() -> None:
     # A paragraph is ONE line: counted by characters, otherwise the answer is truncated.
     assert output_budget("requirements", 1, 600) > output_budget("requirements", 1, 0)
     assert output_budget("requirements", 1, 0) >= 200
+
+
+def test_dense_skill_list_gets_a_budget_by_items() -> None:
+    # 160 characters but ~20 requirements: 571 output tokens measured, 500 allowed before.
+    line = (
+        "- Technologies : Python, Ragas / DeepEval, Langfuse, LangChain / LangGraph, Qdrant, "
+        "Ollama / vLLM, MLflow, CI (GitLab CI / GitHub Actions), Superset ou Grafana"
+    )
+    separators = len(LIST_SEPARATOR.findall(line))
+    assert separators >= 12
+    assert output_budget("requirements", 4, 324, separators + 4) >= 571 + 100
+    assert output_budget("requirements", 4, 324) == output_budget("requirements", 4, 324, 0)
+
+
+def test_dense_requirement_section_is_split_by_whole_lines() -> None:
+    # 61 tools in 3 lines timed out as one call (measured 2026-12-11): one call per line here.
+    tools = ", ".join(f"Outil{i}" for i in range(20))
+    offer = "Profil recherché\n" + "\n".join(f"- Technologies {n} : {tools}" for n in range(3))
+    section = next(s for s in segment(text_lines(offer)) if s.lines)
+    parts = _parts(section)
+    assert [len(p.lines) for p in parts] == [1, 1, 1]
+    assert all(p.heading == section.heading and p.kind == section.kind for p in parts)
+    short = next(s for s in segment(text_lines("Profil recherché\n- Python\n- Docker")) if s.lines)
+    assert _parts(short) == [short]

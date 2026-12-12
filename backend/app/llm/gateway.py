@@ -28,6 +28,7 @@ T = TypeVar("T", bound=BaseModel)
 
 CONTEXT_BUCKETS = (4096, 8192)
 CHARS_PER_TOKEN = 3  # Conservative for FR/EN text with JSON; only used for bucketing.
+MAX_OUTPUT_TOKENS = 3000  # ceiling of the one retry after a truncated answer
 
 
 # Small string bounds stay in the grammar: they hard-stop repetition loops inside a value
@@ -101,7 +102,9 @@ class LlmGateway:
         messages: list[ChatMessage],
         output: type[T],
         max_tokens: int = 1024,
+        cv_free: bool = False,
     ) -> tuple[T | None, CallRecord]:
+        """`cv_free`: the messages hold no CV data (offer text only), cached longer."""
         started = perf_counter()
         # Untrusted documents travel in user messages: screened before any model reads them.
         messages = [_screened(message, task) for message in messages]
@@ -139,6 +142,22 @@ class LlmGateway:
                 )
             except ProviderError as error:
                 record.status, record.error = "provider_error", str(error)
+                # The answer ran out of tokens: same question, a larger budget, once. Dropping
+                # it lost a whole section (an offer's requirements) and, since failures are
+                # not cached, paid for it again on every search (measured 2026-12-11).
+                larger = min(MAX_OUTPUT_TOKENS, request.max_tokens * 2)
+                bigger = context_bucket(messages, larger)
+                if (
+                    str(error) == "provider_output_truncated"
+                    and attempt < self.max_repairs
+                    and larger > request.max_tokens
+                    and bigger is not None
+                ):
+                    request = request.model_copy(
+                        update={"max_tokens": larger, "context_tokens": bigger}
+                    )
+                    conversation = list(messages)
+                    continue
                 break
             record.prompt_tokens += completion.prompt_tokens or 0
             record.completion_tokens += completion.completion_tokens or 0
@@ -164,7 +183,8 @@ class LlmGateway:
                 ]
                 continue
             record.status, record.error = "ok", None
-            self.cache.put(key, json.dumps(parsed.model_dump(mode="json"), ensure_ascii=False))
+            value = json.dumps(parsed.model_dump(mode="json"), ensure_ascii=False)
+            self.cache.put(key, value, cv_free=cv_free)
             record.latency_ms = round((perf_counter() - started) * 1000, 3)
             return parsed, self._record(record)
         record.latency_ms = round((perf_counter() - started) * 1000, 3)
@@ -184,5 +204,5 @@ def gateway_from_settings(
     return LlmGateway(
         OllamaProvider(settings.ollama_url, settings.llm_request_timeout_seconds),
         settings.ollama_model,
-        ResponseCache(settings.llm_cache_entries, tiered),
+        ResponseCache(settings.llm_cache_entries, tiered, settings.offer_cache_ttl_seconds),
     )

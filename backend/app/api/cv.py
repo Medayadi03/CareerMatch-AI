@@ -6,6 +6,8 @@ GET    /api/v1/cv/{id}/details?ref=... -> backend verification of that same anal
 DELETE /api/v1/cv/{id}                 -> forget the CV (database and memory)
 """
 
+import logging
+import time
 from typing import Annotated
 
 from fastapi import APIRouter, File, HTTPException, Query, Request, Response, UploadFile
@@ -22,8 +24,10 @@ from app.extraction.view import CvDetails, CvResult, UnknownRef, build_details, 
 from app.llm.routing import CascadeRouter
 from app.matching.judging import judge_cv
 from app.matching.skill_judge import SkillJudge
+from app.search.profile import CvInterests, compare, read_cv
 
 router = APIRouter(prefix="/api/v1/cv", tags=["cv"])
+logger = logging.getLogger(__name__)
 
 ERRORS: dict[int | str, dict[str, str]] = {
     413: {"description": "Taille, pages ou texte au-delà des limites"},
@@ -72,9 +76,38 @@ async def extract_cv(
     layout = inspect_layout(parsed.document)
     lines = {line.id: line for page in layout.pages for line in page.lines}
     store: AnalysisStore[LlmExtraction] = request.app.state.analyses
-    document_id = store.put(extraction, lines, owner(request))  # replaces the previous CV
+    user = owner(request)
+    previous = await run_in_threadpool(_interests_of_latest, store, user)
+    document_id = store.put(extraction, lines, user)  # the previous version is replaced
+    await run_in_threadpool(_remember_change, request, user, previous, extraction, document_id)
     response.headers["Cache-Control"] = "no-store"
     return _result(store, extraction, document_id)
+
+
+def _interests_of_latest(store: AnalysisStore[LlmExtraction], user: str) -> CvInterests | None:
+    """What the search read from the account's CV before this new version."""
+    latest = store.latest(user)
+    stored = store.get(latest, user) if latest else None
+    return read_cv(stored.value.profile) if stored else None
+
+
+def _remember_change(
+    request: Request,
+    user: str,
+    previous: CvInterests | None,
+    extraction: LlmExtraction,
+    document_id: str,
+) -> None:
+    """Keep, under the account, what changed for the search (GET /api/v1/me/cv-change).
+    Search terms only: no identity, contact or CV text. Best effort: the CV is saved."""
+    change = compare(previous, read_cv(extraction.profile), document_id)
+    change.at = int(time.time() * 1000)
+    try:
+        request.app.state.auth.accounts.put_item(
+            user, "cv_change", "last", change.model_dump(mode="json")
+        )
+    except Exception as error:  # noqa: BLE001 - the page then runs a new search
+        logger.warning("cv change not kept: %s", type(error).__name__)
 
 
 def _result(
@@ -116,8 +149,11 @@ async def cv_result(request: Request, response: Response, document_id: str) -> C
 )
 async def delete_cv(request: Request, document_id: str) -> Response:
     store: AnalysisStore[LlmExtraction] = request.app.state.analyses
-    if not await run_in_threadpool(store.delete, document_id, owner(request)):
+    user = owner(request)
+    if not await run_in_threadpool(store.delete, document_id, user):
         raise _unknown()
+    # the latest results quote what the agent read in this CV: they go with it
+    await run_in_threadpool(request.app.state.auth.accounts.drop_item, user, "last_search", "last")
     return Response(status_code=204)
 
 

@@ -108,3 +108,31 @@ def test_zero_capacity_cache_disables_caching() -> None:
     call(gateway)
     call(gateway)
     assert len(provider.requests) == 2
+
+
+def test_truncated_answer_is_asked_again_once_with_a_larger_budget() -> None:
+    # Measured 2026-12-11: a dense skills line ran out of tokens on every search.
+    provider = ScriptedProvider(ProviderError("provider_output_truncated"), '{"value": "ok"}')
+    gateway = LlmGateway(provider, "m")
+    result, record = gateway.structured(
+        task="t", prompt_version="v1", messages=MESSAGES, output=Answer, max_tokens=500
+    )
+    assert result == Answer(value="ok")
+    assert [r.max_tokens for r in provider.requests] == [500, 1000]
+    assert (record.status, record.attempts) == ("ok", 2)
+    # Cached under the original question: the next search pays nothing.
+    again, again_record = gateway.structured(
+        task="t", prompt_version="v1", messages=MESSAGES, output=Answer, max_tokens=500
+    )
+    assert again == result and again_record.cache_hit and len(provider.requests) == 2
+
+
+def test_truncated_twice_gives_up_and_other_provider_errors_are_not_retried() -> None:
+    truncated = ScriptedProvider(*[ProviderError("provider_output_truncated")] * 2)
+    result, record = LlmGateway(truncated, "m").structured(
+        task="t", prompt_version="v1", messages=MESSAGES, output=Answer
+    )
+    assert result is None and record.error == "provider_output_truncated"
+    assert len(truncated.requests) == 2
+    down = ScriptedProvider(ProviderError("provider_unreachable_or_timeout"))
+    assert call(LlmGateway(down, "m"))[0] is None and len(down.requests) == 1

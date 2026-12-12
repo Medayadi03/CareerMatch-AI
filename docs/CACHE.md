@@ -2,6 +2,9 @@
 
 État au 8 décembre 2026 : **implémenté, non commité** (branche `feat/semantic-matching`).
 Choix de l'utilisateur : « Mémoire + Redis, TTL 1 h ».
+Complément du 12 décembre 2026 (ADR-047) : l'extraction des offres, qui ne contient aucune
+donnée du CV, reste 24 h en mémoire et dans Redis (`OFFER_CACHE_TTL_SECONDS`, 86 400 au plus),
+jamais sur disque.
 
 ## Niveaux
 

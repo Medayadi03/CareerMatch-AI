@@ -284,7 +284,10 @@ select { width: auto; padding: .45rem .7rem; }
 .reading h2 { font-size: 1.15rem; margin: 0 0 .5rem; }
 .reading ul { list-style: none; padding: 0; margin: 0; display: grid; gap: .35rem; font-size: .92rem; }
 .reading .field-bar { display: inline-block; height: 6px; background: var(--brand); border-radius: 1px; vertical-align: middle; margin-right: .5rem; }
-.reading .keywords { font-size: .85rem; color: var(--muted); max-width: 22rem; }
+.reading .keywords { font-size: .85rem; color: var(--muted); max-width: 22rem; grid-column: 2; grid-row: 1; }
+.reading .cv-summary, .reading .intents { grid-column: 1 / -1; margin: 0; }
+.reading .cv-summary h3 { font-size: .95rem; margin: 0 0 .4rem; }
+.reading .cv-summary .chips { display: flex; flex-wrap: wrap; gap: .4rem; }
 .search-progress { padding: 1rem 1.2rem; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--border); }
 .progress-line { display: flex; gap: .8rem; align-items: center; font-weight: 600; color: var(--ink); }
 .progress-bar, .coverage-bar { display: block; height: 4px; border-radius: 2px; background: var(--surface-2); overflow: hidden; }
@@ -327,6 +330,15 @@ select { width: auto; padding: .45rem .7rem; }
 .agent-steps { padding: .9rem 1.1rem; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--border); }
 .agent-steps summary { cursor: pointer; font-weight: 600; color: var(--ink); }
 .agent-steps ol { padding-left: 1.2rem; font-size: .9rem; }
+.hidden-offers { padding: .9rem 1.1rem; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--border); }
+.hidden-offers summary { cursor: pointer; font-weight: 600; color: var(--ink); }
+.hidden-offers ul { list-style: none; padding: 0; margin: .8rem 0 0; display: grid; gap: .5rem; }
+.hidden-offers li { display: flex; gap: .8rem; align-items: center; flex-wrap: wrap; }
+.hidden-offers li > span:first-child { flex: 1 1 18rem; }
+.job-actions .dismiss { margin-left: auto; }
+.reserve-note { margin: 0; }
+.cv-update { display: grid; gap: .5rem; }
+.cv-update .chips { margin: 0; }
 .linkedin-card { display: grid; gap: .8rem; }
 .imports .jobs { margin-top: .8rem; }
 .bookmarklet-steps { margin: 0; padding-left: 1.2rem; display: grid; gap: .35rem; font-size: .92rem; }
@@ -468,3 +480,16 @@ button.link { border: 0; background: none; padding: 0; font: inherit; color: var
 .tex-notes { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; font-size: .9rem; }
 .tex-notes .tag { margin-left: 0; }
 
+/* Editable search keywords (JobSearch « Mots-clés de la recherche ») */
+.reading .keyword-editor { grid-column: 1 / -1; margin: 0; }
+.reading .keyword-editor .chips { display: flex; flex-wrap: wrap; gap: .4rem; }
+.keyword-editor h3 { font-size: 0.95rem; margin: 0 0 0.4rem; }
+.chip.keyword { display: inline-flex; align-items: center; gap: 0.3rem; }
+.chip-remove { border: 0; background: transparent; cursor: pointer; font-size: 1rem; line-height: 1; padding: 0 0.15rem; color: inherit; opacity: 0.6; }
+.chip-remove:hover:not(:disabled), .chip-remove:focus-visible { opacity: 1; color: #b42318; }
+.chip-remove:disabled { cursor: not-allowed; opacity: 0.25; }
+.keyword-add { display: flex; gap: 0.5rem; margin: 0.6rem 0 0.4rem; max-width: 30rem; }
+.keyword-add input { flex: 1; min-width: 0; }
+.chip.button.restore { margin: 0 0.25rem 0.25rem 0; }
+.pill.new { background: var(--brand); color: #fff; border-color: var(--brand); font-size: .7rem; margin-right: .45rem; vertical-align: middle; }
+.refresh-note { display: flex; align-items: center; gap: .5rem; }

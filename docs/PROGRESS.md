@@ -1,5 +1,56 @@
 # État réel — mise à jour du 10 décembre 2026
 
+## Collecte complète, catalogue et ingestion — 12 décembre 2026
+
+Voir ADR-048 : 200 offres par mot-clé, mots-clés de secours, score immédiat des offres du
+catalogue (sans LLM), analyse continue jusqu'à 30, catalogue PostgreSQL des offres publiques
+et fil d'ingestion en arrière-plan qui cède la place au candidat. L'estimation de couverture
+à partir du texte a été mesurée sans gain et n'est pas livrée. Tests : catalogue (texte,
+version, priorité, échecs), score sans LLM, file des offres restantes, mots-clés de secours,
+worker (pause, échec du modèle).
+
+## Cache 24 h et derniers résultats au rechargement — 12 décembre 2026
+
+Voir ADR-047 : extraction des offres en cache 24 h (sans donnée du CV, jamais sur disque) ;
+derniers résultats gardés avec le compte, affichés au rechargement, puis fusionnés avec une
+recherche en arrière-plan (badge « Nouveau », tri par pourcentage). Tests : durée Redis
+24 h / 1 h, derniers résultats par compte, réduits à l'utile, effacés avec le CV.
+
+## Mots-clés de recherche modifiables — 12 décembre 2026
+
+Voir ADR-046 : puces « × », ajout d'une technologie, mots retirés rétablissables, choix
+enregistré par compte et appliqué par le serveur ; relance de la recherche, scores déjà
+calculés repris du cache ; anneau « % correspondance CV ». Tests backend (unitaires, API,
+isolation entre comptes) ; vérifications complètes vertes (438 tests).
+
+## Mots-clés de recherche enrichis — 12 décembre 2026
+
+Voir ADR-045 : résumé des projets et expériences (termes répétés), intentions de la
+présentation, 6 mots-clés. Mesuré sur un CV synthétique : 141 → 172 offres trouvées,
+93 → 124 pertinentes au tri rapide.
+
+## Nouvelle version du CV — 12 décembre 2026
+
+Voir ADR-044. Candidatures conservées et dernier CV rouvert (vérifiés par un test), comparaison
+déterministe ancien/nouveau CV (`/api/v1/me/cv-change`), nouvelle recherche si le changement
+est important, sinon mêmes offres avec scores recalculés ; bandeau « Nouvelle version de votre
+CV » sur la page de recherche.
+
+## Recherche toujours active, offres masquées, vitesse — 11 décembre 2026
+
+Voir ADR-043 et docs/INTERNSHIP_SEARCH.md. Implémenté : réserve de 3 offres analysées
+d'avance et remplacement immédiat, « Ne plus afficher » lié au compte et exclu par le serveur,
+préchauffage des sources, 2 offres analysées à la fois, correction des sections denses
+(budget par élément, découpage, nouvelle tentative). Mesures : 330 s à froid avant (avec des
+sections perdues), 402 s après avec une extraction complète, 294 s (premier résultat à 63 s) avec le délai LLM
+porté à 120 s ; remplacement visible en 200 ms ;
+6 offres en 61-69 s au lieu de 87 s avec 2 emplacements. Le cold start reste au-delà de
+3 minutes pour 10 offres longues.
+
+## Rapport technique — 11 décembre 2026
+
+Documentation seulement, aucun code modifié : [RAPPORT_TECHNIQUE.md](RAPPORT_TECHNIQUE.md) décrit les technologies (versions figées), le socle LLM, chaque pipeline (CV, offre, matching, ATS, sémantique), les agents et leur raisonnement (règles et prompts), la sécurité, les mesures (corpus synthétiques uniquement) et les limites.
+
 ## Agent CV LaTeX et crédit de l'outil proche — 10 décembre 2026
 
 - **Implémenté** (ADR-042, docs/CV_LATEX.md) :

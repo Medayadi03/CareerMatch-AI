@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { deleteCv, evaluateAts, extractCv, extractOffer, getCv, matchCv, semanticMatch, type Me, type OfferInput } from './api'
+import { deleteCv, evaluateAts, extractCv, extractOffer, getCv, getCvChange, matchCv, semanticMatch, type Me, type OfferInput } from './api'
 import Navbar from './components/Navbar'
 import Account from './pages/Account'
 import Coach from './pages/Coach'
@@ -9,9 +9,10 @@ import JobSearch from './pages/JobSearch'
 import OfferMatch, { type Analysis } from './pages/OfferMatch'
 import { useRoute } from './routes'
 import { useApplied } from './useApplied'
+import { useDismissed } from './useDismissed'
 import { useImports } from './useImports'
 import { useInternshipSearch } from './useInternshipSearch'
-import type { AtsReport, CvResult } from './types'
+import type { AtsReport, CvChange, CvResult } from './types'
 
 const MAX_BYTES = 10 * 1024 * 1024
 // Before accounts, the CV id was kept in this browser; the account now knows its CV.
@@ -40,7 +41,13 @@ export default function App({ me, online, onSignOut, onDeleted }: Props) {
   const [offerBusy, setOfferBusy] = useState(false)
   const [offerError, setOfferError] = useState<string | null>(null)
   const applied = useApplied()
-  const search = useInternshipSearch(cv?.document_id ?? null, applied.list.map((a) => a.key))
+  const dismissed = useDismissed()
+  const [cvChange, setCvChange] = useState<CvChange | null>(null)
+  const search = useInternshipSearch(
+    cv?.document_id ?? null,
+    [...applied.list.map((a) => a.key), ...dismissed.list.map((d) => d.key)],
+    cvChange,
+  )
   const imports = useImports(cv?.document_id ?? null)
 
   // Reopen the account's CV once, at sign-in (kept in the local database).
@@ -82,8 +89,11 @@ export default function App({ me, online, onSignOut, onDeleted }: Props) {
     setCvBusy(true)
     try {
       // One CV per account: the server deletes the previous analysis once the new one is saved.
-      // Applications stay: they belong to the account, not to a CV version.
+      // Applications stay (they belong to the account); the change decides how the search
+      // follows: a new search, or the same offers rescored with the new version.
       const result = await extractCv(file)
+      const change = await getCvChange().catch(() => null)
+      setCvChange(change && change.cv_id === result.document_id ? change : null)
       setCv(result)
       setAnalysis(null)
       setCvAts(await evaluateAts(result.document_id).catch(() => null))
@@ -153,6 +163,7 @@ export default function App({ me, online, onSignOut, onDeleted }: Props) {
             search={search}
             imports={imports}
             applied={applied}
+            dismissed={dismissed}
           />
         )}
         {route === 'coach' && <Coach />}

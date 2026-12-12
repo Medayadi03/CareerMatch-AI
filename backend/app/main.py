@@ -35,7 +35,11 @@ from app.matching.skill_judge import SkillJudge, load_weights
 from app.matching.taxonomy import is_known_name
 from app.offers.models import OfferExtraction
 from app.persistence.cv_repository import PostgresCvRepository
+from app.search.agent import prepare_offer
+from app.search.catalog import MemoryCatalog, PostgresCatalog, catalog_version
+from app.search.ingestion import Activity, IngestionWorker, ModelActivityMiddleware
 from app.search.keejob import Keejob
+from app.search.models import SourceOffer
 from app.search.pfebooks import PfeBooks
 from app.security.http import SameOriginCheck, SecurityHeaders
 from app.semantic.embeddings import OllamaEmbedder
@@ -51,9 +55,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         logger = logging.getLogger("careermatch")
         application.state.ready = True
         logger.info("application_started")
+        worker = application.state.ingestion
+        if worker is not None:
+            worker.start()
         try:
             yield
         finally:
+            if worker is not None:
+                worker.close()
             application.state.ready = False
             logger.info("application_stopped")
 
@@ -88,6 +97,32 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         cache=caches.cache("src:keejob:v1", 16),  # memory + Redis 1 h, never disk
         max_characters=settings.offer_max_characters,
     )
+    version = catalog_version(settings.ollama_model)
+    application.state.catalog = (
+        PostgresCatalog(settings.database_url, version, settings.catalog_retention_days)
+        if settings.database_url
+        else MemoryCatalog(version, settings.catalog_retention_days)
+    )
+    application.state.activity = Activity()
+    application.state.ingestion = None
+    if settings.catalog_ingestion:
+        state = application.state
+
+        def prepare(offer: SourceOffer) -> tuple[OfferExtraction | None, str | None]:
+            extraction = prepare_offer(offer.text, state.llm, state.skill_judge, 1)
+            if extraction.status == "unavailable":
+                return None, None
+            logo = offer.logo if offer.source == "keejob" else state.pfebooks.logo(offer.url)
+            return extraction, logo
+
+        application.state.ingestion = IngestionWorker(
+            application.state.catalog,
+            prepare,
+            application.state.pfebooks,
+            [application.state.keejob],
+            application.state.activity,
+            feed_seconds=settings.catalog_feed_seconds,
+        )
     application.state.vision = (
         OllamaVision(settings.ollama_url, settings.vision_model, settings.vision_timeout_seconds)
         if settings.vision_model
@@ -125,6 +160,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             status_code=503,
         )
 
+    application.add_middleware(ModelActivityMiddleware, activity=application.state.activity)
     application.add_middleware(
         DocumentUploadLimits,
         max_bytes=settings.pdf_max_bytes + 65536,

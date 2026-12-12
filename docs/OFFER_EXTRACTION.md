@@ -239,3 +239,21 @@ SQL Server » reste reconnu. Résultats : `experiments/cv-common-word-rule-{off,
 **Limite** : « Spark » écrit avec une majuscule en début de phrase ordinaire reste pris pour
 l'outil.
 
+
+## Listes denses : budget par élément et sections découpées (11 décembre 2026)
+
+Défaut mesuré sur des offres réelles lues par l'agent : une ligne « Technologies : Python, Ragas /
+DeepEval, Langfuse, LangChain / LangGraph… » contient environ 20 exigences en 160 caractères.
+Le budget de sortie, calculé sur la longueur (500 tokens), était dépassé (571 tokens) : réponse
+tronquée, section perdue, offre notée sans ses exigences, et rien en cache, donc le même échec
+à chaque recherche. Une offre en listait 61 en 3 lignes (1 672 tokens, plus de 60 s).
+
+- `output_budget` compte aussi les séparateurs de liste (`, ; /`, « et », « ou », « and »,
+  « or ») : 32 tokens par élément (mesuré), plafond 1 500 inchangé ;
+- `extract_offer` découpe une section dense en groupes de lignes entières, 24 éléments au plus
+  par appel (`_parts`) ; chaque élément est vérifié contre sa propre ligne, sous le même titre ;
+- la passerelle redemande une fois une réponse tronquée avec un budget double (3 000 au plus).
+
+Vérification sur les 3 offres en échec : toutes « completed », la seconde lecture vient du cache
+(0 s). Un délai dépassé isolé a été observé une fois, puis le même appel a réussi en 12 s.
+Le changement de budget modifie les clés de cache : les offres sont réanalysées une fois.

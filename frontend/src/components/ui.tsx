@@ -1,6 +1,6 @@
 import { useRef, useState, type ReactNode } from 'react'
 
-export function ScoreRing({ value, label, size = 132 }: { value: number; label: string; size?: number }) {
+export function ScoreRing({ value, label, size = 132, unit = '' }: { value: number; label: string; size?: number; unit?: string }) {
   const radius = 52
   const circumference = 2 * Math.PI * radius
   const clamped = Math.max(0, Math.min(100, value))
@@ -17,7 +17,7 @@ export function ScoreRing({ value, label, size = 132 }: { value: number; label: 
           strokeDasharray={circumference}
           strokeDashoffset={circumference * (1 - clamped / 100)}
         />
-        <text x="60" y="66" textAnchor="middle">{clamped}</text>
+        <text x="60" y="66" textAnchor="middle">{clamped}{unit}</text>
       </svg>
       <figcaption>{label}</figcaption>
     </figure>

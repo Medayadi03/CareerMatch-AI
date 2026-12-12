@@ -1,5 +1,7 @@
 """Offer prompts: one static system prompt (KV prefix reused), one TASK line per call."""
 
+import re
+
 from app.documents.layout import LayoutLine
 from app.extraction.prompts import render_lines
 from app.llm.types import ChatMessage
@@ -39,10 +41,21 @@ def build_messages(task: str, lines: list[LayoutLine], heading: str | None) -> l
     ]
 
 
-def output_budget(task: str, line_count: int, characters: int = 0) -> int:
+# What splits a list of skills: 'Python, Ragas / DeepEval ; SQL et Docker'.
+LIST_SEPARATOR = re.compile(r"[,;/]|\s(?:et|and|ou|or)\s", re.IGNORECASE)
+TOKENS_PER_ITEM = 32  # measured: 571 output tokens for 20 requirement items (pretty JSON)
+
+
+def output_budget(task: str, line_count: int, characters: int = 0, separators: int = 0) -> int:
     """Output tokens allowed. A one-paragraph offer is ONE long line: it is counted as
-    one line per ~60 characters, otherwise the answer is truncated (observed: ov04)."""
+    one line per ~60 characters, otherwise the answer is truncated (observed: ov04).
+
+    A dense list is counted by its items: 'Technologies : Python, Ragas / DeepEval, Langfuse,
+    LangChain / LangGraph...' is 160 characters but 20 requirements (571 tokens), and a
+    budget by length truncated it on every search (measured 2026-12-11)."""
     if task == "header":
         return 220
+    items = line_count + separators
     # Base 200: a one-line section got 140 tokens and was truncated (of05, since v1).
-    return min(1500, 200 + 60 * max(line_count, characters // 60))
+    by_length = 60 * max(line_count, characters // 60)
+    return min(1500, 200 + max(by_length, TOKENS_PER_ITEM * items))

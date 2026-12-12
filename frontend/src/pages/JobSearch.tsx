@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { getCatalog, type CatalogCounts } from '../api'
 import { ErrorBox, ScoreRing } from '../components/ui'
 import type { CvInterests, OfferVerdict, SearchHit, SourceOffer } from '../types'
 import { applicationKey, type Application, type AppliedState } from '../useApplied'
+import type { DismissedState } from '../useDismissed'
 import { bookmarklet, type ImportsState } from '../useImports'
-import type { SearchRun, SearchState } from '../useInternshipSearch'
+import { MAX_KEYWORDS, type SearchRun, type SearchState } from '../useInternshipSearch'
 
 interface Props {
   cvId: string | null
@@ -12,6 +14,7 @@ interface Props {
   search: SearchState
   imports: ImportsState
   applied: AppliedState
+  dismissed: DismissedState
 }
 
 type Status = 'scored' | 'unscored' | 'analysing' | 'queued' | 'listed' | 'failed'
@@ -19,7 +22,9 @@ type View = 'all' | 'good'
 type Tab = 'offres' | 'candidatures'
 
 const COUNTS = [5, 10, 15, 20, 30]
-const SECONDS_PER_OFFER = 15 // measured: 7 to 29 s with the local model, cache excluded
+// Measured 2026-12-11, two offers at a time, cache excluded: 11 to 37 s per offer depending
+// on the length of its requirement lists. A rough mean, shown as « environ ».
+const SECONDS_PER_OFFER = 25
 const GOOD = 45
 
 const VERDICT: Record<string, string> = {
@@ -132,8 +137,9 @@ function CheckIcon() {
   )
 }
 
-function JobCard({ hit, state, onAnalyse, onApplied, extra }: {
-  hit: SearchHit; state: Status; onAnalyse: (text: string) => void; onApplied?: () => void; extra?: React.ReactNode
+function JobCard({ hit, state, onAnalyse, onApplied, onDismiss, extra, fresh = false }: {
+  hit: SearchHit; state: Status; onAnalyse: (text: string) => void; onApplied?: () => void
+  onDismiss?: () => void; extra?: React.ReactNode; fresh?: boolean
 }) {
   const { offer, analysis } = hit
   const company = offer.company ?? offer.title
@@ -143,7 +149,10 @@ function JobCard({ hit, state, onAnalyse, onApplied, extra }: {
       <div className="job-head">
         <CompanyLogo name={company} src={offer.logo} />
         <div className="job-title">
-          <h3>{offer.url ? <a href={offer.url} target="_blank" rel="noreferrer noopener">{offer.title}</a> : offer.title}</h3>
+          <h3>
+            {fresh && <span className="pill new" title="Trouvée par la recherche lancée au rechargement">Nouveau</span>}
+            {offer.url ? <a href={offer.url} target="_blank" rel="noreferrer noopener">{offer.title}</a> : offer.title}
+          </h3>
           <p className="muted small">
             <span className="source-mark">{SOURCE[offer.source]}</span>
             {[offer.company, offer.location, when].filter(Boolean).join(' · ')}
@@ -151,7 +160,7 @@ function JobCard({ hit, state, onAnalyse, onApplied, extra }: {
           {offer.types.length > 0 && <ul className="tags">{offer.types.map((t) => <li key={t}>{t}</li>)}</ul>}
         </div>
         <div className="job-score">
-          {state === 'scored' && analysis?.score != null && <ScoreRing value={analysis.score} label="score" size={78} />}
+          {state === 'scored' && analysis?.score != null && <ScoreRing value={analysis.score} label="correspondance CV" unit="%" size={78} />}
           {state === 'analysing' && <span className="pill live"><span className="spinner small" aria-hidden="true" /> analyse en cours</span>}
           {state === 'queued' && <span className="pill">en attente</span>}
           {state === 'unscored' && <span className="pill">non évaluable</span>}
@@ -172,13 +181,69 @@ function JobCard({ hit, state, onAnalyse, onApplied, extra }: {
         )}
         <button type="button" className="btn small" onClick={() => onAnalyse(offer.text)}>Analyse complète</button>
         {offer.url && <a className="btn ghost small" href={offer.url} target="_blank" rel="noreferrer noopener">Voir l’offre d’origine</a>}
+        {onDismiss && (
+          <button type="button" className="btn ghost small dismiss" onClick={onDismiss}
+            title="Retirer cette offre : elle n’apparaîtra plus dans vos recherches (réversible plus bas)">
+            Ne plus afficher
+          </button>
+        )}
         {extra}
       </div>
     </li>
   )
 }
 
-function Reading({ interests }: { interests: CvInterests }) {
+interface Edit {
+  removed: string[]
+  busy: boolean
+  onEdit: (word: string, remove: boolean) => void
+}
+
+// The search keywords, editable (user's request 2026-12-12): ✕ removes one, the field adds a
+// technology, « Rétablir » brings a removed one back. Each change runs a new search; offers
+// already analysed keep their score at once.
+function Keywords({ keywords, removed, busy, onEdit }: Edit & { keywords: string[] }) {
+  const [word, setWord] = useState('')
+  const text = word.trim()
+  const full = keywords.length >= MAX_KEYWORDS
+  return (
+    <div className="keyword-editor">
+      <h3>Mots-clés de la recherche</h3>
+      <ul className="chips">
+        <li className="chip muted" title="toujours lues">dernières offres publiées</li>
+        {keywords.map((k) => (
+          <li key={k} className="chip keyword">
+            {k}
+            <button type="button" className="chip-remove" aria-label={`Retirer « ${k} » de la recherche`} title="Retirer de la recherche"
+              disabled={busy || keywords.length <= 1} onClick={() => onEdit(k, true)}>×</button>
+          </li>
+        ))}
+      </ul>
+      <form className="keyword-add" onSubmit={(event) => { event.preventDefault(); if (text.length >= 2) { onEdit(text, false); setWord('') } }}>
+        <label htmlFor="kw" className="sr-only">Ajouter une technologie ou un domaine</label>
+        <input id="kw" value={word} onChange={(e) => setWord(e.target.value)} maxLength={40}
+          placeholder={full ? `${MAX_KEYWORDS} mots-clés au plus` : 'Ajouter une technologie (ex. Kubernetes)'} disabled={busy || full} />
+        <button className="btn" type="submit" disabled={busy || full || text.length < 2}>+ Ajouter</button>
+      </form>
+      {removed.length > 0 && (
+        <p className="small muted">
+          Retirés :{' '}
+          {removed.map((r) => (
+            <button key={r} type="button" className="chip button restore" disabled={busy} onClick={() => onEdit(r, false)} title="Rétablir ce mot-clé">
+              {r} ↺
+            </button>
+          ))}
+        </p>
+      )}
+      <p className="small muted">
+        Un mot ajouté sert à chercher et à trier les offres ; il n’est jamais compté comme une compétence :
+        le pourcentage de correspondance compare toujours l’offre à votre CV seul.
+      </p>
+    </div>
+  )
+}
+
+function Reading({ interests, edit }: { interests: CvInterests; edit: Edit }) {
   const top = Math.max(...interests.fields.map((f) => f.weight), 1)
   return (
     <section className="reading" aria-label="Ce que l’agent a compris de votre CV">
@@ -198,10 +263,26 @@ function Reading({ interests }: { interests: CvInterests }) {
             </ul>
           )}
       </div>
-      <p className="keywords">
-        {interests.target_role && <>Poste visé : <strong>{interests.target_role}</strong><br /></>}
-        Recherches lancées : dernières offres publiées{interests.keywords.length > 0 && `, ${interests.keywords.join(', ')}`}.
-      </p>
+      {(interests.summary?.length ?? 0) > 0 && (
+        <div className="cv-summary">
+          <h3>Vos projets et expériences parlent surtout de</h3>
+          <ul className="chips">
+            {interests.summary!.slice(0, 10).map((t) => (
+              <li key={t.name} className="chip" title={`écrit ${t.count} fois, dans ${t.entries} expérience(s) ou projet(s)`}>
+                {t.name}{t.entries > 1 && <span className="muted"> ×{t.entries}</span>}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {(interests.intents?.length ?? 0) > 0 && (
+        <p className="small intents">
+          Cité dans votre présentation, pas encore ailleurs dans le CV : <strong>{interests.intents!.join(', ')}</strong>.
+          L’agent cherche aussi ces sujets.
+        </p>
+      )}
+      {interests.target_role && <p className="keywords">Poste visé : <strong>{interests.target_role}</strong></p>}
+      <Keywords keywords={interests.keywords} {...edit} />
     </section>
   )
 }
@@ -272,7 +353,7 @@ function Applications({ applied }: { applied: AppliedState }) {
             </div>
             <div className="job-score">
               {a.score != null
-                ? <ScoreRing value={a.score} label="score" size={64} />
+                ? <ScoreRing value={a.score} label="correspondance CV" unit="%" size={64} />
                 : <span className="pill">non noté</span>}
             </div>
           </div>
@@ -285,6 +366,50 @@ function Applications({ applied }: { applied: AppliedState }) {
       ))}
     </ol>
   )
+}
+
+function CvUpdate({ update }: { update: NonNullable<SearchState['update']> }) {
+  const { change, action } = update
+  return (
+    <section className="note cv-update" role="status" aria-live="polite">
+      <strong>
+        {action === 'rescored'
+          ? 'Nouvelle version de votre CV : changement léger, mêmes offres, scores recalculés avec ce CV.'
+          : 'Nouvelle version de votre CV : nouvelle recherche.'}
+      </strong>
+      {change && !change.first && <> Raison : {change.reasons.join(' ; ')}.</>}
+      {change && (change.added_skills.length > 0 || change.removed_skills.length > 0) && (
+        <ul className="chips" aria-label="Compétences ajoutées ou retirées">
+          {change.added_skills.slice(0, 8).map((s) => <li key={`+${s}`} className="chip kept">+ {s}</li>)}
+          {change.removed_skills.slice(0, 8).map((s) => <li key={`-${s}`} className="chip missing">− {s}</li>)}
+        </ul>
+      )}
+      <span className="muted small"> Vos candidatures sont conservées et restent exclues des recherches.</span>
+    </section>
+  )
+}
+
+function Hidden({ dismissed }: { dismissed: DismissedState }) {
+  if (dismissed.list.length === 0) return null
+  return (
+    <details className="hidden-offers">
+      <summary>Offres masquées ({dismissed.list.length}) : elles n’apparaissent plus dans vos recherches</summary>
+      <ul>
+        {dismissed.list.map((d) => (
+          <li key={d.key}>
+            <span>{d.url ? <a href={d.url} target="_blank" rel="noreferrer noopener">{d.title}</a> : d.title}</span>
+            <span className="muted small">{[SOURCE[d.source], d.company].filter(Boolean).join(' · ')}</span>
+            <button type="button" className="btn ghost small" onClick={() => dismissed.restore(d.key)}>Réafficher</button>
+          </li>
+        ))}
+      </ul>
+    </details>
+  )
+}
+
+function hiddenOffer(hit: SearchHit) {
+  const { offer } = hit
+  return { key: offer.url, source: offer.source, url: offer.url || null, title: offer.title, company: offer.company }
 }
 
 function BookmarkletLink() {
@@ -348,25 +473,41 @@ function LinkedIn({ imports, applied, cvId, url, onAnalyse }: {
   )
 }
 
-export default function JobSearch({ cvId, suggestions, onAnalyse, search, imports, applied }: Props) {
-  const { query, setQuery, where, setWhere, count, setCount, busy, refilling, run, start } = search
+export default function JobSearch({ cvId, suggestions, onAnalyse, search, imports, applied, dismissed }: Props) {
+  const { query, setQuery, where, setWhere, count, setCount, busy, refilling, run, refreshAt, update, switching, start, choice, editKeyword, restoring, refreshing } = search
+  // a search runs, on screen or behind the results: one at a time (the server refuses a second)
+  const locked = busy || refreshing
   const [tab, setTab] = useState<Tab>('offres')
   const [view, setView] = useState<View>('all')
   const [type, setType] = useState<string | null>(null)
   const [showOthers, setShowOthers] = useState(false)
+  // « Afficher plus »: extra analysed offers shown, for this run only
+  const [more, setMore] = useState<{ started: number; count: number }>({ started: 0, count: 0 })
+  const [catalog, setCatalog] = useState<CatalogCounts | null>(null)
+  const finished = Boolean(run?.result)
+  useEffect(() => {
+    getCatalog().then(setCatalog).catch(() => undefined)
+  }, [finished])
 
   // Spontaneous search: opening the page with an analysed CV and no result runs the agent
   // for the profile, without typing anything.
   useEffect(() => {
-    if (cvId && !run && !busy) void start(null)
+    // after a reload, the latest results come first (useInternshipSearch): wait for them
+    if (cvId && !run && !busy && !switching && !restoring) void start(null)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [cvId])
+  }, [cvId, restoring])
 
   const all = useMemo(() => (run ? ordered(run, busy, refilling) : []), [run, busy, refilling])
-  // Offers marked « J'ai postulé » move to « Mes candidatures »; another one is analysed instead.
-  const hits = all.filter((h) => !applied.has(h.offer.url))
-  const analysed = hits.filter((h) => h.analysis || (run && status(h, run, busy, refilling) !== 'listed'))
-  const others = hits.filter((h) => !analysed.includes(h))
+  // Offers marked « J'ai postulé » move to « Mes candidatures », hidden ones leave for good;
+  // a reserve offer, already analysed, takes their place at once (see useInternshipSearch).
+  const hits = all.filter((h) => !applied.has(h.offer.url) && !dismissed.has(h.offer.url))
+  const target = run?.target ?? count
+  const done = hits.filter((h) => h.analysis)  // best score first (ordered)
+  const pending = hits.filter((h) => !h.analysis && run && ['analysing', 'queued'].includes(status(h, run, busy, refilling)))
+  const extra = run && more.started === run.started ? more.count : 0
+  const reserve = done.slice(target + extra)
+  const analysed = [...done.slice(0, target + extra), ...pending.slice(0, Math.max(0, target - done.length))]
+  const others = hits.filter((h) => !h.analysis && !pending.includes(h))
   const types = [...new Set(analysed.flatMap((h) => h.offer.types))].sort()
   const visible = analysed.filter((hit) => {
     const score = hit.analysis?.assessable ? hit.analysis.score : null
@@ -393,6 +534,7 @@ export default function JobSearch({ cvId, suggestions, onAnalyse, search, import
         </button>
       </div>
       {applied.error && <p className="error small" role="alert">{applied.error}</p>}
+      {dismissed.error && <p className="error small" role="alert">{dismissed.error}</p>}
       {tab === 'candidatures' && <Applications applied={applied} />}
       {tab === 'offres' && (<>
       {!cvId && <p className="note">Déposez d’abord votre CV sur l’accueil : chaque offre est comparée à votre profil.</p>}
@@ -400,26 +542,26 @@ export default function JobSearch({ cvId, suggestions, onAnalyse, search, import
       <div>
         <form className="search-bar" role="search" onSubmit={(event) => { event.preventDefault(); void start(query) }}>
           <label htmlFor="q" className="sr-only">Technologie ou domaine</label>
-          <input id="q" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Python, data science, DevOps…" maxLength={80} disabled={busy} />
+          <input id="q" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Python, data science, DevOps…" maxLength={80} disabled={locked} />
           <label htmlFor="where" className="sr-only">Lieu</label>
-          <input id="where" className="where" value={where} onChange={(e) => setWhere(e.target.value)} placeholder="Lieu" maxLength={60} disabled={busy} />
-          <button className="btn primary" type="submit" disabled={!cvId || query.trim().length < 2 || busy}>Rechercher</button>
+          <input id="where" className="where" value={where} onChange={(e) => setWhere(e.target.value)} placeholder="Lieu" maxLength={60} disabled={locked} />
+          <button className="btn primary" type="submit" disabled={!cvId || query.trim().length < 2 || locked}>Rechercher</button>
         </form>
         <div className="search-options">
           <label>
             Offres à analyser en détail
-            <select value={count} onChange={(e) => setCount(Number(e.target.value))} disabled={busy}>
+            <select value={count} onChange={(e) => setCount(Number(e.target.value))} disabled={locked}>
               {COUNTS.map((n) => <option key={n} value={n}>{n}</option>)}
             </select>
           </label>
           <span>{duration(count)} la première fois, quelques secondes ensuite.</span>
         </div>
         <div className="suggest">
-          <button type="button" className={`chip button profile ${run?.mode === 'profile' ? 'active' : ''}`} disabled={busy || !cvId} onClick={() => void start(null)}>
+          <button type="button" className={`chip button profile ${run?.mode === 'profile' ? 'active' : ''}`} disabled={locked || !cvId} onClick={() => void start(null)}>
             D’après tout mon CV
           </button>
           {suggestions.map((s) => (
-            <button key={s} type="button" className="chip button" disabled={busy || !cvId} onClick={() => void start(s)}>{s}</button>
+            <button key={s} type="button" className="chip button" disabled={locked || !cvId} onClick={() => void start(s)}>{s}</button>
           ))}
         </div>
       </div>
@@ -429,8 +571,19 @@ export default function JobSearch({ cvId, suggestions, onAnalyse, search, import
           <p className="muted small run-label">
             {run.mode === 'profile' ? `Recherche d’après votre CV · ${run.location}` : `« ${run.query} » · ${run.location}`}
           </p>
-          {run.mode === 'profile' && run.interests && <Reading interests={run.interests} />}
+          {update && <CvUpdate update={update} />}
+          {run.mode === 'profile' && run.interests && (
+            <Reading interests={run.interests} edit={{ removed: choice.removed, busy: locked, onEdit: (w, remove) => void editKeyword(w, remove) }} />
+          )}
           <Progress run={run} busy={busy} />
+          {run.restored && (refreshing || (run.fresh?.length ?? 0) > 0) && (
+            <p className="note refresh-note" role="status" aria-live="polite">
+              {refreshing && <span className="spinner small" aria-hidden="true" />}
+              {refreshing
+                ? ` Vos derniers résultats (${new Date(run.restored).toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}) sont affichés. Recherche des offres publiées depuis : une nouvelle offre ou un meilleur pourcentage s’ajoute dès qu’il est analysé.`
+                : `Recherche terminée : ${run.fresh!.length} nouvelle${run.fresh!.length > 1 ? 's' : ''} offre${run.fresh!.length > 1 ? 's' : ''} analysée${run.fresh!.length > 1 ? 's' : ''}, classée${run.fresh!.length > 1 ? 's' : ''} avec les autres par pourcentage de correspondance.`}
+            </p>
+          )}
           <ErrorBox message={run.error} />
           {run.found !== null && <Stats run={run} hits={hits} />}
           {analysed.length > 0 && (
@@ -455,9 +608,32 @@ export default function JobSearch({ cvId, suggestions, onAnalyse, search, import
             <ol className="jobs">
               {visible.map((hit) => (
                 <JobCard key={hit.offer.url} hit={hit} state={status(hit, run, busy, refilling)} onAnalyse={onAnalyse}
-                  onApplied={() => applied.mark(application(hit, hit.offer.url))} />
+                  fresh={run.fresh?.includes(hit.offer.url)}
+                  onApplied={() => applied.mark(application(hit, hit.offer.url))}
+                  onDismiss={() => dismissed.dismiss(hiddenOffer(hit))} />
               ))}
             </ol>
+          )}
+          {!busy && run.result && (
+            <p className="muted small reserve-note" role="status" aria-live="polite">
+              {reserve.length > 0
+                ? `${reserve.length} autre${reserve.length > 1 ? 's' : ''} offre${reserve.length > 1 ? 's' : ''} déjà analysée${reserve.length > 1 ? 's' : ''}, classée${reserve.length > 1 ? 's' : ''} par pourcentage : elle${reserve.length > 1 ? 's remplacent' : ' remplace'} aussitôt une offre postulée ou masquée.`
+                : refilling ? 'Analyse d’une autre offre en arrière-plan…' : null}
+              {refilling && reserve.length > 0 && ' L’analyse continue en arrière-plan : une offre mieux classée monte dans la liste.'}
+              {refreshAt !== null && ` Toutes les offres pertinentes trouvées sont analysées : nouvelle lecture des sources à ${new Date(refreshAt).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}.`}
+            </p>
+          )}
+          {!busy && reserve.length > 0 && (
+            <button type="button" className="btn ghost more-offers" onClick={() => setMore({ started: run.started, count: extra + 10 })}>
+              Afficher {Math.min(10, reserve.length)} offre{reserve.length > 1 ? 's' : ''} analysée{reserve.length > 1 ? 's' : ''} de plus ({reserve.length} disponible{reserve.length > 1 ? 's' : ''})
+            </button>
+          )}
+          {catalog && (catalog.ready > 0 || catalog.ingestion) && (
+            <p className="muted small catalog-note">
+              Catalogue local : {catalog.ready} offre{catalog.ready > 1 ? 's' : ''} déjà extraite{catalog.ready > 1 ? 's' : ''} (pourcentage calculé sans attendre le modèle)
+              {catalog.pending > 0 && `, ${catalog.pending} en cours d’extraction en arrière-plan`}
+              {catalog.ingestion ? '.' : ' ; tâche de fond désactivée.'}
+            </p>
           )}
           {analysed.length > 0 && visible.length === 0 && (
             <p className="note">Aucune offre analysée n’atteint ce filtre. Analysez plus d’offres ou élargissez la recherche.</p>
@@ -471,7 +647,8 @@ export default function JobSearch({ cvId, suggestions, onAnalyse, search, import
                 <ol className="jobs">
                   {others.map((hit) => (
                     <JobCard key={hit.offer.url} hit={hit} state={status(hit, run, busy, refilling)} onAnalyse={onAnalyse}
-                      onApplied={() => applied.mark(application(hit, hit.offer.url))} />
+                      onApplied={() => applied.mark(application(hit, hit.offer.url))}
+                      onDismiss={() => dismissed.dismiss(hiddenOffer(hit))} />
                   ))}
                 </ol>
               )}
@@ -490,6 +667,8 @@ export default function JobSearch({ cvId, suggestions, onAnalyse, search, import
           )}
         </>
       )}
+
+      <Hidden dismissed={dismissed} />
 
       <LinkedIn imports={imports} applied={applied} cvId={cvId} url={linkedinUrl} onAnalyse={onAnalyse} />
 

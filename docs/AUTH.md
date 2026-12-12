@@ -135,5 +135,7 @@ Les tests existants tournent avec `AUTH_REQUIRED=false` (utilisateur local fixe,
 
 ## Nouvelle version du CV (12 décembre 2026)
 
-Un nouveau CV remplace l'ancien (un seul CV par compte) ; candidatures et imports restent,
-car ils appartiennent au compte. La prochaine connexion rouvre le dernier CV.
+Un nouveau CV remplace l'ancien (un seul CV par compte) ; candidatures, offres masquées et
+imports restent, car ils appartiennent au compte. La prochaine connexion rouvre le dernier CV.
+Le serveur garde aussi le dernier « changement de CV » (`cv_change` : termes de recherche
+seulement), lu par la page pour choisir entre nouvelle recherche et scores recalculés (ADR-044).

@@ -13,6 +13,8 @@ CareerMatch AI est une application en développement qui vise à rapprocher le p
 > disponible passent après corrections.
 > Ces petits jeux de développement ne mesurent pas la précision sur des CV réels.
 > Voir les [résultats et limites](docs/EVALUATION.md) avant de passer au matching.
+>
+> Vue d'ensemble des technologies, pipelines et agents : [rapport technique](docs/RAPPORT_TECHNIQUE.md).
 
 > **30 novembre : hiérarchie sémantique révisable implémentée.** Le mode hybride
 > expose un profil consolidé, le profil initial et les décisions de résolution.
