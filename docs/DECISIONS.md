@@ -1,5 +1,36 @@
 # Décisions d'architecture
 
+## ADR-041 — Comptes obligatoires, sessions par cookie, garde anti-injection déterministe (10 décembre 2026)
+
+**Demande** : connexion/inscription obligatoire avant toute fonction, fenêtre d'inscription,
+compte mémorisé, données conservées (CV, candidatures, imports), offres postulées jamais
+réaffichées, « agent spécial » de sécurisation contre les attaques et l'injection de prompt.
+
+**Décision** :
+- comptes dans le PostgreSQL local existant (`users`, `sessions`, `user_items`, colonne
+  `cv_analyses.user_id`), en mémoire sans `DATABASE_URL` ; aucun nouveau service ;
+- mots de passe Argon2id (`argon2-cffi==25.1.0`, seule dépendance ajoutée) ;
+- session opaque aléatoire dans un cookie HttpOnly SameSite=Strict, empreinte SHA-256 en
+  base ; 12 h, 30 jours avec « Se souvenir de moi » ; pas de JWT (révocation immédiate à la
+  déconnexion, rien à signer) ;
+- verrouillage 15 min après 5 échecs, limites par IP, contrôle d'origine (CSRF), CSP et
+  en-têtes de sécurité ;
+- tous les routeurs métier protégés par une dépendance au niveau de l'inclusion ;
+  isolation : un autre compte reçoit 404 ;
+- candidatures et imports stockés côté serveur ; la recherche fusionne les candidatures du
+  compte dans `exclude` quoi qu'envoie la page ;
+- l'« agent de sécurité » est un composant **déterministe** (`app/security/guard.py`)
+  appliqué dans la passerelle LLM et en sortie du serveur MCP, et non un agent LLM : un
+  modèle qui lit un texte hostile peut être manipulé par ce texte ;
+- serveur MCP : jeton personnel Bearer (90 jours, un par compte).
+
+**Alternatives écartées** : JWT (révocation difficile) ; service d'identité externe
+(Keycloak, Auth0 : service supplémentaire ou envoi de données hors de la machine) ; agent
+LLM de filtrage (manipulable, coûteux en GPU) ; stockage navigateur (perdu en changeant
+d'appareil, contournable pour l'exclusion).
+
+Détails : docs/AUTH.md.
+
 ## ADR-040 — Serveur MCP : adaptateur stdio sur l'API locale (10 décembre 2026)
 
 **Demande** : « je veux que tu utilises MCP », avec une explication technique.

@@ -1,9 +1,18 @@
-// Typed client of the CareerMatch backend. Nothing is stored in the browser: the CV and the
-// offer stay in memory on the page and in the backend's short-lived analysis store.
+// Typed client of the CareerMatch backend. Every call carries the session cookie (HttpOnly:
+// this code never sees it). Nothing personal is stored in the browser: the CV, applications
+// and imports live on the server under the signed-in account (docs/AUTH.md).
 import type { AtsReport, CvResult, MatchResult, OfferResult, OfferVerdict, SearchEvent, SearchResult, SemanticReport, SourceOffer } from './types'
 
 // Unset (npm run dev): the backend on localhost:8000. Empty (Docker build): same origin.
 export const apiUrl = (import.meta.env.VITE_API_URL ?? 'http://localhost:8000').replace(/\/$/, '')
+
+// Any 401 outside the sign-in forms means the session ended (expired, signed out elsewhere,
+// account deleted): the shell listens and shows the sign-in window again.
+export const SESSION_ENDED = 'careermatch:session-ended'
+
+function sessionEnded(status: number, path: string) {
+  if (status === 401 && !path.startsWith('/api/v1/auth/')) window.dispatchEvent(new Event(SESSION_ENDED))
+}
 
 export class ApiError extends Error {
   readonly status: number
@@ -17,9 +26,10 @@ async function call<T>(path: string, init: RequestInit, timeoutMs: number): Prom
   const controller = new AbortController()
   const timeout = window.setTimeout(() => controller.abort(), timeoutMs)
   try {
-    const response = await fetch(`${apiUrl}${path}`, { ...init, signal: controller.signal })
-    const body: unknown = await response.json().catch(() => null)
+    const response = await fetch(`${apiUrl}${path}`, { ...init, credentials: 'include', signal: controller.signal })
+    const body: unknown = response.status === 204 ? null : await response.json().catch(() => null)
     if (!response.ok) {
+      sessionEnded(response.status, path)
       const detail = body && typeof body === 'object' && 'detail' in body ? body.detail : null
       const message = detail && typeof detail === 'object' && 'message' in detail
         ? String(detail.message)
@@ -38,8 +48,8 @@ async function call<T>(path: string, init: RequestInit, timeoutMs: number): Prom
   }
 }
 
-const json = (body: unknown): RequestInit => ({
-  method: 'POST',
+const json = (body: unknown, method = 'POST'): RequestInit => ({
+  method,
   headers: { 'Content-Type': 'application/json' },
   body: JSON.stringify(body),
 })
@@ -81,8 +91,11 @@ export function getCv(cvId: string): Promise<CvResult> {
 }
 
 export async function deleteCv(cvId: string): Promise<void> {
-  const response = await fetch(`${apiUrl}/api/v1/cv/${encodeURIComponent(cvId)}`, { method: 'DELETE' })
-  if (!response.ok && response.status !== 404) throw new ApiError(response.status, 'Suppression impossible. Réessayez.')
+  try {
+    await call(`/api/v1/cv/${encodeURIComponent(cvId)}`, { method: 'DELETE' }, 15_000)
+  } catch (error) {
+    if (!(error instanceof ApiError && error.status === 404)) throw new ApiError(0, 'Suppression impossible. Réessayez.')
+  }
 }
 
 export function evaluateAts(cvId: string, offerId?: string): Promise<AtsReport> {
@@ -116,9 +129,11 @@ export async function streamInternships(
   try {
     const response = await fetch(`${apiUrl}/api/v1/search/internships/stream`, {
       ...json({ cv_id: cvId, query, location, analyse, exclude }),
+      credentials: 'include',
       signal: controller.signal,
     })
     if (!response.ok || !response.body) {
+      sessionEnded(response.status, '/api/v1/search')
       const body: unknown = await response.json().catch(() => null)
       const detail = body && typeof body === 'object' && 'detail' in body ? body.detail : null
       const message = detail && typeof detail === 'object' && 'message' in detail
@@ -160,4 +175,59 @@ export function analyseImported(cvId: string, offer: ImportedOfferInput): Promis
 // candidate applied to, so the number of analysed offers stays the one they chose.
 export function analyseOffer(cvId: string, offer: SourceOffer): Promise<{ analysis: OfferVerdict; logo: string | null }> {
   return call('/api/v1/search/offer', json({ cv_id: cvId, offer }), 180_000)
+}
+
+// ---------------------------------------------------------------- accounts (docs/AUTH.md)
+
+export interface Account { id: string; email: string; name: string | null; created_at: string }
+export interface Me { user: Account; cv_id: string | null }
+
+export function getMe(): Promise<Me> {
+  return call('/api/v1/auth/me', { method: 'GET' }, 10_000)
+}
+
+export function signUp(form: { name: string | null; email: string; password: string; remember: boolean }): Promise<Me> {
+  return call('/api/v1/auth/signup', json(form), 20_000)
+}
+
+export function signIn(form: { email: string; password: string; remember: boolean }): Promise<Me> {
+  return call('/api/v1/auth/login', json(form), 20_000)
+}
+
+export async function signOut(): Promise<void> {
+  await call('/api/v1/auth/logout', { method: 'POST' }, 10_000)
+}
+
+export async function deleteAccount(password: string): Promise<void> {
+  await call('/api/v1/auth/account', json({ password }, 'DELETE'), 30_000)
+}
+
+export function createToken(): Promise<{ token: string; expires_at: string }> {
+  return call('/api/v1/auth/token', { method: 'POST' }, 10_000)
+}
+
+// The account's lists, kept on the server (« J'ai postulé », LinkedIn imports).
+export function listApplications<T>(): Promise<T[]> {
+  return call('/api/v1/me/applications', { method: 'GET' }, 15_000)
+}
+
+export function saveApplication<T>(application: T): Promise<T> {
+  return call('/api/v1/me/applications', json(application, 'PUT'), 15_000)
+}
+
+export async function removeApplication(key: string): Promise<void> {
+  await call(`/api/v1/me/applications?key=${encodeURIComponent(key)}`, { method: 'DELETE' }, 15_000)
+}
+
+export function listImports<T>(): Promise<T[]> {
+  return call('/api/v1/me/imports', { method: 'GET' }, 15_000)
+}
+
+export function saveImport<T>(offer: T): Promise<T> {
+  return call('/api/v1/me/imports', json(offer, 'PUT'), 15_000)
+}
+
+export async function removeImports(id?: string): Promise<void> {
+  const query = id ? `?id=${encodeURIComponent(id)}` : ''
+  await call(`/api/v1/me/imports${query}`, { method: 'DELETE' }, 15_000)
 }

@@ -10,6 +10,7 @@ from fastapi import APIRouter, HTTPException, Request, Response
 from pydantic import BaseModel, Field
 from starlette.concurrency import run_in_threadpool
 
+from app.auth.deps import owner
 from app.extraction.models import LlmExtraction
 from app.extraction.store import AnalysisStore
 from app.matching.matcher import match
@@ -40,7 +41,7 @@ def _error(status: int, code: str, message: str) -> HTTPException:
 
 def _cv(request: Request, cv_id: str) -> LlmExtraction:
     cvs: AnalysisStore[LlmExtraction] = request.app.state.analyses
-    stored = cvs.get(cv_id)
+    stored = cvs.get(cv_id, owner(request))
     if stored is None:
         raise _error(404, "unknown_cv", "CV inconnu ou expiré : relancez /cv/extract.")
     return stored.value
@@ -64,7 +65,7 @@ async def semantic_route(
 ) -> SemanticReport:
     cv = _cv(request, body.cv_id)
     offers: AnalysisStore[OfferExtraction] = request.app.state.offers
-    offer = offers.get(body.offer_id)
+    offer = offers.get(body.offer_id, owner(request))
     if offer is None:
         raise _error(404, "unknown_offer", "Offre inconnue ou expirée : relancez /offers/extract.")
     embedder: Embedder = request.app.state.embedder

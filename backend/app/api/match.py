@@ -13,6 +13,7 @@ from starlette.concurrency import run_in_threadpool
 
 from app.ats.engine import evaluate_ats
 from app.ats.models import AtsReport
+from app.auth.deps import owner
 from app.extraction.models import LlmExtraction
 from app.extraction.store import AnalysisStore
 from app.llm.routing import CascadeRouter
@@ -240,7 +241,7 @@ def _not_found(code: str, message: str) -> HTTPException:
 async def match_route(request: Request, response: Response, body: MatchRequest) -> MatchResult:
     cvs: AnalysisStore[LlmExtraction] = request.app.state.analyses
     offers: AnalysisStore[OfferExtraction] = request.app.state.offers
-    cv, offer = cvs.get(body.cv_id), offers.get(body.offer_id)
+    cv, offer = cvs.get(body.cv_id, owner(request)), offers.get(body.offer_id, owner(request))
     if cv is None:
         raise _not_found("unknown_cv", "CV inconnu ou expiré : relancez /cv/extract.")
     if offer is None:
@@ -273,7 +274,7 @@ async def match_route(request: Request, response: Response, body: MatchRequest) 
         warnings=warnings,
     )
     store: AnalysisStore[MatchAnalysis] = request.app.state.matches
-    match_id = store.put(analysis, {})
+    match_id = store.put(analysis, {}, owner(request))
     response.headers["Cache-Control"] = "no-store"
     return _result(match_id, analysis)
 
@@ -291,7 +292,7 @@ async def match_route(request: Request, response: Response, body: MatchRequest) 
 )
 async def match_details(request: Request, response: Response, match_id: str) -> MatchDetails:
     store: AnalysisStore[MatchAnalysis] = request.app.state.matches
-    stored = store.get(match_id)
+    stored = store.get(match_id, owner(request))
     if stored is None:
         raise _not_found("unknown_match", "Comparaison inconnue ou expirée.")
     response.headers["Cache-Control"] = "no-store"

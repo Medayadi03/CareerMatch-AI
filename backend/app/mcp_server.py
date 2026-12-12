@@ -13,10 +13,14 @@ Design (ADR-040):
 - tools return no identity, contact or CV text: only fields, skill names, offers and
   scores. What leaves the machine depends on the host: a cloud assistant receives these
   results, a local one (Ollama) keeps everything here;
-- offers are untrusted data: the server instructions say so to the assistant.
+- offers are untrusted data: the server instructions say so to the assistant, and every
+  offer text returned (title, company, place, strengths, gaps) goes through the
+  prompt-injection guard (app/security/guard.py) first;
+- accounts (docs/AUTH.md): the API needs the candidate's personal token, created on the
+  « Mon compte » page and given as CAREERMATCH_TOKEN; the CV is the account's own.
 
-Run: `python -m app.mcp_server` with CAREERMATCH_API (default http://127.0.0.1:8000) and
-optionally CAREERMATCH_CV_ID (the id shown on the « Mon CV » page).
+Run: `python -m app.mcp_server` with CAREERMATCH_TOKEN, CAREERMATCH_API (default
+http://127.0.0.1:8000) and optionally CAREERMATCH_CV_ID (default: the account's CV).
 """
 
 import json
@@ -36,6 +40,7 @@ from pydantic import BaseModel, Field
 
 from app.search.models import OfferVerdict
 from app.search.profile import CvInterests
+from app.security.guard import screen
 
 API = os.environ.get("CAREERMATCH_API", "http://127.0.0.1:8000").rstrip("/")
 INSTRUCTIONS = """\
@@ -68,6 +73,10 @@ class ApiError(Exception):
 class Api(Protocol):
     """What the MCP server needs from CareerMatch (the HTTP API, or a fake in tests)."""
 
+    def current_cv(self) -> str | None:
+        """The signed-in account's CV id, None before the first upload."""
+        ...
+
     def interests(self, cv_id: str) -> dict[str, Any]: ...
 
     def search(self, body: dict[str, Any]) -> Iterator[dict[str, Any]]: ...
@@ -78,21 +87,33 @@ class Api(Protocol):
 class HttpApi:
     """The running backend, over local HTTP (no proxy: the API is on this machine)."""
 
-    def __init__(self, base_url: str = API, timeout_seconds: float = 900) -> None:
+    def __init__(
+        self, base_url: str = API, token: str | None = None, timeout_seconds: float = 900
+    ) -> None:
         self.base_url, self.timeout_seconds = base_url, timeout_seconds
+        given = token if token is not None else os.environ.get("CAREERMATCH_TOKEN", "")
+        self.token = given.strip()
         self.opener = build_opener(ProxyHandler({}))
 
     def _open(self, path: str, body: dict[str, Any] | None = None) -> Any:
         data = json.dumps(body).encode() if body is not None else None
+        headers = {"Content-Type": "application/json", "Accept": "application/json"}
+        if self.token:
+            headers["Authorization"] = f"Bearer {self.token}"
         request = Request(
             self.base_url + path,
             data=data,
-            headers={"Content-Type": "application/json", "Accept": "application/json"},
+            headers=headers,
             method="POST" if body is not None else "GET",
         )
         try:
             return self.opener.open(request, timeout=self.timeout_seconds)
         except HTTPError as error:
+            if error.code == 401:
+                raise ApiError(
+                    "Accès refusé : créez un jeton sur la page « Mon compte » et donnez-le "
+                    "dans CAREERMATCH_TOKEN."
+                ) from None
             detail = json.loads(error.read() or b"{}").get("detail", {})
             message = detail.get("message") if isinstance(detail, dict) else None
             raise ApiError(message or f"Erreur {error.code} de l'API CareerMatch.") from None
@@ -100,6 +121,11 @@ class HttpApi:
             raise ApiError(
                 f"API CareerMatch injoignable sur {self.base_url} : démarrez le backend."
             ) from None
+
+    def current_cv(self) -> str | None:
+        with self._open("/api/v1/auth/me") as response:
+            cv_id = json.load(response).get("cv_id")
+            return cv_id if isinstance(cv_id, str) else None
 
     def interests(self, cv_id: str) -> dict[str, Any]:
         with self._open(f"/api/v1/search/interests/{cv_id}") as response:
@@ -140,31 +166,26 @@ class SearchResult(BaseModel):
     limites: list[str]
 
 
+def _clean(text: str | None) -> str | None:
+    """Offer text written by third parties, about to reach an assistant: screened."""
+    return screen(text).text if text else text
+
+
 def _offer(hit: dict[str, Any]) -> Offer:
     offer, analysis = hit["offer"], hit.get("analysis") or {}
     return Offer(
         rang=hit["rank"],
-        titre=offer["title"],
-        entreprise=offer.get("company"),
-        lieu=offer.get("location"),
+        titre=_clean(offer["title"]) or "",
+        entreprise=_clean(offer.get("company")),
+        lieu=_clean(offer.get("location")),
         source=offer["source"],
         lien=offer["url"],
         score=analysis.get("score") if analysis.get("assessable") else None,
         verdict=analysis.get("verdict"),
         obligatoires_couvertes=analysis.get("mandatory"),
-        atouts=analysis.get("strengths", []),
-        manques=analysis.get("gaps", []),
+        atouts=[_clean(item) or "" for item in analysis.get("strengths", [])],
+        manques=[_clean(item) or "" for item in analysis.get("gaps", [])],
     )
-
-
-def _cv_id(given: str | None) -> str:
-    cv_id = (given or os.environ.get("CAREERMATCH_CV_ID", "")).strip()
-    if not cv_id:
-        raise ToolError(
-            "Aucun CV : passez cv_id (affiché sur la page « Mon CV ») ou définissez "
-            "CAREERMATCH_CV_ID."
-        )
-    return cv_id
 
 
 def build_server(api: Api) -> MCPServer:
@@ -182,6 +203,16 @@ def build_server(api: Api) -> MCPServer:
         except ApiError as error:
             raise ToolError(str(error)) from None
 
+    async def resolve_cv(given: str | None) -> str:
+        """The given id, else CAREERMATCH_CV_ID, else the account's own CV."""
+        cv_id = (given or os.environ.get("CAREERMATCH_CV_ID", "")).strip()
+        cv_id = cv_id or (await call(api.current_cv) or "")
+        if not cv_id:
+            raise ToolError(
+                "Aucun CV dans votre compte : déposez-le sur la page « Mon CV » du site."
+            )
+        return cv_id
+
     @server.tool(
         title="Lire mon CV",
         annotations=ToolAnnotations(readOnlyHint=True, openWorldHint=False),
@@ -189,7 +220,7 @@ def build_server(api: Api) -> MCPServer:
     async def lire_mon_cv(cv_id: str | None = None) -> CvInterests:
         """Domaines du CV (avec les compétences qui les prouvent), poste visé et mots-clés de
         recherche. Aucune donnée d'identité ni de contact."""
-        return CvInterests.model_validate(await call(api.interests, _cv_id(cv_id)))
+        return CvInterests.model_validate(await call(api.interests, await resolve_cv(cv_id)))
 
     @server.tool(
         title="Chercher des stages",
@@ -207,7 +238,7 @@ def build_server(api: Api) -> MCPServer:
         Sans `requete` : recherche d'après tout le CV. `exclure` : liens des offres où le
         candidat a déjà postulé. Long : environ 15 s par offre analysée la première fois."""
         body = {
-            "cv_id": _cv_id(cv_id),
+            "cv_id": await resolve_cv(cv_id),
             "query": (requete or "").strip() or None,
             "location": lieu,
             "analyse": nombre,
@@ -256,8 +287,19 @@ def build_server(api: Api) -> MCPServer:
     ) -> OfferVerdict:
         """Compare au CV une offre donnée en texte (copiée par le candidat) : score, exigences
         prouvées et compétences obligatoires manquantes."""
-        body = {"cv_id": _cv_id(cv_id), "text": texte, "title": titre, "company": entreprise}
-        return OfferVerdict.model_validate(await call(api.analyse, body))
+        body = {
+            "cv_id": await resolve_cv(cv_id),
+            "text": texte,
+            "title": titre,
+            "company": entreprise,
+        }
+        verdict = OfferVerdict.model_validate(await call(api.analyse, body))
+        return verdict.model_copy(
+            update={
+                "strengths": [_clean(item) or "" for item in verdict.strengths],
+                "gaps": [_clean(item) or "" for item in verdict.gaps],
+            }
+        )
 
     @server.resource(
         "careermatch://sources",

@@ -1,6 +1,35 @@
 # État réel — mise à jour du 10 décembre 2026
 
-## Serveur MCP — 10 décembre 2026 (non commité)
+## Comptes, connexion obligatoire et sécurité — 10 décembre 2026
+
+- **Implémenté** (ADR-041, docs/AUTH.md) :
+  - inscription, connexion, déconnexion, « Se souvenir de moi » (30 jours), page « Mon
+    compte » (jeton MCP, suppression du compte avec mot de passe) ;
+  - site public : fenêtre de connexion ouverte d'elle-même, toute fonction exige un
+    compte (401 sur toutes les routes métier) ;
+  - CV, candidatures et imports conservés par compte dans PostgreSQL ; isolation (404
+    pour un autre compte) ; un CV par compte ; offres postulées exclues de la recherche
+    par le serveur ;
+  - Argon2id, sessions opaques hachées, verrouillage (5 échecs / 15 min), limites par IP,
+    contrôle d'origine (CSRF), CSP et en-têtes de sécurité ;
+  - garde anti-injection de prompt déterministe dans la passerelle LLM et en sortie MCP ;
+  - serveur MCP : jeton personnel `CAREERMATCH_TOKEN`, CV du compte par défaut ;
+  - libellé « Lisibilité ATS » renommé « Lisibilité » (page Mon CV).
+- **Mesuré en direct** (Docker, PostgreSQL réel, Chrome headless, comptes et CV
+  synthétiques) : fenêtre ouverte seule sur « Inscription » ; mot de passe court refusé ;
+  inscription, dépôt du CV (39,3 s à froid, 10,1 s ensuite), déconnexion, rechargement
+  (visiteur, fenêtre sur « Connexion »), reconnexion et CV restauré ; candidature retrouvée
+  après reconnexion ; requête d'une autre origine refusée (403) ; mot de passe stocké
+  `$argon2id$v=19$m=65536,t=3,p=4`. Comptes de test supprimés ensuite.
+- **Corrigé pendant la vérification** : menu du compte déformé par les règles de la barre
+  de navigation.
+- **Vérifié** : `scripts/check.ps1` vert ; pytest 403 réussis, 2 ignorés (32 nouveaux
+  tests d'authentification et de sécurité, 2 MCP, 1 persistance).
+- **Limites** : pas de vérification d'e-mail ni de réinitialisation du mot de passe (pas de
+  serveur d'envoi) ; limiteur en mémoire (une instance) ; garde à base de règles, taux de
+  détection non mesuré ; CV enregistrés avant les comptes non rattachés (à redéposer).
+
+## Serveur MCP — 10 décembre 2026
 
 - **Implémenté** (ADR-040, docs/MCP.md) :
   - `app/mcp_server.py` : 3 outils, 1 ressource, 1 prompt, progression ;
@@ -16,7 +45,7 @@
 - **Non fait** : aucun host IA branché (choix cloud/local laissé au candidat) ; transport
   HTTP ; outils d'écriture.
 
-## Candidatures et seconde source keejob.com — 10 décembre 2026 (non commité)
+## Candidatures et seconde source keejob.com — 10 décembre 2026
 
 - **Implémenté** (ADR-039) :
   - `app/search/keejob.py`, lu en parallèle de pfebooks.com ;
@@ -38,7 +67,7 @@
 - **Limites** : peu de stages sur keejob.com ; statut « postulé » déclaratif, gardé dans le
   navigateur.
 
-## CV conservé, recherche v2, import LinkedIn, nouvelle présentation — 9 décembre 2026 (non commité)
+## CV conservé, recherche v2, import LinkedIn, nouvelle présentation — 9 décembre 2026
 
 - **Implémenté** :
   - CV conservé dans PostgreSQL jusqu'à remplacement ou suppression (ADR-036) :

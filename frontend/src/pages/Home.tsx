@@ -5,6 +5,8 @@ interface Props {
   error: string | null
   hasCv: boolean
   onCv: (file: File) => void
+  /** Visitor without an account: the actions open the sign-in window instead. */
+  guest?: (mode: 'login' | 'signup') => void
 }
 
 const FEATURES = [
@@ -15,12 +17,12 @@ const FEATURES = [
 ]
 
 const STEPS = [
-  { n: '01', title: 'Déposez votre CV', text: 'Un PDF texte (pas un scan). Analysé sur votre ordinateur, gardé jusqu’à ce que vous le supprimiez.' },
+  { n: '01', title: 'Déposez votre CV', text: 'Un PDF texte (pas un scan). Analysé localement, gardé dans votre compte jusqu’à ce que vous le supprimiez.' },
   { n: '02', title: 'Découvrez votre tableau de bord', text: 'Vos sections, votre lisibilité ATS et vos fautes éventuelles.' },
   { n: '03', title: 'Ajoutez une offre', text: 'Texte, PDF ou capture LinkedIn : comparaison, score et conseils.' },
 ]
 
-export default function Home({ busy, error, hasCv, onCv }: Props) {
+export default function Home({ busy, error, hasCv, onCv, guest }: Props) {
   return (
     <>
       <section className="hero">
@@ -38,18 +40,37 @@ export default function Home({ busy, error, hasCv, onCv }: Props) {
             <button
               type="button"
               className="btn primary"
-              onClick={() => document.getElementById('depot')?.scrollIntoView({ behavior: 'smooth' })}
+              onClick={() => (guest ? guest('signup') : document.getElementById('depot')?.scrollIntoView({ behavior: 'smooth' }))}
             >
               Analyser mon CV
             </button>
-            <a className="btn ghost" href="#recherche">Trouver des offres</a>
+            <a
+              className="btn ghost"
+              href="#recherche"
+              onClick={guest ? (event) => { event.preventDefault(); guest('login') } : undefined}
+            >
+              Trouver des offres
+            </a>
           </div>
           <ul className="trust">
-            <li>Tout reste sur votre ordinateur</li>
+            <li>Analyse locale, sans service payant</li>
             <li>CV supprimable à tout moment</li>
             <li>Chaque conclusion a sa source</li>
           </ul>
         </div>
+        {guest ? (
+          <div className="hero-card locked-card" id="depot">
+            <h2>Commencez gratuitement</h2>
+            <p className="muted">
+              Créez votre compte pour analyser votre CV et voir les offres qui vous correspondent.
+              Votre CV, vos candidatures et vos offres sont gardés d’une visite à l’autre.
+            </p>
+            <div className="hero-actions">
+              <button type="button" className="btn primary" onClick={() => guest('signup')}>Créer un compte</button>
+              <button type="button" className="btn ghost" onClick={() => guest('login')}>Se connecter</button>
+            </div>
+          </div>
+        ) : (
         <div className="hero-card" id="depot">
           <h2>Déposez votre CV</h2>
           {busy ? (
@@ -64,6 +85,7 @@ export default function Home({ busy, error, hasCv, onCv }: Props) {
           <ErrorBox message={error} />
           {hasCv && !busy && <a className="btn primary block" href="#cv">Voir mon tableau de bord →</a>}
         </div>
+        )}
       </section>
 
       <section className="section">

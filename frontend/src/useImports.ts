@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { analyseImported } from './api'
+import { analyseImported, listImports, removeImports, saveImport } from './api'
 import type { OfferVerdict } from './types'
 
 /** An offer the candidate sent from a LinkedIn page they were reading. */
@@ -25,23 +25,21 @@ export interface ImportsState {
   clear: () => void
 }
 
-// Offer texts only (public job ads, no personal data); the analyses are recomputed per CV.
-const KEY = 'careermatch.imports'
+// Offer texts only (public job ads, no personal data), kept on the server under the account
+// (/api/v1/me/imports, 30 at most); the analyses are recomputed per CV. Before accounts they
+// lived in this browser: moved once.
+const LEGACY_KEY = 'careermatch.imports'
 const MAX_OFFERS = 30
 export const IMPORT_PREFIX = '#importer='
 
-function load(): ImportedOffer[] {
+function legacy(): ImportedOffer[] {
   try {
-    const raw = window.localStorage.getItem(KEY)
+    const raw = window.localStorage.getItem(LEGACY_KEY)
     const parsed: unknown = raw ? JSON.parse(raw) : []
     return Array.isArray(parsed) ? (parsed as ImportedOffer[]).slice(0, MAX_OFFERS) : []
   } catch {
     return []
   }
-}
-
-function save(offers: ImportedOffer[]) {
-  try { window.localStorage.setItem(KEY, JSON.stringify(offers)) } catch { /* storage full or disabled */ }
 }
 
 function clean(value: unknown, max: number): string | null {
@@ -95,25 +93,34 @@ export function bookmarklet(origin: string): string {
 }
 
 export function useImports(cvId: string | null): ImportsState {
-  const [offers, setOffers] = useState<ImportedOffer[]>(load)
+  const [offers, setOffers] = useState<ImportedOffer[]>([])
   // Analyses are tied to the CV they compare with: another CV starts again.
   const [analyses, setAnalyses] = useState<Record<string, ImportAnalysis & { cvId: string }>>({})
 
-  // The bookmarklet opens '#importer=...': keep the offer, then show the search page.
+  // The account's imports, then the bookmarklet's '#importer=...' (kept on the server).
   useEffect(() => {
+    let active = true
+    const keep = (offer: ImportedOffer) => {
+      setOffers((current) => [offer, ...current.filter((o) => o.text !== offer.text)].slice(0, MAX_OFFERS))
+      void saveImport(offer).catch(() => undefined)
+    }
     const receive = () => {
       const offer = parseImport(window.location.hash)
       if (!offer) return
       window.history.replaceState(null, '', '#recherche')
-      setOffers((current) => {
-        const next = [offer, ...current.filter((o) => o.text !== offer.text)].slice(0, MAX_OFFERS)
-        save(next)
-        return next
-      })
+      keep(offer)
     }
-    receive()
+    void (async () => {
+      const old = legacy()
+      for (const offer of old.reverse()) await saveImport(offer).catch(() => undefined)
+      if (old.length) window.localStorage.removeItem(LEGACY_KEY)
+      const saved = await listImports<ImportedOffer>().catch(() => [])
+      if (!active) return
+      setOffers(saved)
+      receive()
+    })()
     window.addEventListener('hashchange', receive)
-    return () => window.removeEventListener('hashchange', receive)
+    return () => { active = false; window.removeEventListener('hashchange', receive) }
   }, [])
 
   const current = Object.fromEntries(
@@ -140,7 +147,7 @@ export function useImports(cvId: string | null): ImportsState {
   return {
     offers,
     analyses: current,
-    remove: (id) => setOffers((list) => { const kept = list.filter((o) => o.id !== id); save(kept); return kept }),
-    clear: () => { save([]); setOffers([]) },
+    remove: (id) => { setOffers((list) => list.filter((o) => o.id !== id)); void removeImports(id).catch(() => undefined) },
+    clear: () => { setOffers([]); void removeImports().catch(() => undefined) },
   }
 }

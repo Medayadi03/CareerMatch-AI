@@ -392,6 +392,7 @@ export default function JobSearch({ cvId, suggestions, onAnalyse, search, import
           Mes candidatures{applied.list.length > 0 && ` (${applied.list.length})`}
         </button>
       </div>
+      {applied.error && <p className="error small" role="alert">{applied.error}</p>}
       {tab === 'candidatures' && <Applications applied={applied} />}
       {tab === 'offres' && (<>
       {!cvId && <p className="note">Déposez d’abord votre CV sur l’accueil : chaque offre est comparée à votre profil.</p>}

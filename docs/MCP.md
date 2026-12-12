@@ -83,8 +83,12 @@ serveur avec un environnement minimal (PATH, APPDATA, USERPROFILE…). Sous Wind
 | `chercher_stages` | `requete?`, `lieu` (Tunisie), `nombre` 1–30 (5), `exclure` (liens déjà postulés), `cv_id?` | offres trouvées et analysées ; pour chacune : titre, entreprise, lieu, source, lien, score, verdict, obligatoires couvertes, atouts, manques ; étapes de l'agent, limites | lecture seule, **monde ouvert** (lit des sites externes) |
 | `analyser_offre` | `texte` (40–20 000 car.), `titre?`, `entreprise?`, `cv_id?` | score, verdict, obligatoires couvertes, atouts, manques | lecture seule |
 
-- `cv_id` vient du paramètre ou de la variable `CAREERMATCH_CV_ID` (identifiant affiché sur
-  la page « Mon CV »).
+- `cv_id` vient du paramètre, sinon de `CAREERMATCH_CV_ID`, sinon du CV du compte
+  (`GET /api/v1/auth/me`).
+- Depuis les comptes (ADR-041, docs/AUTH.md), l'API exige le **jeton personnel** créé sur
+  la page « Mon compte », passé dans `CAREERMATCH_TOKEN` (en-tête `Authorization: Bearer`).
+- Les textes d'offres renvoyés (titre, entreprise, lieu, atouts, manques) passent par la
+  garde anti-injection (`app/security/guard.py`).
 - Les résultats sont **structurés** : modèles Pydantic, donc un `outputSchema` est publié et
   le résultat arrive dans `structuredContent`, en plus d'un bloc texte.
 - `chercher_stages` envoie une notification de progression après le tri rapide, puis après
@@ -141,18 +145,18 @@ Avec le client du SDK, qui négocie lui-même la version la plus récente (2026-
 
 Prérequis :
 - le backend démarré (`docker compose ... up -d backend`), conteneur `careermatch-backend-1` ;
-- l'identifiant du CV : page « Mon CV », ligne « Identifiant pour les outils MCP ».
+- un jeton personnel : page « Mon compte » → « Créer un jeton » (affiché une seule fois).
 
 Commande lancée par le host (la même partout) :
 
 ```
-docker exec -i -e CAREERMATCH_CV_ID=<id> careermatch-backend-1 /app/.venv/bin/python -m app.mcp_server
+docker exec -i -e CAREERMATCH_TOKEN=<jeton> careermatch-backend-1 /app/.venv/bin/python -m app.mcp_server
 ```
 
 **Claude Code** (les résultats partent vers le cloud) :
 
 ```
-claude mcp add careermatch -- docker exec -i -e CAREERMATCH_CV_ID=<id> careermatch-backend-1 /app/.venv/bin/python -m app.mcp_server
+claude mcp add careermatch -- docker exec -i -e CAREERMATCH_TOKEN=<jeton> careermatch-backend-1 /app/.venv/bin/python -m app.mcp_server
 ```
 
 **Claude Desktop ou un client local** (format `mcpServers` commun à la plupart des hosts) :
@@ -162,7 +166,7 @@ claude mcp add careermatch -- docker exec -i -e CAREERMATCH_CV_ID=<id> careermat
   "mcpServers": {
     "careermatch": {
       "command": "docker",
-      "args": ["exec", "-i", "-e", "CAREERMATCH_CV_ID=<id>", "careermatch-backend-1",
+      "args": ["exec", "-i", "-e", "CAREERMATCH_TOKEN=<jeton>", "careermatch-backend-1",
                "/app/.venv/bin/python", "-m", "app.mcp_server"]
     }
   }
@@ -183,7 +187,8 @@ et une API factice, sans réseau ni LLM :
 - découverte : 3 outils, schémas, annotations, `outputSchema`, instructions, ressource,
   prompt ;
 - `chercher_stages` : corps envoyé à l'API, progression 0 puis 1, résultat structuré ;
-- erreurs : CV inconnu, CV absent, puis `CAREERMATCH_CV_ID` ;
+- erreurs : CV inconnu, CV absent, CV du compte, puis `CAREERMATCH_CV_ID` ;
+- textes d'offres hostiles filtrés ; jeton envoyé en `Authorization: Bearer` ;
 - validation : texte d'offre trop court refusé par le schéma avant tout appel ;
 - endpoint `/api/v1/search/interests/{id}` : aucune clé d'identité.
 

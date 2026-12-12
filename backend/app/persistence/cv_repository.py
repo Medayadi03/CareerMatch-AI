@@ -2,7 +2,8 @@
 
 User's choice (2026-12-09): the CV must not expire after 30 minutes. What is stored: the
 verified extraction (profile, traces) and the PDF's text lines used as evidence, under a
-random id that only the candidate's browser knows. Never the PDF file itself. The
+random id, under the candidate's account (`user_id`, docs/AUTH.md): one CV per account,
+the previous one is deleted when a new one is saved. Never the PDF file itself. The
 database runs in Docker on the internal network only (no published port, ADR-004).
 
 Retention: until the candidate uploads another CV (the site deletes the previous one) or
@@ -27,7 +28,9 @@ CREATE TABLE IF NOT EXISTS cv_analyses (
     extraction JSONB NOT NULL,
     lines JSONB NOT NULL,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now()
-)
+);
+ALTER TABLE cv_analyses ADD COLUMN IF NOT EXISTS user_id TEXT NOT NULL DEFAULT 'local';
+CREATE INDEX IF NOT EXISTS cv_analyses_user ON cv_analyses (user_id, created_at DESC);
 """
 
 Stored = tuple[LlmExtraction, dict[str, LayoutLine]]
@@ -56,27 +59,34 @@ class PostgresCvRepository:
         return connection
 
     def save(
-        self, document_id: str, extraction: LlmExtraction, lines: dict[str, LayoutLine]
+        self,
+        document_id: str,
+        extraction: LlmExtraction,
+        lines: dict[str, LayoutLine],
+        owner: str,
     ) -> None:
-        with self._connect() as connection:
+        with self._connect() as connection, connection.transaction():
             connection.execute(
-                "INSERT INTO cv_analyses (id, schema_version, extraction, lines) "
-                "VALUES (%s, %s, %s, %s) ON CONFLICT (id) DO UPDATE SET "
-                "schema_version = EXCLUDED.schema_version, extraction = EXCLUDED.extraction, "
-                "lines = EXCLUDED.lines",
+                "INSERT INTO cv_analyses (id, schema_version, extraction, lines, user_id) "
+                "VALUES (%s, %s, %s, %s, %s)",
                 (
                     document_id,
                     current_version(),
                     extraction.model_dump_json(),
                     json.dumps([line.model_dump(mode="json") for line in lines.values()]),
+                    owner,
                 ),
             )
+            connection.execute(
+                "DELETE FROM cv_analyses WHERE user_id = %s AND id <> %s", (owner, document_id)
+            )
 
-    def load(self, document_id: str) -> Stored | None:
+    def load(self, document_id: str, owner: str) -> Stored | None:
         with self._connect() as connection:
             row = connection.execute(
-                "SELECT schema_version, extraction, lines FROM cv_analyses WHERE id = %s",
-                (document_id,),
+                "SELECT schema_version, extraction, lines FROM cv_analyses "
+                "WHERE id = %s AND user_id = %s",
+                (document_id, owner),
             ).fetchone()
         if row is None:
             return None
@@ -87,7 +97,23 @@ class PostgresCvRepository:
         parsed = [LayoutLine.model_validate(item) for item in lines]
         return LlmExtraction.model_validate(extraction), {line.id: line for line in parsed}
 
-    def delete(self, document_id: str) -> bool:
+    def delete(self, document_id: str, owner: str) -> bool:
         with self._connect() as connection:
-            cursor = connection.execute("DELETE FROM cv_analyses WHERE id = %s", (document_id,))
+            cursor = connection.execute(
+                "DELETE FROM cv_analyses WHERE id = %s AND user_id = %s", (document_id, owner)
+            )
             return cursor.rowcount > 0
+
+    def delete_owner(self, owner: str) -> None:
+        with self._connect() as connection:
+            connection.execute("DELETE FROM cv_analyses WHERE user_id = %s", (owner,))
+
+    def latest(self, owner: str) -> str | None:
+        """The account's CV, if readable with the current schema."""
+        with self._connect() as connection:
+            row = connection.execute(
+                "SELECT id FROM cv_analyses WHERE user_id = %s AND schema_version = %s "
+                "ORDER BY created_at DESC LIMIT 1",
+                (owner, current_version()),
+            ).fetchone()
+        return str(row[0]) if row else None

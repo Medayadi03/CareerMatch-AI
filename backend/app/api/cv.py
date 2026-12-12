@@ -12,6 +12,7 @@ from fastapi import APIRouter, File, HTTPException, Query, Request, Response, Up
 from starlette.concurrency import run_in_threadpool
 
 from app.api.documents import parse_upload
+from app.auth.deps import owner
 from app.core.config import Settings
 from app.documents.layout import inspect_layout
 from app.extraction.extractor import extract_with_llm
@@ -71,7 +72,7 @@ async def extract_cv(
     layout = inspect_layout(parsed.document)
     lines = {line.id: line for page in layout.pages for line in page.lines}
     store: AnalysisStore[LlmExtraction] = request.app.state.analyses
-    document_id = store.put(extraction, lines)
+    document_id = store.put(extraction, lines, owner(request))  # replaces the previous CV
     response.headers["Cache-Control"] = "no-store"
     return _result(store, extraction, document_id)
 
@@ -99,7 +100,7 @@ def _unknown() -> HTTPException:
 )
 async def cv_result(request: Request, response: Response, document_id: str) -> CvResult:
     store: AnalysisStore[LlmExtraction] = request.app.state.analyses
-    stored = await run_in_threadpool(store.get, document_id)
+    stored = await run_in_threadpool(store.get, document_id, owner(request))
     if stored is None:
         raise _unknown()
     response.headers["Cache-Control"] = "no-store"
@@ -115,7 +116,7 @@ async def cv_result(request: Request, response: Response, document_id: str) -> C
 )
 async def delete_cv(request: Request, document_id: str) -> Response:
     store: AnalysisStore[LlmExtraction] = request.app.state.analyses
-    if not await run_in_threadpool(store.delete, document_id):
+    if not await run_in_threadpool(store.delete, document_id, owner(request)):
         raise _unknown()
     return Response(status_code=204)
 
@@ -143,7 +144,7 @@ async def cv_details(
     ] = None,
 ) -> CvDetails:
     store: AnalysisStore[LlmExtraction] = request.app.state.analyses
-    stored = await run_in_threadpool(store.get, document_id)
+    stored = await run_in_threadpool(store.get, document_id, owner(request))
     if stored is None:
         raise HTTPException(
             404,

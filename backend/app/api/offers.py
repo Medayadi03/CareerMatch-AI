@@ -11,6 +11,7 @@ from starlette.concurrency import run_in_threadpool
 from starlette.datastructures import UploadFile as StarletteUploadFile
 
 from app.api.documents import parse_upload
+from app.auth.deps import owner
 from app.core.config import Settings
 from app.documents.layout import LayoutLine, inspect_layout
 from app.documents.ocr import OcrError, OcrInfo, fix_ocr_text, image_format, ocr_isolated
@@ -198,7 +199,7 @@ async def extract_offer_route(request: Request, response: Response) -> OfferResu
         removed = await run_in_threadpool(judge_offer, extraction.profile, judge)
         extraction.judged_out = removed or []
     store: AnalysisStore[OfferExtraction] = request.app.state.offers
-    offer_id = store.put(extraction, {line.id: line for line in lines})
+    offer_id = store.put(extraction, {line.id: line for line in lines}, owner(request))
     response.headers["Cache-Control"] = "no-store"
     return build_offer_result(extraction, offer_id, f"/api/v1/offers/{offer_id}/details")
 
@@ -221,7 +222,7 @@ async def offer_details(
     ref: Annotated[str | None, Query(description="Nom d'une compétence du résultat")] = None,
 ) -> OfferDetails:
     store: AnalysisStore[OfferExtraction] = request.app.state.offers
-    stored = store.get(offer_id)
+    stored = store.get(offer_id, owner(request))
     if stored is None:
         raise _error(404, "unknown_offer", "Offre inconnue ou expirée.")
     try:

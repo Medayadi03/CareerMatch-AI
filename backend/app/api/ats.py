@@ -9,6 +9,7 @@ from starlette.concurrency import run_in_threadpool
 
 from app.ats.engine import evaluate_ats
 from app.ats.models import AtsReport
+from app.auth.deps import owner
 from app.extraction.models import LlmExtraction
 from app.extraction.store import AnalysisStore
 from app.offers.models import OfferExtraction
@@ -41,14 +42,14 @@ class AtsRequest(BaseModel):
 async def ats_route(request: Request, response: Response, body: AtsRequest) -> AtsReport:
     cvs: AnalysisStore[LlmExtraction] = request.app.state.analyses
     offers: AnalysisStore[OfferExtraction] = request.app.state.offers
-    cv = cvs.get(body.cv_id)
+    cv = cvs.get(body.cv_id, owner(request))
     if cv is None:
         raise HTTPException(
             404, detail={"code": "unknown_cv", "message": "CV inconnu ou expiré : /cv/extract."}
         )
     offer = None
     if body.offer_id:
-        stored = offers.get(body.offer_id)
+        stored = offers.get(body.offer_id, owner(request))
         if stored is None:
             raise HTTPException(
                 404,

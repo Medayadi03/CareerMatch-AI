@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
-import { deleteCv, evaluateAts, extractCv, extractOffer, getCv, isReady, matchCv, semanticMatch, type OfferInput } from './api'
+import { deleteCv, evaluateAts, extractCv, extractOffer, getCv, matchCv, semanticMatch, type Me, type OfferInput } from './api'
 import Navbar from './components/Navbar'
+import Account from './pages/Account'
 import Coach from './pages/Coach'
 import CvDashboard from './pages/CvDashboard'
 import Home from './pages/Home'
@@ -13,30 +14,25 @@ import { useInternshipSearch } from './useInternshipSearch'
 import type { AtsReport, CvResult } from './types'
 
 const MAX_BYTES = 10 * 1024 * 1024
-// Only the CV's random id is kept in the browser, never its content: the analysis itself is
-// saved in the local database until the candidate replaces or deletes it.
-const CV_KEY = 'careermatch.cv'
+// Before accounts, the CV id was kept in this browser; the account now knows its CV.
+const LEGACY_CV_KEY = 'careermatch.cv'
 
-function savedCvId(): string | null {
-  try { return window.localStorage.getItem(CV_KEY) } catch { return null }
-}
-
-function rememberCv(id: string | null) {
-  try {
-    if (id) window.localStorage.setItem(CV_KEY, id)
-    else window.localStorage.removeItem(CV_KEY)
-  } catch { /* private mode: the CV simply is not reopened next time */ }
+interface Props {
+  me: Me
+  online: boolean | null
+  onSignOut: () => void
+  onDeleted: () => void
 }
 
 function message(error: unknown): string {
   return error instanceof Error ? error.message : 'Erreur inattendue.'
 }
 
-export default function App() {
+/** The signed-in candidate's app: mounted once per account (see Root). */
+export default function App({ me, online, onSignOut, onDeleted }: Props) {
   const [route, go] = useRoute()
-  const [online, setOnline] = useState<boolean | null>(null)
   const [cv, setCv] = useState<CvResult | null>(null)
-  const [restoring, setRestoring] = useState(() => savedCvId() !== null)
+  const [restoring, setRestoring] = useState(me.cv_id !== null)
   const [cvAts, setCvAts] = useState<AtsReport | null>(null)
   const [cvBusy, setCvBusy] = useState(false)
   const [cvError, setCvError] = useState<string | null>(null)
@@ -47,17 +43,10 @@ export default function App() {
   const search = useInternshipSearch(cv?.document_id ?? null, applied.list.map((a) => a.key))
   const imports = useImports(cv?.document_id ?? null)
 
+  // Reopen the account's CV once, at sign-in (kept in the local database).
   useEffect(() => {
-    let active = true
-    const check = async () => { const ready = await isReady(); if (active) setOnline(ready) }
-    void check()
-    const interval = window.setInterval(() => void check(), 15000)
-    return () => { active = false; window.clearInterval(interval) }
-  }, [])
-
-  // Reopen the saved CV once, at start-up.
-  useEffect(() => {
-    const id = savedCvId()
+    try { window.localStorage.removeItem(LEGACY_CV_KEY) } catch { /* private mode */ }
+    const id = me.cv_id
     if (!id) return
     let active = true
     getCv(id)
@@ -66,18 +55,14 @@ export default function App() {
         setCv(saved)
         setCvAts(await evaluateAts(saved.document_id).catch(() => null))
       })
-      .catch((error: unknown) => {
-        // Deleted, outdated or unknown: forget the id. Server down: keep it for next time.
-        if (error instanceof Error && 'status' in error && error.status === 404) rememberCv(null)
-      })
+      .catch(() => undefined)  // outdated schema or server down: the candidate uploads again
       .finally(() => { if (active) setRestoring(false) })
     return () => { active = false }
-  }, [])
+  }, [me.cv_id])
 
   async function onDeleteCv() {
     if (!cv) return
     await deleteCv(cv.document_id)
-    rememberCv(null)
     setCv(null)
     setCvAts(null)
     setAnalysis(null)
@@ -96,11 +81,9 @@ export default function App() {
     }
     setCvBusy(true)
     try {
+      // One CV per account: the server deletes the previous analysis once the new one is saved.
+      // Applications stay: they belong to the account, not to a CV version.
       const result = await extractCv(file)
-      const previous = cv?.document_id
-      // The new CV replaces the previous one: the old analysis is deleted from the database.
-      if (previous && previous !== result.document_id) void deleteCv(previous).catch(() => undefined)
-      rememberCv(result.kept ? result.document_id : null)
       setCv(result)
       setAnalysis(null)
       setCvAts(await evaluateAts(result.document_id).catch(() => null))
@@ -155,7 +138,7 @@ export default function App() {
 
   return (
     <>
-      <Navbar route={route} hasCv={cv !== null} online={online} />
+      <Navbar route={route} hasCv={cv !== null} online={online} account={me.user} onSignIn={() => undefined} onSignOut={onSignOut} />
       <main id="contenu">
         {route === 'accueil' && <Home busy={cvBusy} error={cvError} hasCv={cv !== null} onCv={onCv} />}
         {route === 'cv' && <CvDashboard cv={cv} ats={cvAts} restoring={restoring} onDelete={onDeleteCv} />}
@@ -173,11 +156,10 @@ export default function App() {
           />
         )}
         {route === 'coach' && <Coach />}
+        {route === 'compte' && (
+          <Account account={me.user} hasCv={cv !== null} applications={applied.list.length} onSignOut={onSignOut} onDeleted={onDeleted} />
+        )}
       </main>
-      <footer className="footer">
-        <p>CareerMatch · projet de fin d’études · analyse locale, CV gardé sur cet ordinateur jusqu’à sa suppression.</p>
-        <p className="muted small">Les scores décrivent l’adéquation d’un CV à une offre écrite, pas une probabilité d’embauche.</p>
-      </footer>
     </>
   )
 }

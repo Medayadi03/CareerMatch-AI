@@ -104,7 +104,7 @@ function DeleteCv({ id, kept, onDelete }: { id: string; kept: boolean; onDelete:
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   async function remove() {
-    if (!window.confirm('Supprimer votre CV ? Son analyse sera effacée de la base locale.')) return
+    if (!window.confirm('Supprimer votre CV ? Son analyse sera effacée de votre compte.')) return
     setBusy(true)
     setError(null)
     try { await onDelete() } catch (e) { setError(e instanceof Error ? e.message : 'Suppression impossible.') } finally { setBusy(false) }
@@ -113,12 +113,12 @@ function DeleteCv({ id, kept, onDelete }: { id: string; kept: boolean; onDelete:
     <div className="cv-storage">
       <p className="small muted">
         {kept
-          ? 'CV enregistré sur cet ordinateur jusqu’à ce que vous le remplaciez ou le supprimiez.'
+          ? 'CV enregistré dans votre compte jusqu’à ce que vous le remplaciez ou le supprimiez.'
           : 'Base locale indisponible : ce CV est gardé en mémoire 30 minutes seulement.'}
       </p>
       {kept && (
         <p className="small muted">
-          Identifiant pour les outils MCP (CAREERMATCH_CV_ID) : <code>{id}</code>
+          Identifiant du CV (facultatif pour MCP, CAREERMATCH_CV_ID) : <code>{id}</code>
         </p>
       )}
       <button type="button" className="btn ghost small" onClick={() => void remove()} disabled={busy}>
@@ -175,7 +175,7 @@ export default function CvDashboard({ cv, ats, restoring, onDelete }: Props) {
           <DeleteCv id={cv.document_id} kept={cv.kept === true} onDelete={onDelete} />
         </Card>
         {ats && (
-          <Card title="Lisibilité ATS">
+          <Card title="Lisibilité">
             <ScoreRing value={ats.scores.readability} label="sur 100" />
             <ul className="checks">
               {ats.parsing.map((check) => (

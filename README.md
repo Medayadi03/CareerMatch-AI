@@ -103,7 +103,7 @@ Le projet utilise un **monorepo modulaire**, avec un frontend et un backend. Les
 
 ## Essayer le projet
 
-**Tester un PDF via Swagger :** ouvrir http://127.0.0.1:8000/docs après lancement du backend, sélectionner `POST /api/v1/documents/analyze`, cliquer sur **Try it out**, choisir un fichier, puis **Execute**. Voir le [guide de test PDF](docs/TEST_PDF_API.md) pour interpréter le JSON et les limites.
+**Tester un PDF via Swagger :** ouvrir http://127.0.0.1:8000/docs après lancement du backend, se connecter d’abord avec `POST /api/v1/auth/signup` ou `/login` (le cookie de session est alors envoyé par Swagger), puis sélectionner `POST /api/v1/documents/analyze`, cliquer sur **Try it out**, choisir un fichier, puis **Execute**. Voir le [guide de test PDF](docs/TEST_PDF_API.md) pour interpréter le JSON et les limites.
 
 Prérequis : Python 3.12, uv 0.9.11, Node.js ≥ 22.12 et npm. Docker Desktop avec moteur Linux est nécessaire pour les services conteneurisés.
 
@@ -142,7 +142,7 @@ npm run dev
 - Documentation API : http://127.0.0.1:8000/docs
 - Santé du backend : http://127.0.0.1:8000/api/v1/health/ready
 
-L’interface permet de déposer un CV, de le comparer à une offre et de préparer une recherche d’offres (voir docs/PROGRESS.md). Les bases ne publient aucun port sur l’hôte. L’application reste destinée au développement local ; l’authentification n’est pas encore implémentée.
+L’interface permet de déposer un CV, de le comparer à une offre et de préparer une recherche d’offres (voir docs/PROGRESS.md). Les bases ne publient aucun port sur l’hôte. L’application reste destinée au développement local. Un compte est obligatoire avant toute fonction (inscription, connexion, « se souvenir de moi », données conservées par compte) ; voir [docs/AUTH.md](docs/AUTH.md).
 
 Pour arrêter les conteneurs en conservant leurs volumes : `docker compose down`.
 
@@ -182,6 +182,7 @@ scripts/          Vérification locale identique à la CI (check.ps1)
 - [Architecture](docs/ARCHITECTURE.md) et [décisions techniques](docs/DECISIONS.md)
 - [Roadmap](docs/ROADMAP.md) et [état détaillé de l’avancement](docs/PROGRESS.md)
 - [Stack technique](docs/TECH_STACK.md) et [stratégie d’évaluation](docs/EVALUATION.md)
+- [Comptes et sécurité](docs/AUTH.md) (connexion obligatoire, sessions, Argon2id, CSRF, CSP, limites, garde anti-injection de prompt)
 - [Serveur MCP](docs/MCP.md) (protocole, architecture, outils, sécurité, branchement d’un assistant)
 - [Agent de recherche de stage](docs/INTERNSHIP_SEARCH.md) (PFE Books RSS, lecture du CV, nombre d’offres au choix, import LinkedIn en un clic, LangGraph)
 - [Juge de compétences](docs/SKILL_JUDGE.md), [cache multi-niveaux](docs/CACHE.md) et [matching sémantique / retrieval](docs/SEMANTIC_MATCHING.md)

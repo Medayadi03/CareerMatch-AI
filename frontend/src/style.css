@@ -373,3 +373,77 @@ select { width: auto; padding: .45rem .7rem; }
 .applied-mark { display: inline-flex; align-items: center; gap: .35rem; margin: .4rem 0 0; color: var(--brand); font-weight: 600; }
 .job.applied { border-left: 3px solid var(--brand); }
 .job.applied .job-actions { align-items: center; }
+
+/* ---------- accounts: sign-in window, account menu, account page ---------- */
+input[type=email], input[type=password] {
+  width: 100%; font: inherit; color: var(--text); background: var(--surface);
+  border: 1px solid var(--border-strong); border-radius: 6px; padding: .7rem .85rem;
+}
+.auth-dialog {
+  border: 0; padding: 0; border-radius: 12px; width: min(440px, calc(100vw - 2rem));
+  background: var(--surface); color: var(--text); box-shadow: 0 24px 60px rgba(28, 27, 24, .25);
+}
+.auth-dialog::backdrop { background: rgba(28, 27, 24, .45); backdrop-filter: blur(2px); }
+.auth-panel { position: relative; padding: 2rem 2rem 1.5rem; }
+.auth-brand { justify-content: center; margin-bottom: .75rem; }
+.auth-panel h2 { text-align: center; font-size: 1.5rem; }
+.auth-panel > p.muted { text-align: center; }
+.auth-close {
+  position: absolute; top: .75rem; right: .75rem; width: 2rem; height: 2rem; border: 0;
+  border-radius: 50%; background: transparent; color: var(--muted); font-size: 1.4rem; cursor: pointer;
+}
+.auth-close:hover { background: var(--surface-2); color: var(--ink); }
+.auth-tabs { display: flex; width: 100%; margin: 1rem 0 1.25rem; }
+.auth-tabs button { flex: 1; padding: .55rem; font-size: .9rem; }
+.auth-form { display: grid; gap: 1rem; }
+.field { display: grid; gap: .35rem; font-size: .9rem; font-weight: 600; color: var(--ink); }
+.field .muted, .field .small { font-weight: 400; }
+.password-row { display: flex; gap: .5rem; }
+.password-row input { flex: 1; min-width: 0; }
+.check { display: flex; gap: .55rem; align-items: center; font-size: .9rem; cursor: pointer; }
+.check input { width: 1.05rem; height: 1.05rem; accent-color: var(--brand); }
+.auth-form .error { margin: 0; }
+.auth-form .btn.block { margin-top: .25rem; }
+.auth-switch { text-align: center; margin: 1.25rem 0 0; }
+.auth-note { margin: .75rem 0 0; padding-top: .75rem; border-top: 1px solid var(--border); font-size: .8rem; }
+button.link { border: 0; background: none; padding: 0; font: inherit; color: var(--brand); font-weight: 600; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+.nav-actions { display: flex; align-items: center; gap: .75rem; }
+.account { position: relative; }
+.account-button {
+  display: flex; align-items: center; gap: .5rem; border: 1px solid var(--border); background: var(--surface);
+  border-radius: 999px; padding: .25rem .75rem .25rem .25rem; font: inherit; font-size: .9rem; color: var(--ink); cursor: pointer;
+}
+.account-button:hover { border-color: var(--border-strong); }
+.avatar {
+  display: inline-grid; place-items: center; width: 1.9rem; height: 1.9rem; border-radius: 50%;
+  background: var(--brand); color: #fff; font-weight: 700; font-size: .85rem;
+}
+.account-menu {
+  position: absolute; right: 0; top: calc(100% + .5rem); min-width: 230px; z-index: 20;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  box-shadow: 0 12px 30px rgba(28, 27, 24, .12); padding: .5rem; list-style: none; margin: 0;
+}
+.account-menu .who { padding: .5rem .65rem .65rem; border-bottom: 1px solid var(--border); margin-bottom: .35rem; }
+.account-menu .who strong { display: block; color: var(--ink); }
+.account-menu a, .account-menu button {
+  display: block; width: 100%; text-align: left; padding: .5rem .65rem; border: 0; border-radius: 6px;
+  background: none; font: inherit; font-size: .9rem; color: var(--text); text-decoration: none; cursor: pointer;
+}
+.account-menu a:hover, .account-menu button:hover { background: var(--surface-2); color: var(--ink); }
+.locked-card { text-align: center; }
+.locked-card .hero-actions { justify-content: center; }
+.account-page { max-width: 760px; margin: 2.5rem auto 0; display: grid; gap: 1.25rem; }
+.account-page dl { display: grid; grid-template-columns: max-content 1fr; gap: .4rem 1.25rem; margin: 0; }
+.account-page dt { color: var(--muted); }
+.account-page dd { margin: 0; color: var(--ink); }
+.token-box { display: flex; gap: .5rem; align-items: center; margin-top: .75rem; }
+.token-box code { flex: 1; overflow-x: auto; padding: .6rem .75rem; background: var(--surface-2); border-radius: 6px; font-size: .8rem; white-space: nowrap; }
+.danger-zone { border-color: #ecc5bc; }
+.btn.danger { background: var(--low); color: #fff; border-color: var(--low); }
+.btn.danger:hover:not(:disabled) { background: #8d3221; color: #fff; border-color: #8d3221; }
+.splash { min-height: 60vh; display: grid; place-items: center; color: var(--muted); }
+@media (max-width: 760px) { .navbar { gap: 1rem; padding: 0 1rem; } .account-button .account-name { display: none; } }
+/* The account menu sits inside .navbar: undo the horizontal nav list rules. */
+.navbar .account-menu { display: block; height: auto; }
+.navbar .account-menu li { display: block; }
+.navbar .account-menu .who span { display: block; }

@@ -18,6 +18,7 @@ from pydantic import BaseModel, ValidationError
 from app.llm.cache import NAMESPACE, ResponseCache, cache_key
 from app.llm.providers import LlmProvider, ProviderError
 from app.llm.types import CallRecord, ChatMessage, CompletionRequest
+from app.security.guard import report, screen
 
 if TYPE_CHECKING:
     from app.cache import CacheBackends
@@ -57,6 +58,16 @@ def generation_schema(model: type[BaseModel]) -> dict[str, object]:
     return schema
 
 
+def _screened(message: ChatMessage, task: str) -> ChatMessage:
+    if message.role != "user":
+        return message
+    screening = screen(message.content)
+    report(screening, task)
+    if not screening.suspicious:
+        return message
+    return message.model_copy(update={"content": screening.text})
+
+
 def context_bucket(messages: list[ChatMessage], max_tokens: int) -> int | None:
     estimate = sum(len(m.content) for m in messages) // CHARS_PER_TOKEN + max_tokens + 256
     return next((size for size in CONTEXT_BUCKETS if estimate <= size), None)
@@ -92,6 +103,8 @@ class LlmGateway:
         max_tokens: int = 1024,
     ) -> tuple[T | None, CallRecord]:
         started = perf_counter()
+        # Untrusted documents travel in user messages: screened before any model reads them.
+        messages = [_screened(message, task) for message in messages]
         record = CallRecord(
             task=task,
             model=self.model,

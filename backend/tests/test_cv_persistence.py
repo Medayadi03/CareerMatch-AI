@@ -26,25 +26,38 @@ Lines = dict[str, LayoutLine]
 class JsonRepository:
     def __init__(self, broken: bool = False) -> None:
         self.rows: dict[str, tuple[str, str, str]] = {}
+        self.owners: dict[str, str] = {}
         self.broken = broken
 
-    def save(self, document_id: str, extraction: LlmExtraction, lines: Lines) -> None:
+    def save(self, document_id: str, extraction: LlmExtraction, lines: Lines, owner: str) -> None:
         if self.broken:
             raise OSError("database down")
         dumped = json.dumps([line.model_dump(mode="json") for line in lines.values()])
+        self.delete_owner(owner)  # one CV per account
         self.rows[document_id] = (current_version(), extraction.model_dump_json(), dumped)
+        self.owners[document_id] = owner
 
-    def load(self, document_id: str) -> tuple[LlmExtraction, Lines] | None:
+    def load(self, document_id: str, owner: str) -> tuple[LlmExtraction, Lines] | None:
         if self.broken:
             raise OSError("database down")
         row = self.rows.get(document_id)
-        if row is None or row[0] != current_version():
+        if row is None or row[0] != current_version() or self.owners[document_id] != owner:
             return None
         lines = [LayoutLine.model_validate(item) for item in json.loads(row[2])]
         return LlmExtraction.model_validate_json(row[1]), {line.id: line for line in lines}
 
-    def delete(self, document_id: str) -> bool:
+    def delete(self, document_id: str, owner: str) -> bool:
+        if self.owners.get(document_id) != owner:
+            return False
+        del self.owners[document_id]
         return self.rows.pop(document_id, None) is not None
+
+    def delete_owner(self, owner: str) -> None:
+        for document_id in [k for k, v in self.owners.items() if v == owner]:
+            self.delete(document_id, owner)
+
+    def latest(self, owner: str) -> str | None:
+        return next((k for k, v in reversed(self.owners.items()) if v == owner), None)
 
 
 def lines() -> Lines:
@@ -118,6 +131,21 @@ def test_postgres_round_trip() -> None:
     repository = PostgresCvRepository(os.environ["CAREERMATCH_TEST_DATABASE_URL"])
     store = PersistentStore[LlmExtraction](16, 1800, repository)
     cv_id = store.put(EXTRACTION, lines())
-    found = repository.load(cv_id)
+    found = repository.load(cv_id, "local")
     assert found is not None and found[0].profile == EXTRACTION.profile
-    assert repository.delete(cv_id) and repository.load(cv_id) is None
+    assert repository.load(cv_id, "someone-else") is None
+    assert repository.latest("local") == cv_id
+    assert repository.delete(cv_id, "local") and repository.load(cv_id, "local") is None
+
+
+def test_one_cv_per_account_and_no_access_from_another_account() -> None:
+    repository = JsonRepository()
+    store = PersistentStore[LlmExtraction](16, 1800, repository)
+    first = store.put(EXTRACTION, lines(), owner="alice")
+    other = store.put(EXTRACTION, lines(), owner="bob")
+    second = store.put(EXTRACTION, lines(), owner="alice")
+    assert store.get(first, "alice") is None and first not in repository.rows  # replaced
+    assert store.get(second, "alice") is not None and store.latest("alice") == second
+    assert store.get(second, "bob") is None and not store.delete(second, "bob")
+    store.delete_owner("alice")
+    assert store.latest("alice") is None and store.get(other, "bob") is not None

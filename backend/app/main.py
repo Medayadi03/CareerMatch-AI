@@ -3,18 +3,25 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 
 from app.api.ats import router as ats_router
+from app.api.auth import limiters
+from app.api.auth import router as auth_router
 from app.api.cv import router as cv_router
 from app.api.documents import router as documents_router
 from app.api.health import router
 from app.api.match import MatchAnalysis
 from app.api.match import router as match_router
+from app.api.me import router as me_router
 from app.api.offers import router as offers_router
 from app.api.search import router as search_router
 from app.api.semantic import router as semantic_router
+from app.auth.deps import COOKIE, current_user
+from app.auth.repository import AccountStoreUnavailable, MemoryAccounts, PostgresAccounts
+from app.auth.service import AuthService
 from app.cache import backends_from_settings
 from app.core.config import Settings
 from app.core.logging import configure_logging
@@ -29,6 +36,7 @@ from app.offers.models import OfferExtraction
 from app.persistence.cv_repository import PostgresCvRepository
 from app.search.keejob import Keejob
 from app.search.pfebooks import PfeBooks
+from app.security.http import SameOriginCheck, SecurityHeaders
 from app.semantic.embeddings import OllamaEmbedder
 from app.web import SiteFiles
 
@@ -101,6 +109,21 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     application.state.matches = AnalysisStore[MatchAnalysis](
         settings.result_store_entries, settings.result_store_ttl_seconds
     )
+    application.state.auth = AuthService(
+        PostgresAccounts(settings.database_url) if settings.database_url else MemoryAccounts(),
+        settings.session_hours,
+        settings.remember_days,
+    )
+    application.state.limits = limiters()
+
+    @application.exception_handler(AccountStoreUnavailable)
+    async def accounts_down(request: Request, error: AccountStoreUnavailable) -> JSONResponse:
+        logging.getLogger("careermatch").warning("account_store_unavailable")
+        return JSONResponse(
+            {"detail": {"code": "accounts_unavailable", "message": "Service indisponible."}},
+            status_code=503,
+        )
+
     application.add_middleware(
         DocumentUploadLimits,
         max_bytes=settings.pdf_max_bytes + 65536,
@@ -110,18 +133,27 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     application.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origins,
-        allow_credentials=False,
-        allow_methods=["GET", "POST", "DELETE"],  # DELETE: « Supprimer mon CV »
-        allow_headers=["Accept", "Content-Type"],
+        allow_credentials=True,  # the Vite dev site (another port) sends the session cookie
+        allow_methods=["GET", "POST", "PUT", "DELETE"],
+        allow_headers=["Accept", "Content-Type", "Authorization"],
     )
+    # Outermost last: headers on every answer, CSRF check before any route runs.
+    application.add_middleware(SameOriginCheck, cookie=COOKIE, allowed=settings.cors_origins)
+    application.add_middleware(SecurityHeaders)
     application.include_router(router)
-    application.include_router(documents_router)
-    application.include_router(cv_router)
-    application.include_router(offers_router)
-    application.include_router(match_router)
-    application.include_router(ats_router)
-    application.include_router(semantic_router)
-    application.include_router(search_router)
+    application.include_router(auth_router)
+    signed_in = [Depends(current_user)]  # every feature needs an account (docs/AUTH.md)
+    for business in (
+        me_router,
+        documents_router,
+        cv_router,
+        offers_router,
+        match_router,
+        ats_router,
+        semantic_router,
+        search_router,
+    ):
+        application.include_router(business, dependencies=signed_in)
     if settings.web_dir and Path(settings.web_dir).is_dir():
         # Mounted last: every /api route above keeps priority. Same origin, no CORS needed.
         application.mount("/", SiteFiles(directory=settings.web_dir, html=True), name="web")

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 
-export type Route = 'accueil' | 'cv' | 'offre' | 'recherche' | 'coach'
-const ROUTES: Route[] = ['accueil', 'cv', 'offre', 'recherche', 'coach']
+export type Route = 'accueil' | 'cv' | 'offre' | 'recherche' | 'coach' | 'compte'
+const ROUTES: Route[] = ['accueil', 'cv', 'offre', 'recherche', 'coach', 'compte']
 
 function current(): Route {
   // '#importer=...' is an offer sent by the LinkedIn bookmarklet: shown on the search page.
@@ -10,7 +10,7 @@ function current(): Route {
   return ROUTES.includes(hash) ? hash : 'accueil'
 }
 
-/** Hash navigation (#cv, #offre…): no router dependency for five pages (ADR-005). */
+/** Hash navigation (#cv, #offre…): no router dependency for six pages (ADR-005). */
 export function useRoute(): [Route, (route: Route) => void] {
   const [route, setRoute] = useState<Route>(current)
   useEffect(() => {

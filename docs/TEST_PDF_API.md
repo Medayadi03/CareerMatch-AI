@@ -1,5 +1,8 @@
 # Tester un CV PDF depuis FastAPI
 
+
+> Depuis les comptes (docs/AUTH.md), toute route métier exige une session : dans Swagger, exécuter d’abord `POST /api/v1/auth/signup` (ou `/login`) ; le navigateur garde le cookie pour les appels suivants.
+
 ## Deux résultats pour un même CV (recommandé)
 
 Il y a deux routes, avec chacune un rôle :

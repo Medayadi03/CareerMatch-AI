@@ -4,7 +4,8 @@ Runs the LangGraph agent (app/search/agent.py) on the CV already analysed: pfebo
 offers, quick ranking, then the Offer-page analysis for the top N, plus a LinkedIn search
 link. Without a query: spontaneous search for the CV profile. `/internships/stream` sends
 the same run as NDJSON events (one JSON object per line) so the page fills in offer by
-offer. One search at a time (one local GPU); nothing is stored.
+offer. One search at a time (one local GPU); nothing is stored. Offers the account
+applied to (app/api/me.py) are excluded on the server, whatever the page sends.
 """
 
 import asyncio
@@ -16,6 +17,8 @@ from fastapi import APIRouter, HTTPException, Request, Response
 from fastapi.responses import StreamingResponse
 from starlette.concurrency import iterate_in_threadpool, run_in_threadpool
 
+from app.api.me import excluded_urls
+from app.auth.deps import owner
 from app.extraction.models import CandidateProfile, LlmExtraction
 from app.extraction.store import AnalysisStore
 from app.search.agent import run_search, stream_search, summarise
@@ -42,7 +45,7 @@ def _error(status: int, code: str, message: str) -> HTTPException:
 
 def _profile(request: Request, cv_id: str) -> CandidateProfile:
     cvs: AnalysisStore[LlmExtraction] = request.app.state.analyses
-    cv = cvs.get(cv_id)
+    cv = cvs.get(cv_id, owner(request))
     if cv is None:
         raise _error(404, "unknown_cv", "CV inconnu ou expiré : relancez l'analyse du CV.")
     return cv.value.profile
@@ -67,7 +70,7 @@ def _arguments(request: Request, body: SearchRequest, cv: CandidateProfile) -> t
         min(body.analyse, settings.search_analyse_max),
         settings.llm_max_parallel,
         [state.keejob],
-        frozenset(body.exclude),
+        frozenset(body.exclude) | excluded_urls(request),  # applied: never again
     )
 
 
@@ -84,11 +87,12 @@ def _line(event: dict[str, Any]) -> str:
 )
 async def stream_internships(request: Request, body: SearchRequest) -> StreamingResponse:
     cv = _cv(request, body.cv_id)
+    arguments = await run_in_threadpool(_arguments, request, body, cv)
     await _running.acquire()
 
     async def events() -> AsyncIterator[str]:
         try:
-            async for event in iterate_in_threadpool(stream_search(*_arguments(request, body, cv))):
+            async for event in iterate_in_threadpool(stream_search(*arguments)):
                 yield _line(event)
         except Exception as error:  # noqa: BLE001 - reported to the page, never a stack
             yield json.dumps({"type": "error", "message": type(error).__name__}) + "\n"
@@ -111,8 +115,9 @@ async def search_internships(
     request: Request, response: Response, body: SearchRequest
 ) -> SearchResponse:
     cv = _cv(request, body.cv_id)
+    arguments = await run_in_threadpool(_arguments, request, body, cv)
     async with _running:
-        result = await run_in_threadpool(run_search, *_arguments(request, body, cv))
+        result = await run_in_threadpool(run_search, *arguments)
     response.headers["Cache-Control"] = "no-store"
     return result
 

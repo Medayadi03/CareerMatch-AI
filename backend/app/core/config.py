@@ -1,6 +1,6 @@
 from typing import Literal
 
-from pydantic import Field, field_validator
+from pydantic import Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -63,11 +63,24 @@ class Settings(BaseSettings):
     # Built student site (frontend/dist), served on / by the same container. Absent folder
     # (tests, local backend without a build): the API runs alone.
     web_dir: str | None = "/app/web"
+    # Accounts (docs/AUTH.md, user's request 2026-12-10): every feature needs a signed-in
+    # candidate. False only in tests (fixed local user); refused in any other environment.
+    auth_required: bool = True
+    session_hours: int = Field(default=12, ge=1, le=72)
+    remember_days: int = Field(default=30, ge=1, le=90)
+    # True when the site is served over HTTPS (the cookie is then never sent in clear).
+    cookie_secure: bool = False
 
     @field_validator("vision_model", "redis_url", "cache_disk_dir", "database_url", mode="before")
     @classmethod
     def empty_means_none(cls, value: object) -> object:
         return None if isinstance(value, str) and value.strip().lower() in {"", "none"} else value
+
+    @model_validator(mode="after")
+    def auth_off_only_in_tests(self) -> "Settings":
+        if not self.auth_required and self.app_env != "test":
+            raise ValueError("AUTH_REQUIRED=false is only allowed with APP_ENV=test")
+        return self
 
     @field_validator("cors_origins")
     @classmethod
