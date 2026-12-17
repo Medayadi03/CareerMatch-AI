@@ -1,9 +1,12 @@
 import { useState } from 'react'
 import type { OfferInput } from '../api'
 import CvTex from '../components/CvTex'
+import SubjectDocuments from '../components/SubjectDocuments'
 import { Card, Chips, Dropzone, ErrorBox, Loader, ScoreRing } from '../components/ui'
 import { JudgeCard } from '../components/JudgeCard'
 import { SemanticCard } from '../components/Semantic'
+import type { AppliedState } from '../useApplied'
+import type { SubjectsState } from '../useSubjects'
 import type { Adaptation, AtsReport, KeywordResult, MatchResult, OfferResult, SemanticReport, SkillLine } from '../types'
 import { Corrections } from './CvDashboard'
 
@@ -22,7 +25,15 @@ interface Props {
   error: string | null
   analysis: Analysis | null
   onSubmit: (input: OfferInput) => void
+  subjects: SubjectsState
+  applied: AppliedState
+  /** « Analyse complète » of a subject read in a PDF (its extraction is kept: no new one). */
+  onSubject: (documentId: string, index: number) => void
+  /** Back from a subject's full analysis to the document's subjects. */
+  onBack: () => void
 }
+
+type Kind = OfferInput['kind'] | 'document'
 
 const ELIGIBILITY: Record<string, { label: string; tone: string }> = {
   eligible: { label: 'Éligible', tone: 'good' },
@@ -45,19 +56,24 @@ const STATUS_TONE: Record<string, string> = {
   'adaptable (domaine proche)': 'mid', 'en apprentissage': 'mid', 'absent': 'low',
 }
 
-function OfferForm({ busy, onSubmit }: { busy: boolean; onSubmit: (input: OfferInput) => void }) {
-  const [kind, setKind] = useState<OfferInput['kind']>('texte')
+function OfferForm({ busy, onSubmit, kind, setKind }: {
+  busy: boolean; onSubmit: (input: OfferInput) => void; kind: Kind; setKind: (kind: Kind) => void
+}) {
   const [text, setText] = useState('')
   return (
     <Card className="offer-form">
       <div className="tabs" role="tablist" aria-label="Format de l’offre">
-        {(['texte', 'pdf', 'image'] as const).map((k) => (
+        {(['texte', 'pdf', 'image', 'document'] as const).map((k) => (
           <button key={k} role="tab" aria-selected={kind === k} className={kind === k ? 'active' : ''} onClick={() => setKind(k)} type="button">
-            {k === 'texte' ? 'Coller le texte' : k === 'pdf' ? 'PDF' : 'Capture (LinkedIn…)'}
+            {k === 'texte' ? 'Coller le texte' : k === 'pdf' ? 'PDF d’une offre' : k === 'image' ? 'Capture (LinkedIn…)' : 'Catalogue / sujets (PDF)'}
           </button>
         ))}
       </div>
-      {kind === 'texte' ? (
+      {kind === 'document' ? (
+        <p className="small muted">
+          Déposez ci-dessous le PDF d’un sujet ou le catalogue de sujets d’une entreprise : chaque sujet est repéré et comparé à votre CV.
+        </p>
+      ) : kind === 'texte' ? (
         <form onSubmit={(event) => { event.preventDefault(); onSubmit({ kind: 'texte', text }) }}>
           <label htmlFor="offer-text" className="sr-only">Texte de l’offre</label>
           <textarea
@@ -79,7 +95,7 @@ function OfferForm({ busy, onSubmit }: { busy: boolean; onSubmit: (input: OfferI
           accept={kind === 'pdf' ? 'application/pdf,.pdf' : 'image/png,image/jpeg,image/webp'}
           hint={kind === 'pdf' ? 'PDF de l’offre, 10 Mo maximum.' : 'Capture nette en PNG, JPEG ou WebP. Lecture OCR locale.'}
           disabled={busy}
-          onFile={(file) => onSubmit({ kind, file })}
+          onFile={(file) => onSubmit({ kind: kind === 'image' ? 'image' : 'pdf', file })}
         />
       )}
     </Card>
@@ -300,7 +316,8 @@ function Results({ analysis }: { analysis: Analysis }) {
   )
 }
 
-export default function OfferMatch({ hasCv, busy, error, analysis, onSubmit }: Props) {
+export default function OfferMatch({ hasCv, busy, error, analysis, onSubmit, subjects, applied, onSubject, onBack }: Props) {
+  const [kind, setKind] = useState<Kind>('texte')
   if (!hasCv) {
     return (
       <div className="empty">
@@ -317,7 +334,11 @@ export default function OfferMatch({ hasCv, busy, error, analysis, onSubmit }: P
         <h1>Comparez votre CV à une offre</h1>
         <p className="lead">Collez l’offre, déposez son PDF ou une capture d’écran : vous obtenez l’état de votre CV, les corrections et les actions prioritaires.</p>
       </header>
-      <OfferForm busy={busy} onSubmit={onSubmit} />
+      <OfferForm busy={busy} onSubmit={onSubmit} kind={kind} setKind={setKind} />
+      {kind === 'document' && !analysis && <SubjectDocuments subjects={subjects} applied={applied} busy={busy} onDetails={onSubject} />}
+      {kind === 'document' && analysis && !busy && (
+        <button type="button" className="btn ghost" onClick={onBack}>← Revenir aux sujets du document</button>
+      )}
       {busy && <Loader steps={['Lecture de l’offre et de ses exigences (capture : modèle de vision local, jusqu’à 3–4 minutes)', 'Filtre ATS : mots-clés et critères', 'Avis du recruteur senior (modèle local, ~20 s)', 'Matching sémantique : ESCO, BM25 + embeddings, reranking']} />}
       <ErrorBox message={error} />
       {analysis && !busy && <Results analysis={analysis} />}

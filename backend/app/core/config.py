@@ -70,6 +70,8 @@ class Settings(BaseSettings):
     catalog_ingestion: bool = False
     catalog_feed_seconds: int = Field(default=3600, ge=600, le=86_400)
     catalog_retention_days: int = Field(default=21, ge=1, le=90)
+    # Subject documents (a company's catalogue of PFE subjects): longer than a CV or an offer.
+    subject_pdf_max_pages: int = Field(default=60, ge=1, le=100)
     pfebooks_timeout_seconds: float = Field(default=20, gt=0, le=60)
     # Built student site (frontend/dist), served on / by the same container. Absent folder
     # (tests, local backend without a build): the API runs alone.

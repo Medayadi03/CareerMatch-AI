@@ -245,7 +245,8 @@ export interface SearchResult {
 
 // ---------- internship search agent (/api/v1/search/internships) ----------
 export interface SourceOffer {
-  source: 'pfebooks' | 'keejob' | 'linkedin'
+  /** 'document': a subject read in a PDF the candidate gave (no web page). */
+  source: 'pfebooks' | 'keejob' | 'linkedin' | 'document'
   url: string
   title: string
   company: string | null
@@ -378,4 +379,48 @@ export interface TexApplied {
   tex: string
   applied: string[]
   refused: { id: string; reason: string }[]
+}
+
+// ---------------------------------------------------------------- subject documents (docs/SUBJECT_DOCUMENTS.md)
+
+export interface SubjectHeading {
+  text: string
+  page: number
+  level: number
+  role: 'sujet' | 'rubrique' | 'titre'
+}
+
+export interface Subject {
+  index: number
+  title: string
+  page: number
+  text: string
+  domains: string[]
+  technologies: string[]
+  prefilter: number
+  cv_skills: string[]
+  analysis: OfferVerdict | null
+}
+
+export interface SubjectDocument {
+  id: string
+  name: string
+  kind: 'catalogue' | 'sujet' | 'autre'
+  pages: number
+  created: number
+  outline: SubjectHeading[]
+  subjects: Subject[]
+  warnings: string[]
+  limits: string[]
+}
+
+export interface SubjectDocumentSummary {
+  id: string
+  name: string
+  kind: SubjectDocument['kind']
+  pages: number
+  subjects: number
+  analysed: number
+  best: number | null
+  created: number
 }

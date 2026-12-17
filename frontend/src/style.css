@@ -493,3 +493,27 @@ button.link { border: 0; background: none; padding: 0; font: inherit; color: var
 .chip.button.restore { margin: 0 0.25rem 0.25rem 0; }
 .pill.new { background: var(--brand); color: #fff; border-color: var(--brand); font-size: .7rem; margin-right: .45rem; vertical-align: middle; }
 .refresh-note { display: flex; align-items: center; gap: .5rem; }
+
+/* Subject documents (CV × Offre → Catalogue / sujets PDF) */
+.subject-documents { display: grid; gap: 1rem; margin-top: 1.25rem; }
+.subject-documents h3 { font-size: 1.05rem; margin: .5rem 0 0; }
+.document-list { list-style: none; padding: 0; margin: .8rem 0 0; display: grid; gap: .4rem; }
+.document-list li { display: flex; gap: .8rem; align-items: center; flex-wrap: wrap; padding: .45rem .6rem; border-radius: 6px; }
+.document-list li.active { background: var(--surface-2); }
+.document-list li > span { flex: 1 1 14rem; }
+.document-head h2 { margin: 0; font-size: 1.3rem; }
+.document-head p { margin: .2rem 0 0; }
+.outline { padding: .9rem 1.1rem; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--border); }
+.outline summary, .other-subjects summary { cursor: pointer; font-weight: 600; color: var(--ink); }
+.outline ol { list-style: none; padding: 0; margin: .7rem 0 0; display: grid; gap: .25rem; font-size: .9rem; }
+.outline .level-1 { font-weight: 700; }
+.outline .level-2 { padding-left: 1rem; }
+.outline .level-3 { padding-left: 2rem; }
+.outline .level-4 { padding-left: 3rem; color: var(--muted); }
+.outline .tag { margin-left: 0; }
+.other-subjects { padding: .9rem 1.1rem; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--border); }
+.other-subjects .jobs { margin-top: .8rem; }
+.subject-text { white-space: pre-wrap; max-height: 22rem; overflow: auto; background: var(--surface-2); padding: .75rem .9rem; border-radius: 6px; font: inherit; font-size: .85rem; margin: .5rem 0 0; }
+.document-subjects { margin-top: 1.5rem; }
+.document-subjects h2 { font-size: 1.15rem; margin: 0 0 .25rem; }
+.job-head.no-logo { grid-template-columns: 1fr auto; }

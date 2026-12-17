@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { deleteCv, evaluateAts, extractCv, extractOffer, getCv, getCvChange, matchCv, semanticMatch, type Me, type OfferInput } from './api'
+import { deleteCv, evaluateAts, extractCv, extractOffer, getCv, getCvChange, matchCv, openSubject, semanticMatch, type Me, type OfferInput } from './api'
 import Navbar from './components/Navbar'
 import Account from './pages/Account'
 import Coach from './pages/Coach'
@@ -12,7 +12,8 @@ import { useApplied } from './useApplied'
 import { useDismissed } from './useDismissed'
 import { useImports } from './useImports'
 import { useInternshipSearch } from './useInternshipSearch'
-import type { AtsReport, CvChange, CvResult } from './types'
+import { useSubjects } from './useSubjects'
+import type { AtsReport, CvChange, CvResult, OfferResult } from './types'
 
 const MAX_BYTES = 10 * 1024 * 1024
 // Before accounts, the CV id was kept in this browser; the account now knows its CV.
@@ -49,6 +50,7 @@ export default function App({ me, online, onSignOut, onDeleted }: Props) {
     cvChange,
   )
   const imports = useImports(cv?.document_id ?? null)
+  const subjects = useSubjects(cv?.document_id ?? null)
 
   // Reopen the account's CV once, at sign-in (kept in the local database).
   useEffect(() => {
@@ -112,9 +114,21 @@ export default function App({ me, online, onSignOut, onDeleted }: Props) {
       setOfferError('Le fichier dépasse 10 Mo.')
       return
     }
+    await analyseOffer(() => extractOffer(input))
+  }
+
+  // A subject read in a PDF: its kept extraction opens in « CV × Offre » (no new extraction).
+  async function onSubject(documentId: string, index: number) {
+    go('offre')
+    await analyseOffer(() => openSubject(documentId, index))
+  }
+
+  async function analyseOffer(read: () => Promise<OfferResult>) {
+    if (!cv) return
+    setOfferError(null)
     setOfferBusy(true)
     try {
-      const offer = await extractOffer(input)
+      const offer = await read()
       // ATS (0 token) and the senior review (1 local LLM call) run side by side.
       // The semantic layer (local embeddings, 0 LLM token) runs alongside.
       const [ats, match, semantic] = await Promise.allSettled([
@@ -153,7 +167,8 @@ export default function App({ me, online, onSignOut, onDeleted }: Props) {
         {route === 'accueil' && <Home busy={cvBusy} error={cvError} hasCv={cv !== null} onCv={onCv} />}
         {route === 'cv' && <CvDashboard cv={cv} ats={cvAts} restoring={restoring} onDelete={onDeleteCv} />}
         {route === 'offre' && (
-          <OfferMatch hasCv={cv !== null} busy={offerBusy} error={offerError} analysis={analysis} onSubmit={onOffer} />
+          <OfferMatch hasCv={cv !== null} busy={offerBusy} error={offerError} analysis={analysis} onSubmit={onOffer}
+            subjects={subjects} applied={applied} onSubject={(id, index) => void onSubject(id, index)} onBack={() => setAnalysis(null)} />
         )}
         {route === 'recherche' && (
           <JobSearch
@@ -164,6 +179,8 @@ export default function App({ me, online, onSignOut, onDeleted }: Props) {
             imports={imports}
             applied={applied}
             dismissed={dismissed}
+            subjects={subjects.good}
+            onSubject={(id, index) => void onSubject(id, index)}
           />
         )}
         {route === 'coach' && <Coach />}

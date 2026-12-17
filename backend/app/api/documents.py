@@ -15,9 +15,13 @@ router = APIRouter(prefix="/api/v1/documents", tags=["documents"])
 
 
 async def parse_upload(
-    request: Request, file: StarletteUploadFile, mode: Literal["rules", "hybrid"]
+    request: Request,
+    file: StarletteUploadFile,
+    mode: Literal["rules", "hybrid"],
+    max_pages: int | None = None,
 ) -> ResumeAnalysis:
-    """Bounded upload, then parsing in the isolated worker (shared by every PDF route)."""
+    """Bounded upload, then parsing in the isolated worker (shared by every PDF route).
+    `max_pages`: a longer ceiling for a route that reads catalogues (subject documents)."""
     settings: Settings = request.app.state.settings
     try:
         if file.content_type not in {"application/pdf", "application/octet-stream"}:
@@ -35,7 +39,7 @@ async def parse_upload(
         )
     limits = ParsingLimits(
         max_bytes=settings.pdf_max_bytes,
-        max_pages=settings.pdf_max_pages,
+        max_pages=max_pages or settings.pdf_max_pages,
         max_characters=settings.pdf_max_characters,
     )
     try:

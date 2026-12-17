@@ -20,6 +20,7 @@ from app.api.me import router as me_router
 from app.api.offers import router as offers_router
 from app.api.search import router as search_router
 from app.api.semantic import router as semantic_router
+from app.api.subjects import router as subjects_router
 from app.auth.deps import COOKIE, current_user
 from app.auth.repository import AccountStoreUnavailable, MemoryAccounts, PostgresAccounts
 from app.auth.service import AuthService
@@ -190,6 +191,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         semantic_router,
         search_router,
         cvtex_router,
+        subjects_router,
     ):
         application.include_router(business, dependencies=signed_in)
     if settings.web_dir and Path(settings.web_dir).is_dir():

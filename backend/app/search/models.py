@@ -7,7 +7,8 @@ from pydantic import BaseModel, Field, StringConstraints
 from app.matching.models import Verdict
 from app.search.profile import CvInterests
 
-SourceName = Literal["pfebooks", "keejob", "linkedin"]
+# "document": a subject read in a PDF the candidate gave (app/subjects), not a web source
+SourceName = Literal["pfebooks", "keejob", "linkedin", "document"]
 OfferUrl = Annotated[str, StringConstraints(max_length=600)]
 
 

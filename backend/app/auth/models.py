@@ -65,7 +65,7 @@ class Application(BaseModel):
     """An offer the candidate applied to (« J'ai postulé »): public offer details only."""
 
     key: str = Field(min_length=1, max_length=600)
-    source: Literal["pfebooks", "keejob", "linkedin"]
+    source: Literal["pfebooks", "keejob", "linkedin", "document"]
     url: str | None = Field(default=None, max_length=600)
     title: str = Field(min_length=1, max_length=300)
     company: str | None = Field(default=None, max_length=200)

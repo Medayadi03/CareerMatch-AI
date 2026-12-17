@@ -1,5 +1,33 @@
 # Décisions d'architecture
 
+## ADR-049 — Documents de sujets PDF : plan, découpage déterministe, extraction gardée par sujet (17 décembre 2026)
+
+**Demande** : déposer dans « CV × Offre » le PDF d'un sujet ou le catalogue de sujets d'une
+entreprise ; lister les sujets proches du CV avec leur pourcentage, garder les autres
+consultables (titre, domaine), ajouter les bons sujets à la liste de recherche et aux
+candidatures ; une analyse ne doit jamais être refaite.
+
+**Décisions** :
+- Plan et découpage **déterministes** (taille, gras, libellés « Sujet n », rubriques d'offre,
+  indices d'offre) plutôt qu'un modèle : rapide (2-3 s pour 3 pages), reproductible, et le
+  texte non fiable du PDF n'atteint le modèle qu'à l'extraction vérifiée.
+- Pourcentage = matching « CV × Offre » existant, sur l'extraction existante
+  (`prepare_offer`) : aucune nouvelle règle de score.
+- Extraction faite **une fois par sujet et gardée sous le compte** avec le document (pas dans
+  le catalogue public d'ADR-048 : un catalogue d'entreprise n'est pas une page publique).
+  Les pourcentages suivent le CV sans modèle.
+- Analyse automatique des 8 sujets les mieux classés au tri rapide, un à la fois ; les autres
+  à la demande. Seuils : ≥ 35 % « correspondent », ≥ 55 % (bon alignement) ajoutés à la
+  liste de recherche.
+- Source `document` ajoutée aux offres et aux candidatures ; clé `document://{id}/{n}`.
+- Jusqu'à 60 pages pour cette entrée (20 pour un CV ou une offre).
+
+**Alternatives écartées** : découpage par le LLM (lent, non vérifiable, exposé à l'injection) ;
+garder le PDF (inutile, données de l'entreprise) ; analyser tous les sujets d'office (GPU
+occupé plusieurs minutes pour un catalogue de 30 sujets).
+
+**Mesures et limites** : docs/SUBJECT_DOCUMENTS.md.
+
 ## ADR-048 — Collecte complète, mots-clés de secours, catalogue d'offres et ingestion en arrière-plan (12 décembre 2026)
 
 **Demande** : plus de sujets proposés ; un sujet n'a pas besoin de contenir tous les mots

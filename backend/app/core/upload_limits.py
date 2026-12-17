@@ -12,6 +12,7 @@ UPLOAD_PATHS = frozenset(
         "/api/v1/cv/extract",
         "/api/v1/offers/extract",
         "/api/v1/cvtex/proposals",
+        "/api/v1/subjects/documents",
     }
 )
 

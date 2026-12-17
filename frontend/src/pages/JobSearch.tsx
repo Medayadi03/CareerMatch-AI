@@ -6,6 +6,7 @@ import { applicationKey, type Application, type AppliedState } from '../useAppli
 import type { DismissedState } from '../useDismissed'
 import { bookmarklet, type ImportsState } from '../useImports'
 import { MAX_KEYWORDS, type SearchRun, type SearchState } from '../useInternshipSearch'
+import { GOOD as SUBJECT_GOOD, subjectKey, type GoodSubject } from '../useSubjects'
 
 interface Props {
   cvId: string | null
@@ -15,6 +16,9 @@ interface Props {
   imports: ImportsState
   applied: AppliedState
   dismissed: DismissedState
+  /** Subjects of the candidate's PDF documents with a good percentage (useSubjects). */
+  subjects: GoodSubject[]
+  onSubject: (documentId: string, index: number) => void
 }
 
 type Status = 'scored' | 'unscored' | 'analysing' | 'queued' | 'listed' | 'failed'
@@ -32,7 +36,7 @@ const VERDICT: Record<string, string> = {
   faible: 'Alignement faible', non_evaluable: 'Non évaluable',
 }
 
-const SOURCE: Record<SourceOffer['source'], string> = { pfebooks: 'PFE Books', keejob: 'Keejob', linkedin: 'LinkedIn' }
+const SOURCE: Record<SourceOffer['source'], string> = { pfebooks: 'PFE Books', keejob: 'Keejob', linkedin: 'LinkedIn', document: 'Document PDF' }
 
 function status(hit: SearchHit, run: SearchRun, busy: boolean, refilling: string | null = null): Status {
   if (hit.analysis) {
@@ -412,6 +416,40 @@ function hiddenOffer(hit: SearchHit) {
   return { key: offer.url, source: offer.source, url: offer.url || null, title: offer.title, company: offer.company }
 }
 
+/** Good subjects read in the candidate's PDFs (a catalogue, a subject sent by a company):
+ * listed with the web offers, the same way, even when no web source publishes them. */
+function DocumentSubjects({ subjects, applied, onSubject }: {
+  subjects: GoodSubject[]; applied: AppliedState; onSubject: (documentId: string, index: number) => void
+}) {
+  const kept = subjects
+    .filter(({ document, subject }) => !applied.has(subjectKey(document.id, subject.index)))
+    .sort((a, b) => (b.subject.analysis?.score ?? 0) - (a.subject.analysis?.score ?? 0))
+  if (kept.length === 0) return null
+  return (
+    <section className="document-subjects">
+      <h2>Sujets de vos documents PDF</h2>
+      <p className="muted small">Sujets lus dans vos PDF (« CV × Offre » → Catalogue / sujets) avec au moins {SUBJECT_GOOD} % de correspondance (bon alignement).</p>
+      <ol className="jobs">
+        {kept.map(({ document, subject }) => {
+          const key = subjectKey(document.id, subject.index)
+          const hit: SearchHit = {
+            rank: 0, prefilter: subject.prefilter, query_terms: [], cv_skills: subject.cv_skills, cv_fields: [],
+            analysis: subject.analysis,
+            offer: {
+              source: 'document', url: '', title: subject.title, company: document.name, location: null,
+              category: null, types: subject.domains, published: null, text: subject.text, logo: null,
+            },
+          }
+          return (
+            <JobCard key={key} hit={hit} state="scored" onAnalyse={() => onSubject(document.id, subject.index)}
+              onApplied={() => applied.mark(application(hit, key))} />
+          )
+        })}
+      </ol>
+    </section>
+  )
+}
+
 function BookmarkletLink() {
   const link = useRef<HTMLAnchorElement>(null)
   // React refuses javascript: URLs in JSX; the bookmarklet is set on the element directly.
@@ -473,7 +511,7 @@ function LinkedIn({ imports, applied, cvId, url, onAnalyse }: {
   )
 }
 
-export default function JobSearch({ cvId, suggestions, onAnalyse, search, imports, applied, dismissed }: Props) {
+export default function JobSearch({ cvId, suggestions, onAnalyse, search, imports, applied, dismissed, subjects, onSubject }: Props) {
   const { query, setQuery, where, setWhere, count, setCount, busy, refilling, run, refreshAt, update, switching, start, choice, editKeyword, restoring, refreshing } = search
   // a search runs, on screen or behind the results: one at a time (the server refuses a second)
   const locked = busy || refreshing
@@ -667,6 +705,8 @@ export default function JobSearch({ cvId, suggestions, onAnalyse, search, import
           )}
         </>
       )}
+
+      <DocumentSubjects subjects={subjects} applied={applied} onSubject={onSubject} />
 
       <Hidden dismissed={dismissed} />
 

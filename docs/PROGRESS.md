@@ -1,5 +1,18 @@
 # État réel — mise à jour du 10 décembre 2026
 
+## Documents de sujets PDF — 17 décembre 2026
+
+Voir ADR-049 et docs/SUBJECT_DOCUMENTS.md. Implémenté : onglet « Catalogue / sujets (PDF) »
+dans « CV × Offre », plan du document, découpage en sujets, domaines, tri rapide, pourcentage
+calculé une fois par sujet puis gardé, « Analyse complète » sans nouvelle extraction, bons
+sujets dans « Trouver des offres », « J'ai postulé » sur un sujet. Tests : 10 (lecture,
+découpage par libellés, par taille, sujet unique, document sans sujet, analyse gardée,
+suppression, isolation entre comptes, candidature, « tableau de bord »). Vérifié en direct
+(catalogue synthétique de 4 sujets) : lecture 2-3 s, pourcentage 3-15 s la première fois puis
+moins de 0,1 s. Non vérifié dans le navigateur : la section de la page de recherche (pour ne
+pas lancer de recherche sur le GPU partagé). Limites : règles de mise en page, pas d'OCR,
+un seul catalogue de test.
+
 ## Collecte complète, catalogue et ingestion — 12 décembre 2026
 
 Voir ADR-048 : 200 offres par mot-clé, mots-clés de secours, score immédiat des offres du

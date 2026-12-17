@@ -1,7 +1,7 @@
 // Typed client of the CareerMatch backend. Every call carries the session cookie (HttpOnly:
 // this code never sees it). Nothing personal is stored in the browser: the CV, applications
 // and imports live on the server under the signed-in account (docs/AUTH.md).
-import type { AtsReport, CvChange, CvResult, KeywordChoice, LastSearch, MatchResult, OfferResult, OfferVerdict, SearchEvent, SearchResult, SemanticReport, SourceOffer, TexApplied, TexProposal, TexReview } from './types'
+import type { AtsReport, CvChange, CvResult, KeywordChoice, LastSearch, MatchResult, OfferResult, OfferVerdict, SearchEvent, SearchResult, SemanticReport, SourceOffer, Subject, SubjectDocument, SubjectDocumentSummary, TexApplied, TexProposal, TexReview } from './types'
 
 // Unset (npm run dev): the backend on localhost:8000. Empty (Docker build): same origin.
 export const apiUrl = (import.meta.env.VITE_API_URL ?? 'http://localhost:8000').replace(/\/$/, '')
@@ -290,4 +290,35 @@ export function proposeTex(file: File, matchId: string): Promise<TexReview> {
 
 export function applyTex(tex: string, accepted: TexProposal[]): Promise<TexApplied> {
   return call('/api/v1/cvtex/apply', json({ tex, accepted }), 30_000)
+}
+
+// ---------------------------------------------------------------- subject documents (PDF of subjects or a catalogue)
+
+// Reading the PDF (outline, subjects, quick ranking) needs no model: a few seconds.
+export function readSubjectDocument(file: File, cvId: string): Promise<SubjectDocument> {
+  const form = new FormData()
+  form.append('file', file)
+  form.append('cv_id', cvId)
+  return call('/api/v1/subjects/documents', { method: 'POST', body: form }, 60_000)
+}
+
+export function listSubjectDocuments(): Promise<SubjectDocumentSummary[]> {
+  return call('/api/v1/subjects/documents', { method: 'GET' }, 15_000)
+}
+
+export function getSubjectDocument(id: string, cvId: string): Promise<SubjectDocument> {
+  return call(`/api/v1/subjects/documents/${encodeURIComponent(id)}?cv_id=${encodeURIComponent(cvId)}`, { method: 'GET' }, 30_000)
+}
+
+// The first time, the local model extracts the subject (~25 s); then it is kept: instant.
+export function analyseSubject(id: string, index: number, cvId: string): Promise<Subject> {
+  return call(`/api/v1/subjects/documents/${encodeURIComponent(id)}/subjects/${index}/analyse`, json({ cv_id: cvId }), 180_000)
+}
+
+export function openSubject(id: string, index: number): Promise<OfferResult> {
+  return call(`/api/v1/subjects/documents/${encodeURIComponent(id)}/subjects/${index}/offer`, { method: 'POST' }, 180_000)
+}
+
+export async function deleteSubjectDocument(id: string): Promise<void> {
+  await call(`/api/v1/subjects/documents/${encodeURIComponent(id)}`, { method: 'DELETE' }, 15_000)
 }
