@@ -1,0 +1,362 @@
+{
+"12f3c05bbcb6ce65df4463922a8343f14e3c4c969e685a733e291c08b44dbc00": {
+"completion_tokens": 56,
+"content": "{\n  \"company\": \"\",\n  \"contract_type\": \"\",\n  \"duration\": \"\",\n  \"education\": \"\",\n  \"experience\": \"\",\n  \"location\": \"\",\n  \"title\": \"Analyse de sentiments des avis clients\",\n  \"work_mode\": \"sur site\"\n}",
+"load_ms": 1.327003,
+"prompt_ms": 70.314,
+"prompt_tokens": 410,
+"provider_latency_ms": 1431.703967
+},
+"130f40628472683ef0e3c803cb25fbeac5093807bec6e0ccc03272e5f530a657": {
+"completion_tokens": 145,
+"content": "{\n  \"items\": [\n    {\n      \"category\": \"technical\",\n      \"name\": \"Classer automatiquement\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"domain\",\n      \"name\": \"avis clients\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"technical\",\n      \"name\": \"positifs\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"technical\",\n      \"name\": \"négatifs\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"technical\",\n      \"name\": \"neutres\",\n      \"strength\": \"mandatory\"\n    }\n  ]\n}",
+"load_ms": 1.566538,
+"prompt_ms": 73.438,
+"prompt_tokens": 407,
+"provider_latency_ms": 2890.933239
+},
+"1ecd02c6318d8295efc427c1fc5c61ad377e21d3d529fc18c074a58aca444b21": {
+"completion_tokens": 49,
+"content": "{\n  \"items\": [\n    {\"category\": \"technical\", \"name\": \"Python\", \"strength\": \"mandatory\"},\n    {\"category\": \"technical\", \"name\": \"NLP\", \"strength\": \"mandatory\"}\n  ]\n}",
+"load_ms": 1.572959,
+"prompt_ms": 82.704,
+"prompt_tokens": 398,
+"provider_latency_ms": 5908.565366
+},
+"25674869a2edb09dbdcf1cdb00d130f66a6af363f1266a26212a58b2b74c6dd4": {
+"completion_tokens": 158,
+"content": "{\"issues\": [{\"kind\": \"missing_skill\", \"line\": \"L2\", \"value\": \"PyTorch\"}, {\"kind\": \"missing_skill\", \"line\": \"L2\", \"value\": \"OpenCV\"}, {\"kind\": \"not_a_skill\", \"line\": \"L2\", \"value\": \"mesurera\"}, {\"kind\": \"missing_mission\", \"line\": \"L2\", \"value\": \"mesurera la précision\"}, {\"kind\": \"missing_mission\", \"line\": \"L2\", \"value\": \"détecter les rayures et les fissures\"}, {\"kind\": \"wrong_title\", \"line\": \"L1\", \"value\": \"Détection de défauts sur images industrielles\"}]}",
+"load_ms": 1.199714,
+"prompt_ms": 59.974,
+"prompt_tokens": 366,
+"provider_latency_ms": 3464.757713
+},
+"2a01eebdd0e9978812444e869cee5dc164f6571230563a483ef0c5d65d2e012f": {
+"completion_tokens": 48,
+"content": "{\n  \"items\": [\n    {\"category\": \"technical\", \"name\": \"Linux\", \"strength\": \"mandatory\"},\n    {\"category\": \"technical\", \"name\": \"Git\", \"strength\": \"mandatory\"}\n  ]\n}",
+"load_ms": 1.64566,
+"prompt_ms": 66.937,
+"prompt_tokens": 394,
+"provider_latency_ms": 1362.055865
+},
+"32ab4abacfab1890153098d1bb14675102c62f11bc8b7157b768446ffec51387": {
+"completion_tokens": 49,
+"content": "{\n  \"items\": [\n    {\"category\": \"technical\", \"name\": \"Python\", \"strength\": \"mandatory\"},\n    {\"category\": \"technical\", \"name\": \"machine learning\", \"strength\": \"mandatory\"}\n  ]\n}",
+"load_ms": 2.467174,
+"prompt_ms": 105.316,
+"prompt_tokens": 407,
+"provider_latency_ms": 3121.330666
+},
+"33b30a05449dc58407502b16ae77611e4cb5078039ac32ef356959aecaf6f3a3": {
+"completion_tokens": 48,
+"content": "{\n  \"items\": [\n    {\"category\": \"technical\", \"name\": \"Flutter\", \"strength\": \"mandatory\"},\n    {\"category\": \"technical\", \"name\": \"Firebase\", \"strength\": \"mandatory\"}\n  ]\n}",
+"load_ms": 1.464626,
+"prompt_ms": 124.135,
+"prompt_tokens": 396,
+"provider_latency_ms": 1424.398147
+},
+"36474e66d0d70017470311bb9c2364c5e604d127e7a3411163754e240598ec39": {
+"completion_tokens": 37,
+"content": "{\n  \"answers\": [\n    {\n      \"decision\": \"reject\",\n      \"id\": 1,\n      \"reason\": \"not_the_title\"\n    }\n  ]\n}",
+"load_ms": 1.643544,
+"prompt_ms": 61.803,
+"prompt_tokens": 248,
+"provider_latency_ms": 1319.75101
+},
+"37fb38a69ac49bcbc9d834c80775b8c4867c6e1d4506890a34cfeaf35f17358d": {
+"completion_tokens": 93,
+"content": "{\"issues\": [{\"kind\": \"missing_skill\", \"line\": \"L6\", \"value\": \"notions de UX design\"}, {\"kind\": \"not_a_skill\", \"line\": \"L6\", \"value\": \"notions de UX design\"}, {\"kind\": \"missing_mission\", \"line\": \"L2\", \"value\": \"Les salles de réunion sont aujourd'hui réservées sur un registre papier.\"}]}",
+"load_ms": 1.251671,
+"prompt_ms": 195.375,
+"prompt_tokens": 426,
+"provider_latency_ms": 2669.910308
+},
+"392c857022e399e5175e6a88e8bf008326d495d8a52c225c610ac2684b4c9241": {
+"completion_tokens": 64,
+"content": "{\n  \"items\": [\n    {\n      \"category\": \"domain\",\n      \"name\": \"informatique\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"domain\",\n      \"name\": \"statistique\",\n      \"strength\": \"mandatory\"\n    }\n  ]\n}",
+"load_ms": 1.710528,
+"prompt_ms": 70.418,
+"prompt_tokens": 405,
+"provider_latency_ms": 1627.437979
+},
+"3c024bfc3e39a5fa6f5c0d1e1327c4001093f1ccbeaf5314eba28e7c64c64307": {
+"completion_tokens": 137,
+"content": "{\"issues\": [{\"kind\": \"missing_skill\", \"line\": \"L4\", \"value\": \"Transformers\"}, {\"kind\": \"not_a_skill\", \"line\": \"L5\", \"value\": \"tableau de bord\"}, {\"kind\": \"missing_mission\", \"line\": \"L3\", \"value\": \"Constituer un jeu de données annoté\"}, {\"kind\": \"missing_mission\", \"line\": \"L5\", \"value\": \"Présenter les résultats dans un tableau de bord Streamlit\"}, {\"kind\": \"wrong_title\", \"line\": \"L1\", \"value\": \"Analyse de sentiments des avis clients\"}]}",
+"load_ms": 1.614176,
+"prompt_ms": 92.393,
+"prompt_tokens": 492,
+"provider_latency_ms": 3626.8773
+},
+"40eb49ae3b72eda2de9a4659af72ab74f42969c3686b678992db8c51bef293e1": {
+"completion_tokens": 69,
+"content": "{\n  \"company\": \"Assistant RAG pour la documentation technique\",\n  \"contract_type\": \"Stage\",\n  \"duration\": \"6 mois\",\n  \"education\": \"\",\n  \"experience\": \"\",\n  \"location\": \"\",\n  \"title\": \"Assistant RAG pour la documentation technique\",\n  \"work_mode\": \"sur site\"\n}",
+"load_ms": 1.097543,
+"prompt_ms": 89.219,
+"prompt_tokens": 422,
+"provider_latency_ms": 2890.296737
+},
+"416c98de056f78394504ff79a72c9fdc55649aba01ed22d18ef9fc1964ff04ae": {
+"completion_tokens": 169,
+"content": "{\n  \"items\": [\n    {\n      \"category\": \"technical\",\n      \"name\": \"LangChain\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"technical\",\n      \"name\": \"base vectorielle\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"technical\",\n      \"name\": \"FastAPI\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"technical\",\n      \"name\": \"chatbot\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"technical\",\n      \"name\": \"nettoyer\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"technical\",\n      \"name\": \"collecter\",\n      \"strength\": \"mandatory\"\n    }\n  ]\n}",
+"load_ms": 1.250626,
+"prompt_ms": 83.659,
+"prompt_tokens": 434,
+"provider_latency_ms": 3353.274868
+},
+"524b5b45a6fe4bb01345a073454ee54ca3b8ba0bd91f5cc0ce99593294f615ab": {
+"completion_tokens": 81,
+"content": "{\n  \"items\": [\n    {\"category\": \"technical\", \"name\": \"Sécurité des applications web (OWASP)\", \"strength\": \"mandatory\"},\n    {\"category\": \"technical\", \"name\": \"Burp Suite\", \"strength\": \"mandatory\"},\n    {\"category\": \"language\", \"name\": \"Anglais technique\", \"strength\": \"mandatory\"}\n  ]\n}",
+"load_ms": 1.813559,
+"prompt_ms": 94.19,
+"prompt_tokens": 416,
+"provider_latency_ms": 1987.239159
+},
+"53d40ab950bd8e5c3ab7312d1d5b03dbac2fa0630ddb55b15becdb892f9ddc98": {
+"completion_tokens": 115,
+"content": "{\n  \"items\": [\n    {\n      \"category\": \"technical\",\n      \"name\": \"PyTorch\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"technical\",\n      \"name\": \"OpenCV\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"technical\",\n      \"name\": \"Python\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"technical\",\n      \"name\": \"Docker\",\n      \"strength\": \"optional\"\n    }\n  ]\n}",
+"load_ms": 1.245649,
+"prompt_ms": 83.619,
+"prompt_tokens": 479,
+"provider_latency_ms": 2547.349153
+},
+"560ef229d8b4debf07d05c4652ad149c4b8aa8e9e552223a778e65c46c5d0c97": {
+"completion_tokens": 72,
+"content": "{\n  \"company\": \"L1\",\n  \"contract_type\": \"Stage\",\n  \"duration\": null,\n  \"education\": null,\n  \"experience\": \"débutant accepté\",\n  \"location\": null,\n  \"title\": \"Détection de défauts sur images industrielles\",\n  \"work_mode\": null\n}",
+"load_ms": 1.653505,
+"prompt_ms": 84.555,
+"prompt_tokens": 479,
+"provider_latency_ms": 1848.46487
+},
+"5887105f0674c8c73d8ac5c0adf54c80808f71955757b3567c61b8805ca783f0": {
+"completion_tokens": 71,
+"content": "{\n  \"items\": [\n    {\n      \"category\": \"technical\",\n      \"name\": \"tests d'intrusion\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"technical\",\n      \"name\": \"rapport de vulnérabilités\",\n      \"strength\": \"mandatory\"\n    }\n  ]\n}",
+"load_ms": 1.356363,
+"prompt_ms": 107.247,
+"prompt_tokens": 421,
+"provider_latency_ms": 1626.681535
+},
+"58a5d8931345d9d3385af25c7b7e828d9a53526a572eeb13e1d9e062e81fe28f": {
+"completion_tokens": 84,
+"content": "{\n  \"company\": \"Tunis\",\n  \"contract_type\": \"Stage\",\n  \"duration\": \"6 mois\",\n  \"education\": \"Bac+5 en informatique\",\n  \"experience\": \"2 ans d'expérience\",\n  \"location\": \"Tunis\",\n  \"title\": \"Application mobile de réservation de salles\",\n  \"work_mode\": \"sur site\"\n}",
+"load_ms": 2.323505,
+"prompt_ms": 92.367,
+"prompt_tokens": 410,
+"provider_latency_ms": 2028.249584
+},
+"5b069b5436f2db628a8ef02f7c3eed5527f0e417381d716c83cf9821d2f58bd5": {
+"completion_tokens": 52,
+"content": "{\"issues\": [{\"kind\": \"missing_skill\", \"line\": \"L4\", \"value\": \"Burp Suite\"}, {\"kind\": \"not_a_skill\", \"line\": \"L3\", \"value\": \"tests d'intrusion\"}]}",
+"load_ms": 1.251199,
+"prompt_ms": 127.492,
+"prompt_tokens": 469,
+"provider_latency_ms": 1438.543002
+},
+"610bc1451c17a60f086c387a5b7a5b5ae15e6b21d57e85c3494d8758deabb693": {
+"completion_tokens": 108,
+"content": "{\"issues\": [{\"kind\": \"missing_skill\", \"line\": \"L4\", \"value\": \"PostgreSQL\"}, {\"kind\": \"not_a_skill\", \"line\": \"L10\", \"value\": \"Sfax\"}, {\"kind\": \"missing_mission\", \"line\": \"L3\", \"value\": \"Build a React front end showing the vehicles on a map\"}, {\"kind\": \"missing_mission\", \"line\": \"L4\", \"value\": \"Develop a Node.js API connected to PostgreSQL\"}]}",
+"load_ms": 1.041556,
+"prompt_ms": 75.957,
+"prompt_tokens": 425,
+"provider_latency_ms": 2542.086856
+},
+"64b9aab6471553c3d89e7eeb56957f8549bb51160fb5b80f5bb3f1628980f812": {
+"completion_tokens": 36,
+"content": "{\n  \"items\": [\n    {\n      \"category\": \"technical\",\n      \"name\": \"TypeScript\",\n      \"strength\": \"optional\"\n    }\n  ]\n}",
+"load_ms": 1.721791,
+"prompt_ms": 742.725,
+"prompt_tokens": 389,
+"provider_latency_ms": 1849.511669
+},
+"65e35b22271e97ebcfd596345bb3569adc12e21be4d4bddac8e2e4608276531d": {
+"completion_tokens": 89,
+"content": "{\n  \"items\": [\n    {\n      \"category\": \"domain\",\n      \"name\": \"effectifs\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"domain\",\n      \"name\": \"absences\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"domain\",\n      \"name\": \"direction générale\",\n      \"strength\": \"mandatory\"\n    }\n  ]\n}",
+"load_ms": 1.352692,
+"prompt_ms": 72.449,
+"prompt_tokens": 406,
+"provider_latency_ms": 1848.181665
+},
+"66d324010db866d93cbb082cce48bd5256c1b500db3413a992ad4a7fc9f89970": {
+"completion_tokens": 84,
+"content": "{\n  \"company\": \"Tableau de bord des ressources humaines\",\n  \"contract_type\": \"Stage\",\n  \"duration\": \"4 mois\",\n  \"education\": \"Bac+5 en informatique ou statistique\",\n  \"experience\": \"\",\n  \"location\": \"\",\n  \"title\": \"Tableau de bord des ressources humaines\",\n  \"work_mode\": \"sur site\"\n}",
+"load_ms": 2.150829,
+"prompt_ms": 78.62,
+"prompt_tokens": 437,
+"provider_latency_ms": 2205.178166
+},
+"7985e070a21497653f0c243cc4011b4faaa47d39e07938129b9554fe469446b5": {
+"completion_tokens": 48,
+"content": "{\n  \"items\": [\n    {\"category\": \"technical\", \"name\": \"JavaScript\", \"strength\": \"mandatory\"},\n    {\"category\": \"technical\", \"name\": \"SQL\", \"strength\": \"mandatory\"}\n  ]\n}",
+"load_ms": 1.934278,
+"prompt_ms": 70.391,
+"prompt_tokens": 394,
+"provider_latency_ms": 1050.259309
+},
+"81a6b166c0c2b52f183053b6988d2f8a028b04937bc0f3d02927c2a63748f851": {
+"completion_tokens": 177,
+"content": "{\n  \"items\": [\n    {\n      \"category\": \"technical\",\n      \"name\": \"jeu de données annoté\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"technical\",\n      \"name\": \"modèle classique\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"technical\",\n      \"name\": \"scikit-learn\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"technical\",\n      \"name\": \"modèle Transformers\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"technical\",\n      \"name\": \"tableau de bord\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"technical\",\n      \"name\": \"Streamlit\",\n      \"strength\": \"mandatory\"\n    }\n  ]\n}",
+"load_ms": 1.004685,
+"prompt_ms": 74.548,
+"prompt_tokens": 435,
+"provider_latency_ms": 3776.485251
+},
+"83af9d50e66856eb465fa30b4a18282fa662b127af933df6183b4cd5554febe3": {
+"completion_tokens": 91,
+"content": "{\n  \"items\": [\n    {\"category\": \"technical\", \"name\": \"DevOps\", \"strength\": \"mandatory\"},\n    {\"category\": \"technical\", \"name\": \"Kubernetes\", \"strength\": \"mandatory\"},\n    {\"category\": \"technical\", \"name\": \"Docker\", \"strength\": \"mandatory\"},\n    {\"category\": \"technical\", \"name\": \"CI/CD\", \"strength\": \"mandatory\"}\n  ]\n}",
+"load_ms": 0.965047,
+"prompt_ms": 72.654,
+"prompt_tokens": 403,
+"provider_latency_ms": 1922.957333
+},
+"83e5c950100e686fe6486508b5d72d3dac15dbe533409f8c8432443afa0191d6": {
+"completion_tokens": 87,
+"content": "{\n  \"items\": [\n    {\n      \"category\": \"technical\",\n      \"name\": \"React\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"technical\",\n      \"name\": \"Node.js\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"technical\",\n      \"name\": \"PostgreSQL\",\n      \"strength\": \"mandatory\"\n    }\n  ]\n}",
+"load_ms": 1.118725,
+"prompt_ms": 83.381,
+"prompt_tokens": 410,
+"provider_latency_ms": 3194.419298
+},
+"8b72a21a85cdaa0aeb0503310cfa48191d23745ad7302a72968271d2e1f4ba82": {
+"completion_tokens": 71,
+"content": "{\n  \"items\": [\n    {\"category\": \"technical\", \"name\": \"Docker\", \"strength\": \"mandatory\"},\n    {\"category\": \"technical\", \"name\": \"Kubernetes\", \"strength\": \"mandatory\"},\n    {\"category\": \"technical\", \"name\": \"GitLab CI\", \"strength\": \"mandatory\"}\n  ]\n}",
+"load_ms": 1.183934,
+"prompt_ms": 75.833,
+"prompt_tokens": 443,
+"provider_latency_ms": 1544.92724
+},
+"97c1e76faec270b02b65951d07ab498442d7f39bd3a78b2b90f8c61ba9ba9f08": {
+"completion_tokens": 37,
+"content": "{\n  \"items\": [\n    {\n      \"category\": \"technical\",\n      \"name\": \"PyTorch\",\n      \"strength\": \"optional\"\n    }\n  ]\n}",
+"load_ms": 1.645552,
+"prompt_ms": 71.405,
+"prompt_tokens": 393,
+"provider_latency_ms": 913.026709
+},
+"9f3673f898e5917208b556999622f884ea1adc4d8ae1205256b500fc7c22443d": {
+"completion_tokens": 50,
+"content": "{\n  \"items\": [\n    {\"category\": \"technical\", \"name\": \"Dart\", \"strength\": \"mandatory\"},\n    {\"category\": \"technical\", \"name\": \"UX design\", \"strength\": \"mandatory\"}\n  ]\n}",
+"load_ms": 2.030825,
+"prompt_ms": 90.761,
+"prompt_tokens": 403,
+"provider_latency_ms": 1243.973018
+},
+"aaa4a5c297dc9c5b5e70789f4af5a1ae7037726090b590ce999ecbff93534878": {
+"completion_tokens": 114,
+"content": "{\n  \"items\": [\n    {\n      \"category\": \"technical\",\n      \"name\": \"consulter\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"technical\",\n      \"name\": \"réserver\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"technical\",\n      \"name\": \"recevoir\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"technical\",\n      \"name\": \"notification\",\n      \"strength\": \"mandatory\"\n    }\n  ]\n}",
+"load_ms": 1.525903,
+"prompt_ms": 94.049,
+"prompt_tokens": 410,
+"provider_latency_ms": 2501.947736
+},
+"acdeed3276faf3e274b910482ffc34188285fd050e931c2b4cc33af518f98ca0": {
+"completion_tokens": 64,
+"content": "{\n  \"company\": \"L1\",\n  \"contract_type\": \"Stage\",\n  \"duration\": \"6 mois\",\n  \"education\": \"\",\n  \"experience\": \"\",\n  \"location\": \"\",\n  \"title\": \"Audit de sécurité d'une application web\",\n  \"work_mode\": \"sur site\"\n}",
+"load_ms": 1.300697,
+"prompt_ms": 102.67,
+"prompt_tokens": 440,
+"provider_latency_ms": 1953.321633
+},
+"aef3abe747a2372c3344325d29a456f1a84f4bdb13d59ff60c8d30d0ed5fc723": {
+"completion_tokens": 84,
+"content": "{\n  \"company\": \"Real-time fleet tracking web application\",\n  \"contract_type\": \"Stage\",\n  \"duration\": \"6 mois\",\n  \"education\": \"Bac+5 en informatique\",\n  \"experience\": \"débutant accepté\",\n  \"location\": \"Sfax\",\n  \"title\": \"Real-time fleet tracking web application\",\n  \"work_mode\": \"sur site\"\n}",
+"load_ms": 1.307806,
+"prompt_ms": 70.899,
+"prompt_tokens": 406,
+"provider_latency_ms": 2424.472655
+},
+"b253b44cad1f64a7d8d6a308d456b51f308d444c651e743dba5f87728bca24da": {
+"completion_tokens": 89,
+"content": "{\n  \"items\": [\n    {\"category\": \"technical\", \"name\": \"Python\", \"strength\": \"mandatory\"},\n    {\"category\": \"technical\", \"name\": \"LangChain\", \"strength\": \"mandatory\"},\n    {\"category\": \"technical\", \"name\": \"FastAPI\", \"strength\": \"mandatory\"},\n    {\"category\": \"technical\", \"name\": \"Docker\", \"strength\": \"mandatory\"}\n  ]\n}",
+"load_ms": 1.017902,
+"prompt_ms": 74.22,
+"prompt_tokens": 397,
+"provider_latency_ms": 2582.958281
+},
+"ba7bdb71a0f330a1fa1752bd60d37f2cf9acc8765836900d4444d943dd5971ec": {
+"completion_tokens": 66,
+"content": "{\n  \"company\": \"Sujet 7\",\n  \"contract_type\": \"Stage\",\n  \"duration\": null,\n  \"education\": null,\n  \"experience\": null,\n  \"location\": null,\n  \"title\": \"Migration de l'infrastructure vers Kubernetes\",\n  \"work_mode\": null\n}",
+"load_ms": 2.239634,
+"prompt_ms": 71.692,
+"prompt_tokens": 416,
+"provider_latency_ms": 1473.711832
+},
+"becfd775ddd4ce150945dd50be1ddf94571a74376466d115c6f1506ca7983d36": {
+"completion_tokens": 109,
+"content": "{\"issues\": [{\"kind\": \"missing_skill\", \"line\": \"L6\", \"value\": \"DevOps\"}, {\"kind\": \"not_a_skill\", \"line\": \"L5\", \"value\": \"Mettre en place\"}, {\"kind\": \"missing_mission\", \"line\": \"L5\", \"value\": \"Mettre en place une chaîne CI/CD avec GitLab CI\"}, {\"kind\": \"missing_skill\", \"line\": \"L6\", \"value\": \"CI/CD\"}]}",
+"load_ms": 1.139991,
+"prompt_ms": 112.703,
+"prompt_tokens": 496,
+"provider_latency_ms": 2340.011047
+},
+"d4cfb9b4d7df6c12944449f092160bf6e600613aca9aff3ff5388f76b2508d76": {
+"completion_tokens": 52,
+"content": "{\n  \"items\": [\n    {\"category\": \"technical\", \"name\": \"SQL\", \"strength\": \"mandatory\"},\n    {\"category\": \"technical\", \"name\": \"modélisation de données\", \"strength\": \"mandatory\"}\n  ]\n}",
+"load_ms": 0.964231,
+"prompt_ms": 97.25,
+"prompt_tokens": 398,
+"provider_latency_ms": 1793.569216
+},
+"d5d15637a8873399fbec0ed714695205261ad2faa41eba76ac92e731be01c4ef": {
+"completion_tokens": 38,
+"content": "{\n  \"items\": [\n    {\n      \"category\": \"domain\",\n      \"name\": \"réunion\",\n      \"strength\": \"unspecified\"\n    }\n  ]\n}",
+"load_ms": 1.173367,
+"prompt_ms": 93.56,
+"prompt_tokens": 409,
+"provider_latency_ms": 1083.28672
+},
+"d9d68e8d8580224a53855ce5b3ca82a20bf9b7d316b204228e3ff46ba5329889": {
+"completion_tokens": 37,
+"content": "{\n  \"answers\": [\n    {\n      \"decision\": \"accept\",\n      \"id\": 1,\n      \"reason\": \"named_in_line\"\n    }\n  ]\n}",
+"load_ms": 2.156569,
+"prompt_ms": 62.592,
+"prompt_tokens": 218,
+"provider_latency_ms": 999.476673
+},
+"dbbd8fdfd856e6e498cbfb214151aba28c28d5797af28006c7aff068d782879e": {
+"completion_tokens": 50,
+"content": "{\n  \"items\": [\n    {\"category\": \"technical\", \"name\": \"Power BI\", \"strength\": \"mandatory\"},\n    {\"category\": \"technical\", \"name\": \"SQL Server\", \"strength\": \"mandatory\"}\n  ]\n}",
+"load_ms": 1.374779,
+"prompt_ms": 76.061,
+"prompt_tokens": 392,
+"provider_latency_ms": 1103.854462
+},
+"e7787e080e98bc2b07ecaaa474f733b36d376a2c44f0a01627d6fb81228f06fb": {
+"completion_tokens": 87,
+"content": "{\"issues\": [{\"kind\": \"missing_skill\", \"line\": \"L4\", \"value\": \"Power BI\"}, {\"kind\": \"not_a_skill\", \"line\": \"L6\", \"value\": \"statistique\"}, {\"kind\": \"missing_mission\", \"line\": \"L2\", \"value\": \"Construire un tableau de bord des effectifs et des absences pour la direction générale\"}]}",
+"load_ms": 3.294982,
+"prompt_ms": 87.692,
+"prompt_tokens": 444,
+"provider_latency_ms": 2310.738471
+},
+"e8cd70460b1421b10436378091e7586959e47a3178c4c46d072e811d75380551": {
+"completion_tokens": 37,
+"content": "{\n  \"answers\": [\n    {\n      \"decision\": \"accept\",\n      \"id\": 1,\n      \"reason\": \"named_in_line\"\n    }\n  ]\n}",
+"load_ms": 1.315523,
+"prompt_ms": 72.57,
+"prompt_tokens": 263,
+"provider_latency_ms": 1010.391382
+},
+"e9a22770ddc6b9587bc5d4f0e512a6e830763fc85d6d0e438e873f9c4d812c95": {
+"completion_tokens": 177,
+"content": "{\"issues\": [{\"kind\": \"missing_skill\", \"line\": \"L6\", \"value\": \"Docker\"}, {\"kind\": \"not_a_skill\", \"line\": \"L3\", \"value\": \"Collecter et nettoyer les documents internes\"}, {\"kind\": \"not_a_skill\", \"line\": \"L5\", \"value\": \"Exposer le service avec une API FastAPI\"}, {\"kind\": \"missing_mission\", \"line\": \"L4\", \"value\": \"Construire un chatbot RAG avec LangChain et une base vectorielle\"}, {\"kind\": \"missing_mission\", \"line\": \"L5\", \"value\": \"Exposer le service avec une API FastAPI\"}, {\"kind\": \"wrong_title\", \"line\": \"L1\", \"value\": \"Assistant RAG pour la documentation technique\"}]}",
+"load_ms": 1.271793,
+"prompt_ms": 141.27,
+"prompt_tokens": 529,
+"provider_latency_ms": 4713.114833
+},
+"f6e03ffaaced277c0abeae473e89b6629610bfefd8ebeb09a89d22de1d989d06": {
+"completion_tokens": 88,
+"content": "{\n  \"items\": [\n    {\n      \"category\": \"domain\",\n      \"name\": \"RH\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"domain\",\n      \"name\": \"indicateurs\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"domain\",\n      \"name\": \"mensuels\",\n      \"strength\": \"mandatory\"\n    }\n  ]\n}",
+"load_ms": 1.454763,
+"prompt_ms": 71.059,
+"prompt_tokens": 403,
+"provider_latency_ms": 1829.167393
+},
+"fc5cf2a8a4d8b1352f4467b128cadf1571b8b09e7f54837b6b547809024428ad": {
+"completion_tokens": 37,
+"content": "{\n  \"answers\": [\n    {\n      \"decision\": \"reject\",\n      \"id\": 1,\n      \"reason\": \"not_the_title\"\n    }\n  ]\n}",
+"load_ms": 1.24892,
+"prompt_ms": 50.282,
+"prompt_tokens": 208,
+"provider_latency_ms": 921.551153
+}
+}

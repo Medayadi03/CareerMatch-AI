@@ -1,0 +1,78 @@
+{
+ "about": "Porte d'évaluation de l'extraction d'offres (ADR-057). dev : jeux sur lesquels les règles ont été ajustées et dont l'agent d'évaluation apprend. holdout : jeu le moins ajusté, mesuré mais jamais appris. Référence écrite par scripts/eval_gate.py --record --update-baseline, relue dans le diff de la PR.",
+ "tolerance": 0.005,
+ "corpora": [
+  {
+   "name": "offer-eval-v1",
+   "path": "datasets/offer-eval-v1/offers.json",
+   "role": "dev"
+  },
+  {
+   "name": "offer-eval-v2",
+   "path": "datasets/offer-eval-v2/offers.json",
+   "role": "dev"
+  },
+  {
+   "name": "offer-pdf-eval-v1",
+   "path": "datasets/offer-pdf-eval-v1/offers.json",
+   "role": "dev"
+  },
+  {
+   "name": "subject-eval-v1",
+   "path": "datasets/subject-eval-v1/offers.json",
+   "role": "dev"
+  },
+  {
+   "name": "subject-eval-v2",
+   "path": "datasets/subject-eval-v2/offers.json",
+   "role": "holdout"
+  }
+ ],
+ "baseline": {
+  "offer-eval-v1": {
+   "mandatory": 0.9744,
+   "optional": 1.0,
+   "mentioned": 0.9474,
+   "any": 0.9771,
+   "header": 0.9688
+  },
+  "offer-eval-v2": {
+   "mandatory": 1.0,
+   "optional": 1.0,
+   "mentioned": 1.0,
+   "any": 1.0,
+   "deliverables": 1.0,
+   "trap_rate": 0.0
+  },
+  "offer-pdf-eval-v1": {
+   "mandatory": 1.0,
+   "optional": 1.0,
+   "mentioned": 1.0,
+   "any": 1.0,
+   "header": 1.0,
+   "deliverables": 1.0,
+   "missions": 1.0,
+   "trap_rate": 0.0
+  },
+  "subject-eval-v1": {
+   "mandatory": 0.9655,
+   "optional": 1.0,
+   "mentioned": 0.9778,
+   "any": 0.9762,
+   "header": 1.0,
+   "deliverables": 0.9231,
+   "missions": 0.8889,
+   "trap_rate": 0.0
+  },
+  "subject-eval-v2": {
+   "mandatory": 1.0,
+   "optional": 1.0,
+   "mentioned": 0.9286,
+   "any": 0.9688,
+   "header": 1.0,
+   "deliverables": 1.0,
+   "missions": 1.0,
+   "trap_rate": 0.0
+  }
+ }
+}

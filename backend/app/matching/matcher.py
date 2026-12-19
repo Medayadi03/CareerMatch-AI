@@ -472,6 +472,28 @@ def _bonus(items: list[RequirementMatch]) -> tuple[int, list[str]]:
     return round(BONUS_MAX * earned / total), terms
 
 
+def _one_per_group(items: list[RequirementMatch], offer: OfferProfile) -> list[RequirementMatch]:
+    """'React, Angular ou Vue': one requirement, the best covered option kept and the others
+    listed as alternatives; never three gaps, never counted three times (ADR-058)."""
+    group_of = {(r.name, r.source): r.group for r in offer.requirements if r.group is not None}
+    groups: dict[str, list[RequirementMatch]] = {}
+    for item in items:
+        group = group_of.get((item.name, item.offer_source))
+        if group is not None:
+            groups.setdefault(group, []).append(item)
+    dropped: set[int] = set()
+    for members in groups.values():
+        if len(members) < 2:
+            continue
+        rank = {"mandatory": 2, "optional": 1, "mentioned": 0}
+        best = max(members, key=lambda r: (r.coverage, r.kind != "unknown"))
+        strongest = max(members, key=lambda r: rank[r.strength]).strength
+        best.strength = strongest
+        best.alternatives = [m.canonical for m in members if m is not best]
+        dropped |= {id(m) for m in members if m is not best}
+    return [item for item in items if id(item) not in dropped]
+
+
 def match(offer: OfferProfile, cv: CandidateProfile, today: date | None = None) -> MatchReport:
     practices = index_cv(cv)
     requirements: list[RequirementMatch] = []
@@ -498,6 +520,7 @@ def match(offer: OfferProfile, cv: CandidateProfile, today: date | None = None) 
                     item = _found_in_text(item, cv)
                 bonus_items.append(item)
             requirements.append(item)
+    requirements = _one_per_group(requirements, offer)
     assessed = [r for r in requirements if r.kind != "unknown"]
 
     # Domains: what the offer is about vs where the candidate has practised.

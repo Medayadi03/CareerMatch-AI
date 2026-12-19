@@ -18,9 +18,18 @@ UPLOAD_PATHS = frozenset(
 
 
 class DocumentUploadLimits:
-    def __init__(self, app: ASGIApp, max_bytes: int, timeout: float, max_concurrent: int) -> None:
+    def __init__(
+        self,
+        app: ASGIApp,
+        max_bytes: int,
+        timeout: float,
+        max_concurrent: int,
+        larger: dict[str, int] | None = None,
+    ) -> None:
         self.app = app
         self.max_bytes = max_bytes
+        # Routes allowed a larger body (scanned catalogues of subjects), by path.
+        self.larger = larger or {}
         self.timeout = timeout
         self.max_concurrent = max_concurrent
         self.active = 0
@@ -41,6 +50,7 @@ class DocumentUploadLimits:
             )(scope, receive, send)
             return
         self.active += 1
+        max_bytes = self.larger.get(scope["path"].rstrip("/"), self.max_bytes)
         try:
             body = bytearray()
             try:
@@ -50,7 +60,7 @@ class DocumentUploadLimits:
                         if message["type"] == "http.disconnect":
                             return
                         chunk = message.get("body", b"")
-                        if len(body) + len(chunk) > self.max_bytes:
+                        if len(body) + len(chunk) > max_bytes:
                             await JSONResponse(
                                 {
                                     "detail": {

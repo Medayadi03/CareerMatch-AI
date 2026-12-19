@@ -5,18 +5,23 @@ oldest goes). The extraction of a subject is made once (local model, ~25 s) and 
 it: every later view, CV version or « Analyse complète » reuses it without the model.
 """
 
+import hashlib
 import time
 import uuid
 from collections.abc import Callable
 from threading import Lock
 
 from app.auth.repository import AccountRepository
+from app.documents.reading import READER_VERSION
 from app.extraction.models import CandidateProfile
 from app.offers.models import OfferExtraction
+from app.offers.nlp import shared as offer_nlp
+from app.offers.version import extraction_version
 from app.search.agent import verdict_of
 from app.search.models import SourceOffer
 from app.subjects.models import (
     DocumentSummary,
+    ScanReading,
     StoredDocument,
     StoredSubject,
     Subject,
@@ -24,12 +29,17 @@ from app.subjects.models import (
 )
 from app.subjects.ranking import domains, known_terms, quick_scores, technologies
 from app.subjects.reader import Reading
+from app.subjects.structure_agent import PROMPT_VERSION as STRUCTURE_VERSION
 
 KIND = "subject_document"
+# Raise when the reader's rules change how a PDF is cut into subjects.
+READING_VERSION = "subject-reading-2026-12-18-template"
 MAX_DOCUMENTS = 10
 LIMITS = [
-    "Titres et sujets repérés par des règles de mise en page (taille, gras, « Sujet 3 : ») : "
-    "vérifiez le découpage sur le PDF (page indiquée).",
+    "Titres, domaines et sujets repérés par des règles de mise en page (libellés « Sujet 3 : », "
+    "pages, rubriques répétées, taille et gras), parfois aidées du modèle local qui désigne "
+    "des lignes sans rien écrire : vérifiez le découpage sur le PDF (pages indiquées).",
+    "Présentations et extraits recopiés du PDF, sans reformulation.",
     "Le pourcentage reprend l'analyse « CV × Offre » : adéquation aux exigences écrites, pas "
     "une probabilité d'être retenu.",
     "Domaines déduits des technologies et domaines connus de la taxonomie nommés dans le texte.",
@@ -52,16 +62,27 @@ def source_offer(document: StoredDocument, subject: Subject) -> SourceOffer:
     )
 
 
-def build(reading: Reading, name: str, pages: int, cv: CandidateProfile) -> StoredDocument:
+def build(
+    reading: Reading,
+    name: str,
+    pages: int,
+    cv: CandidateProfile,
+    ocr: ScanReading | None = None,
+    print_: str | None = None,
+) -> StoredDocument:
     subjects: list[StoredSubject] = []
-    for index, (title, page, text) in enumerate(reading.subjects):
-        names = known_terms(f"{title}\n{text}")
+    for index, found in enumerate(reading.subjects):
+        names = known_terms(f"{found.title}\n{found.text}")
         subjects.append(
             StoredSubject(
                 index=index,
-                title=title,
-                page=page,
-                text=text,
+                title=found.title,
+                page=found.page,
+                last_page=found.last_page,
+                section=found.section,
+                summary=found.summary,
+                mentions=found.mentions,
+                text=found.text,
                 domains=domains(names),
                 technologies=technologies(names),
             )
@@ -74,7 +95,10 @@ def build(reading: Reading, name: str, pages: int, cv: CandidateProfile) -> Stor
         created=int(time.time() * 1000),
         outline=reading.outline,
         subjects=subjects,
+        ocr=ocr,
+        method=reading.method,
         warnings=reading.warnings,
+        fingerprint=print_,
     )
     return rescore(document, cv)
 
@@ -106,6 +130,8 @@ def view(document: StoredDocument) -> SubjectDocument:
         subjects=[
             Subject.model_validate(s.model_dump(exclude={"extraction"})) for s in document.subjects
         ],
+        ocr=document.ocr,
+        method=document.method,
         warnings=document.warnings,
         limits=LIMITS,
     )
@@ -129,14 +155,55 @@ def summary(document: StoredDocument) -> DocumentSummary:
     )
 
 
+def fingerprint(content: bytes, settings: str) -> str:
+    """The PDF's bytes and what changes its reading (reader rules, structure agent, OCR)."""
+    digest = hashlib.sha256(content)
+    digest.update(f"|{READING_VERSION}|{READER_VERSION}|{STRUCTURE_VERSION}|{settings}".encode())
+    return digest.hexdigest()
+
+
+def stale(extraction: OfferExtraction) -> bool:
+    """Made by an older extraction (prompts, rules, role agent, spaCy): made again once, so
+    a document read before gives the same result as a new one (ADR-053)."""
+    expected = extraction_version(extraction.model, offer_nlp().model)
+    return extraction.extraction_version != expected
+
+
+def _fresh(document: StoredDocument) -> StoredDocument:
+    if not any(s.extraction is not None and stale(s.extraction) for s in document.subjects):
+        return document
+    subjects = [
+        s.model_copy(update={"extraction": None, "analysis": None})
+        if s.extraction is not None and stale(s.extraction)
+        else s
+        for s in document.subjects
+    ]
+    return document.model_copy(update={"subjects": subjects})
+
+
 def documents(accounts: AccountRepository, user: str) -> list[StoredDocument]:
     kept: list[StoredDocument] = []
     for item in accounts.items(user, KIND):  # most recent first
         try:
-            kept.append(StoredDocument.model_validate(item))
+            kept.append(_fresh(StoredDocument.model_validate(item)))
         except ValueError:
             continue  # a row from an older contract is skipped, never a 500
     return kept
+
+
+def already_read(
+    accounts: AccountRepository, user: str, print_: str, cv: CandidateProfile
+) -> StoredDocument | None:
+    """The same PDF read before by this account: given back with its kept analyses, ranked
+    for this CV (no model call), and moved to the top of the list."""
+    found = next((d for d in documents(accounts, user) if d.fingerprint == print_), None)
+    if found is None:
+        return None
+    document = rescore(found, cv)
+    with _lock:
+        accounts.drop_item(user, KIND, document.id)
+        save(accounts, user, document)
+    return document
 
 
 def load(accounts: AccountRepository, user: str, document_id: str) -> StoredDocument | None:
@@ -169,7 +236,7 @@ def extraction_of(
     subject = document.subjects[index] if document and 0 <= index < len(document.subjects) else None
     if document is None or subject is None:
         return None
-    if subject.extraction is not None:
+    if subject.extraction is not None:  # kept and current (stale ones are dropped on load)
         return document, subject
     extraction = extract(subject.text)  # the slow step, outside the lock
     extraction.source_type = "pdf"

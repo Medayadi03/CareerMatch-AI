@@ -1,0 +1,249 @@
+{
+  "corpus": "offer-eval-v1",
+  "offer_count": 8,
+  "model": "qwen3:4b-instruct",
+  "section_roles": true,
+  "document_reader": true,
+  "python": "3.12.12",
+  "summary": {
+    "mandatory": {
+      "tp": 38,
+      "fp": 1,
+      "fn": 1,
+      "precision": 0.9744,
+      "recall": 0.9744,
+      "f1": 0.9744
+    },
+    "optional": {
+      "tp": 17,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "mentioned": {
+      "tp": 9,
+      "fp": 1,
+      "fn": 0,
+      "precision": 0.9,
+      "recall": 1.0,
+      "f1": 0.9474
+    },
+    "any": {
+      "tp": 64,
+      "fp": 2,
+      "fn": 1,
+      "precision": 0.9697,
+      "recall": 0.9846,
+      "f1": 0.9771
+    },
+    "header": {
+      "tp": 31,
+      "fp": 1,
+      "fn": 1,
+      "precision": 0.9688,
+      "recall": 0.9688,
+      "f1": 0.9688
+    },
+    "constraints": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "deliverables": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "missions": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "years_accuracy": 1.0,
+    "wall_ms_mean": 8722.9,
+    "prompt_tokens_mean": 1589.0,
+    "completion_tokens_mean": 347.1
+  },
+  "per_offer": [
+    {
+      "id": "of01-fr-ia-sections",
+      "status": "completed",
+      "wall_ms": 16246.403,
+      "llm_calls": 4,
+      "section_roles": {},
+      "prompt_tokens": 1791,
+      "completion_tokens": 409,
+      "rejected_values": 1,
+      "lexicon_additions": 0,
+      "f1": {
+        "mandatory": 1.0,
+        "optional": 1.0,
+        "mentioned": 1.0,
+        "any": 1.0
+      },
+      "errors": {}
+    },
+    {
+      "id": "of02-en-backend-nice-to-have",
+      "status": "completed",
+      "wall_ms": 9804.792,
+      "llm_calls": 4,
+      "section_roles": {},
+      "prompt_tokens": 1687,
+      "completion_tokens": 440,
+      "rejected_values": 3,
+      "lexicon_additions": 1,
+      "f1": {
+        "mandatory": 1.0,
+        "optional": 1.0,
+        "mentioned": 0.8,
+        "any": 0.9523809523809523
+      },
+      "errors": {
+        "mentioned": {
+          "missed": [],
+          "extra": [
+            "REST"
+          ]
+        },
+        "location": {
+          "gold": "Remote",
+          "pred": "EU time zones"
+        }
+      }
+    },
+    {
+      "id": "of03-fr-analyst-inline-labels",
+      "status": "completed",
+      "wall_ms": 8997.769,
+      "llm_calls": 6,
+      "section_roles": {},
+      "prompt_tokens": 2476,
+      "completion_tokens": 377,
+      "rejected_values": 0,
+      "lexicon_additions": 0,
+      "f1": {
+        "mandatory": 0.9333333333333333,
+        "optional": 1.0,
+        "mentioned": 1.0,
+        "any": 0.9523809523809523
+      },
+      "errors": {
+        "mandatory": {
+          "missed": [],
+          "extra": [
+            "Data analysis"
+          ]
+        }
+      }
+    },
+    {
+      "id": "of04-fr-devops-paragraph",
+      "status": "completed",
+      "wall_ms": 5099.739,
+      "llm_calls": 2,
+      "section_roles": {},
+      "prompt_tokens": 908,
+      "completion_tokens": 236,
+      "rejected_values": 1,
+      "lexicon_additions": 0,
+      "f1": {
+        "mandatory": 1.0,
+        "optional": 1.0,
+        "mentioned": 1.0,
+        "any": 1.0
+      },
+      "errors": {}
+    },
+    {
+      "id": "of05-en-ml-must-bonus",
+      "status": "completed",
+      "wall_ms": 9776.011,
+      "llm_calls": 4,
+      "section_roles": {},
+      "prompt_tokens": 1643,
+      "completion_tokens": 443,
+      "rejected_values": 6,
+      "lexicon_additions": 0,
+      "f1": {
+        "mandatory": 1.0,
+        "optional": 1.0,
+        "mentioned": 1.0,
+        "any": 1.0
+      },
+      "errors": {}
+    },
+    {
+      "id": "of06-fr-web-parenthesis-cues",
+      "status": "completed",
+      "wall_ms": 5476.653,
+      "llm_calls": 2,
+      "section_roles": {},
+      "prompt_tokens": 885,
+      "completion_tokens": 238,
+      "rejected_values": 0,
+      "lexicon_additions": 0,
+      "f1": {
+        "mandatory": 1.0,
+        "optional": 1.0,
+        "mentioned": 1.0,
+        "any": 1.0
+      },
+      "errors": {}
+    },
+    {
+      "id": "of07-en-data-eng-pluses",
+      "status": "completed",
+      "wall_ms": 7407.659,
+      "llm_calls": 4,
+      "section_roles": {},
+      "prompt_tokens": 1648,
+      "completion_tokens": 334,
+      "rejected_values": 1,
+      "lexicon_additions": 0,
+      "f1": {
+        "mandatory": 1.0,
+        "optional": 1.0,
+        "mentioned": 1.0,
+        "any": 1.0
+      },
+      "errors": {}
+    },
+    {
+      "id": "of08-fr-cyber-prerequis",
+      "status": "completed",
+      "wall_ms": 6973.86,
+      "llm_calls": 4,
+      "section_roles": {},
+      "prompt_tokens": 1674,
+      "completion_tokens": 300,
+      "rejected_values": 1,
+      "lexicon_additions": 0,
+      "f1": {
+        "mandatory": 0.8,
+        "optional": 1.0,
+        "mentioned": 1.0,
+        "any": 0.923076923076923
+      },
+      "errors": {
+        "mandatory": {
+          "missed": [
+            "réseaux"
+          ],
+          "extra": []
+        }
+      }
+    }
+  ]
+}

@@ -110,6 +110,31 @@ def ocr_warnings(info: OcrInfo | None) -> list[str] | None:
     return warnings or None
 
 
+def role_notes(extraction: OfferExtraction) -> list[str]:
+    """Headings outside the vocabulary that the local agent named: shown, so a wrong role
+    can be seen ('Vos réalisations' read as missions)."""
+    if not extraction.section_roles:
+        return []
+    named = ", ".join(
+        f"« {heading} » → {ROLE_LABELS.get(role, role)}"
+        for heading, role in extraction.section_roles.items()
+    )
+    return [f"Intitulés interprétés par le modèle local : {named}."]
+
+
+ROLE_LABELS = {
+    "missions": "missions",
+    "required_skills": "compétences requises",
+    "preferred_skills": "atouts",
+    "stack": "technologies du projet",
+    "context": "contexte",
+    "company": "entreprise",
+    "deliverables": "livrables",
+    "practical": "infos pratiques",
+    "benefits": "avantages",
+}
+
+
 def _names(requirements: list[Requirement], *strengths: str) -> list[str]:
     """Normalized names ('JS' -> 'JavaScript'), one per skill."""
     return [r.normalized or r.name for r in requirements if r.strength in strengths]
@@ -156,7 +181,7 @@ def build_offer_result(extraction: OfferExtraction, offer_id: str, details_url: 
         soft_skills=others("soft_skill"),
         domains=others("domain"),
         certifications=others("certification"),
-        warnings=ocr_warnings(extraction.ocr),
+        warnings=(ocr_warnings(extraction.ocr) or []) + role_notes(extraction) or None,
         skill_judge=judge_summary(
             extraction.judged_out,
             [(r.name, r.skill_score) for r in profile.requirements if r.skill_score is not None],

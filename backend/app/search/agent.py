@@ -47,6 +47,7 @@ from app.matching.taxonomy import canonical, normalize_skill
 from app.offers.extractor import extract_offer
 from app.offers.models import OfferExtraction
 from app.offers.sections import text_lines
+from app.offers.sheet import sheet_of
 from app.search.catalog import Catalog
 from app.search.keejob import Keejob
 from app.search.linkedin import search_link
@@ -191,11 +192,18 @@ def _step(node: str, started: float, detail: str) -> list[AgentStep]:
 
 
 def prepare_offer(
-    text: str, llm: CascadeRouter, judge: SkillJudge | None, parallel: int
+    text: str,
+    llm: CascadeRouter,
+    judge: SkillJudge | None,
+    parallel: int,
+    roles: bool = True,
+    review: bool = True,
 ) -> OfferExtraction:
     """Everything about an offer that does not depend on a CV: verified extraction, then
     the skill judge. Done once per offer text (catalogue), reused by every search."""
-    extraction = extract_offer(text_lines(text), llm, max_parallel=parallel)
+    extraction = extract_offer(
+        text_lines(text), llm, max_parallel=parallel, roles=roles, review=review
+    )
     if judge is not None:
         judged = judge_offer(extraction.profile, judge)
         if judged:
@@ -256,15 +264,18 @@ def verdict_of(
     proven = {"used", "via_domain", "listed", "certified"}
     scored = [r for r in report.requirements if r.kind != "unknown"]
     return OfferVerdict(
+        sheet=sheet_of(extraction.profile),
         status=extraction.status,
         score=report.score if report.assessable else None,
         verdict=report.verdict,
         assessable=report.assessable,
         mandatory=f"{report.mandatory.covered:g}/{report.mandatory.total}",
         strengths=[r.canonical for r in scored if r.status in proven][:8],
-        gaps=[r.canonical for r in scored if r.strength == "mandatory" and r.status == "missing"][
-            :8
-        ],
+        gaps=[
+            " ou ".join([r.canonical, *r.alternatives])
+            for r in scored
+            if r.strength == "mandatory" and r.status == "missing"
+        ][:8],
         elapsed_ms=round((perf_counter() - started) * 1000, 1),
     )
 

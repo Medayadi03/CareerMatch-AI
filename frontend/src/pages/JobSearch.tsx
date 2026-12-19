@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { getCatalog, type CatalogCounts } from '../api'
+import SheetView from '../components/SheetView'
 import { ErrorBox, ScoreRing } from '../components/ui'
 import type { CvInterests, OfferVerdict, SearchHit, SourceOffer } from '../types'
+import { GOOD, type CompanySearchState } from '../useCompanySearch'
 import { applicationKey, type Application, type AppliedState } from '../useApplied'
 import type { DismissedState } from '../useDismissed'
 import { bookmarklet, type ImportsState } from '../useImports'
@@ -9,6 +11,7 @@ import { MAX_KEYWORDS, type SearchRun, type SearchState } from '../useInternship
 import { GOOD as SUBJECT_GOOD, subjectKey, type GoodSubject } from '../useSubjects'
 
 interface Props {
+  company: CompanySearchState
   cvId: string | null
   suggestions: string[]
   onAnalyse: (text: string) => void
@@ -23,13 +26,13 @@ interface Props {
 
 type Status = 'scored' | 'unscored' | 'analysing' | 'queued' | 'listed' | 'failed'
 type View = 'all' | 'good'
-type Tab = 'offres' | 'candidatures'
+type Tab = 'offres' | 'societe' | 'candidatures'
 
 const COUNTS = [5, 10, 15, 20, 30]
 // Measured 2026-12-11, two offers at a time, cache excluded: 11 to 37 s per offer depending
 // on the length of its requirement lists. A rough mean, shown as « environ ».
 const SECONDS_PER_OFFER = 25
-const GOOD = 45
+const TAB_KEY = 'careermatch.jobsearch.tab'
 
 const VERDICT: Record<string, string> = {
   fort: 'Très bon alignement', bon: 'Bon alignement', partiel: 'Alignement partiel',
@@ -129,6 +132,7 @@ function Analysis({ analysis }: { analysis: OfferVerdict }) {
           {analysis.gaps.map((s) => <li key={s} className="chip missing">Manque : {s}</li>)}
         </ul>
       )}
+      {analysis.sheet && <SheetView sheet={analysis.sheet} />}
     </div>
   )
 }
@@ -194,6 +198,65 @@ function JobCard({ hit, state, onAnalyse, onApplied, onDismiss, extra, fresh = f
         {extra}
       </div>
     </li>
+  )
+}
+
+// Company search (user's request 2026-12-18): a company's subjects on PFE Books, the relevant
+// ones as offer cards, the others with their domains, analysable one by one on demand.
+function CompanySearch({ cvId, locked, applied, onAnalyse, company }: {
+  cvId: string | null; locked: boolean; applied: AppliedState; onAnalyse: (text: string) => void
+  company: CompanySearchState
+}) {
+  const { name, setName, busy, error, result, opening, find, analyse } = company
+  const relevant = result?.relevant.filter((h) => !applied.has(h.offer.url)) ?? []
+  return (
+    <section className="company-search">
+      {!cvId && <p className="note">Déposez d’abord votre CV sur l’accueil : chaque sujet est comparé à votre profil.</p>}
+      <form className="search-bar" role="search" onSubmit={(event) => { event.preventDefault(); void find() }}>
+        <label htmlFor="company" className="sr-only">Nom de la société</label>
+        <input id="company" value={name} onChange={(e) => setName(e.target.value)} placeholder="Nom de la société (ex. Datanova)" maxLength={80} disabled={busy || locked} />
+        <button className="btn primary" type="submit" disabled={!cvId || name.trim().length < 2 || busy || locked}>Rechercher la société</button>
+      </form>
+      <p className="muted small">Les sujets publiés par cette société sur PFE Books sont lus, analysés pour votre CV et classés. Environ 25 s par sujet la première fois, quelques secondes ensuite (sujets gardés en base).</p>
+      {locked && !busy && <p className="note">Une recherche d’offres est en cours : attendez sa fin.</p>}
+      {busy && <p className="note" role="status"><span className="spinner small" aria-hidden="true" /> Recherche sur PFE Books puis analyse des sujets…</p>}
+      <ErrorBox message={error} />
+      {result && !busy && (<>
+        <h2>{result.found === 0 ? `Aucun sujet publié par « ${result.company} » sur PFE Books` : `${result.found} sujet(s) de ${result.matched.join(', ')}`}</h2>
+        {result.found > 0 && <p className="muted small">{result.analysed} analysé(s) en détail · {relevant.length} pertinent(s) pour votre CV (au moins {GOOD} %)</p>}
+        {relevant.length > 0 && (
+          <ol className="jobs">
+            {relevant.map((hit) => (
+              <JobCard key={hit.offer.url} hit={hit} state="scored" onAnalyse={onAnalyse}
+                onApplied={() => applied.mark(application(hit, applicationKey(hit.offer.url, hit.offer.title)))} />
+            ))}
+          </ol>
+        )}
+        {result.others.length > 0 && (<>
+          <h3>Autres sujets de la société</h3>
+          <ul className="other-subjects">
+            {result.others.map((other) => (
+              <li key={other.offer.url}>
+                <a href={other.offer.url} target="_blank" rel="noreferrer noopener">{other.offer.title}</a>
+                {other.domains.length > 0 && <span className="muted small"> · {other.domains.join(', ')}</span>}
+                {other.score != null
+                  ? <span className="pill">{other.score} %</span>
+                  : <button type="button" className="btn ghost small" disabled={opening !== null} onClick={() => void analyse(other)}>
+                      {opening === other.offer.url ? 'Analyse…' : 'Analyser'}
+                    </button>}
+              </li>
+            ))}
+          </ul>
+        </>)}
+        {result.cited.length > 0 && (
+          <details className="note">
+            <summary>{result.cited.length} offre(s) d’autres sociétés citant ce nom</summary>
+            <ul>{result.cited.map((o) => <li key={o.offer.url}><a href={o.offer.url} target="_blank" rel="noreferrer noopener">{o.offer.title}</a>{o.offer.company && ` · ${o.offer.company}`}</li>)}</ul>
+          </details>
+        )}
+        <p className="muted small">{result.steps.map((s) => s.detail).join(' → ')}</p>
+      </>)}
+    </section>
   )
 }
 
@@ -511,11 +574,18 @@ function LinkedIn({ imports, applied, cvId, url, onAnalyse }: {
   )
 }
 
-export default function JobSearch({ cvId, suggestions, onAnalyse, search, imports, applied, dismissed, subjects, onSubject }: Props) {
+export default function JobSearch({ cvId, suggestions, onAnalyse, search, imports, applied, dismissed, subjects, onSubject, company }: Props) {
   const { query, setQuery, where, setWhere, count, setCount, busy, refilling, run, refreshAt, update, switching, start, choice, editKeyword, restoring, refreshing } = search
   // a search runs, on screen or behind the results: one at a time (the server refuses a second)
   const locked = busy || refreshing
-  const [tab, setTab] = useState<Tab>('offres')
+  // the open tab survives another page (sessionStorage: this browser tab only)
+  const [tab, setTabState] = useState<Tab>(() => {
+    try { return (window.sessionStorage.getItem(TAB_KEY) as Tab | null) ?? 'offres' } catch { return 'offres' }
+  })
+  const setTab = (next: Tab) => {
+    setTabState(next)
+    try { window.sessionStorage.setItem(TAB_KEY, next) } catch { /* private mode */ }
+  }
   const [view, setView] = useState<View>('all')
   const [type, setType] = useState<string | null>(null)
   const [showOthers, setShowOthers] = useState(false)
@@ -567,6 +637,7 @@ export default function JobSearch({ cvId, suggestions, onAnalyse, search, import
       </header>
       <div className="segmented tabs" role="tablist" aria-label="Offres ou candidatures">
         <button type="button" role="tab" aria-selected={tab === 'offres'} className={tab === 'offres' ? 'active' : ''} onClick={() => setTab('offres')}>Offres</button>
+        <button type="button" role="tab" aria-selected={tab === 'societe'} className={tab === 'societe' ? 'active' : ''} onClick={() => setTab('societe')}>Par société</button>
         <button type="button" role="tab" aria-selected={tab === 'candidatures'} className={tab === 'candidatures' ? 'active' : ''} onClick={() => setTab('candidatures')}>
           Mes candidatures{applied.list.length > 0 && ` (${applied.list.length})`}
         </button>
@@ -574,6 +645,7 @@ export default function JobSearch({ cvId, suggestions, onAnalyse, search, import
       {applied.error && <p className="error small" role="alert">{applied.error}</p>}
       {dismissed.error && <p className="error small" role="alert">{dismissed.error}</p>}
       {tab === 'candidatures' && <Applications applied={applied} />}
+      {tab === 'societe' && <CompanySearch cvId={cvId} locked={locked} applied={applied} onAnalyse={onAnalyse} company={company} />}
       {tab === 'offres' && (<>
       {!cvId && <p className="note">Déposez d’abord votre CV sur l’accueil : chaque offre est comparée à votre profil.</p>}
 

@@ -1,7 +1,7 @@
 // Typed client of the CareerMatch backend. Every call carries the session cookie (HttpOnly:
 // this code never sees it). Nothing personal is stored in the browser: the CV, applications
 // and imports live on the server under the signed-in account (docs/AUTH.md).
-import type { AtsReport, CvChange, CvResult, KeywordChoice, LastSearch, MatchResult, OfferResult, OfferVerdict, SearchEvent, SearchResult, SemanticReport, SourceOffer, Subject, SubjectDocument, SubjectDocumentSummary, TexApplied, TexProposal, TexReview } from './types'
+import type { AtsReport, CompanySearchResult, CvChange, CvResult, KeywordChoice, LastCompanySearch, LastSearch, MatchResult, OfferResult, OfferVerdict, SearchEvent, SearchResult, SemanticReport, SourceOffer, Subject, SubjectDocument, SubjectDocumentSummary, TexApplied, TexProposal, TexReview } from './types'
 
 // Unset (npm run dev): the backend on localhost:8000. Empty (Docker build): same origin.
 export const apiUrl = (import.meta.env.VITE_API_URL ?? 'http://localhost:8000').replace(/\/$/, '')
@@ -177,6 +177,12 @@ export function analyseOffer(cvId: string, offer: SourceOffer): Promise<{ analys
   return call('/api/v1/search/offer', json({ cv_id: cvId, offer }), 180_000)
 }
 
+// A company's subjects on PFE Books, each analysed for the CV (first time ~25 s per subject,
+// then instant: the extraction is kept in the catalogue).
+export function searchCompany(cvId: string, company: string, analyse = 10): Promise<CompanySearchResult> {
+  return call('/api/v1/search/company', json({ cv_id: cvId, company, analyse }), 15 * 60_000)
+}
+
 // Reads now, in the background, the sources the next search will read (no LLM): the search
 // then starts from the 1 h cache instead of waiting ~35 s for the network. Best effort.
 export async function warmSearch(cvId: string, query: string | null, location: string, analyse: number): Promise<void> {
@@ -238,6 +244,10 @@ export function getCvChange(): Promise<CvChange | null> {
 }
 
 // The latest results of the account: shown at once after a reload (null: none yet).
+export function getLastCompany(): Promise<LastCompanySearch | null> {
+  return call('/api/v1/me/last-company', { method: 'GET' }, 15_000)
+}
+
 export function getLastSearch(): Promise<LastSearch | null> {
   return call('/api/v1/me/last-search', { method: 'GET' }, 15_000)
 }
@@ -299,7 +309,8 @@ export function readSubjectDocument(file: File, cvId: string): Promise<SubjectDo
   const form = new FormData()
   form.append('file', file)
   form.append('cv_id', cvId)
-  return call('/api/v1/subjects/documents', { method: 'POST', body: form }, 60_000)
+  // A scanned 120-page catalogue is read by OCR: about 30 s measured, a large margin here.
+  return call('/api/v1/subjects/documents', { method: 'POST', body: form }, 15 * 60_000)
 }
 
 export function listSubjectDocuments(): Promise<SubjectDocumentSummary[]> {

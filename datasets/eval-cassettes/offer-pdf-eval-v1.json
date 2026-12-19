@@ -1,0 +1,202 @@
+{
+"0c31ec5c2e56ec44ab0afa8bc223c24b561d5ed12ea9157c08c1784daa1621f3": {
+"completion_tokens": 128,
+"content": "{\"issues\": [{\"kind\": \"missing_skill\", \"line\": \"L4\", \"value\": \"Node.js\"}, {\"kind\": \"not_a_skill\", \"line\": \"L3\", \"value\": \"Développer\"}, {\"kind\": \"not_a_skill\", \"line\": \"L5\", \"value\": \"Tester\"}, {\"kind\": \"missing_mission\", \"line\": \"L2\", \"value\": \"Les interventions sont aujourd'hui notées sur papier puis ressaisies\"}, {\"kind\": \"wrong_title\", \"line\": \"L1\", \"value\": \"Application mobile de maintenance\"}]}",
+"load_ms": 1.063597,
+"prompt_ms": 97.363,
+"prompt_tokens": 452,
+"provider_latency_ms": 3559.422572
+},
+"11140246c2b5ed38fcd2fc6edd2d6b1068130b5eec30a99e22b9c3896b2d2488": {
+"completion_tokens": 28,
+"content": "{\n  \"roles\": [\n    {\n      \"id\": 1,\n      \"role\": \"context\"\n    }\n  ]\n}",
+"load_ms": 1.928036,
+"prompt_ms": 63.836,
+"prompt_tokens": 288,
+"provider_latency_ms": 1651.398218
+},
+"1d28f63de7e1a3fbc030ff1815b93836662941a69abd4fd4429a6d16d39c73d9": {
+"completion_tokens": 217,
+"content": "{\n  \"items\": [\n    {\n      \"category\": \"technical\",\n      \"name\": \"analyser\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"technical\",\n      \"name\": \"construire\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"technical\",\n      \"name\": \"modèle\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"technical\",\n      \"name\": \"détection\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"technical\",\n      \"name\": \"fraude\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"technical\",\n      \"name\": \"mettre\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"technical\",\n      \"name\": \"en\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"technical\",\n      \"name\": \"production\",\n      \"strength\": \"mandatory\"\n    }\n  ]\n}",
+"load_ms": 1.163334,
+"prompt_ms": 81.529,
+"prompt_tokens": 413,
+"provider_latency_ms": 4244.594882
+},
+"2cac4e6e9175a94e8793e5d2b8d57f01d9c52631bd97db84e79c73d491728261": {
+"completion_tokens": 146,
+"content": "{\"issues\": [{\"kind\": \"missing_skill\", \"line\": \"L8\", \"value\": \"Kubernetes\"}, {\"kind\": \"not_a_skill\", \"line\": \"L3\", \"value\": \"Construire\"}, {\"kind\": \"not_a_skill\", \"line\": \"L5\", \"value\": \"Évaluer\"}, {\"kind\": \"missing_mission\", \"line\": \"L9\", \"value\": \"Prototype déployé\"}, {\"kind\": \"missing_mission\", \"line\": \"L10\", \"value\": \"Rapport de stage\"}, {\"kind\": \"wrong_title\", \"line\": \"L1\", \"value\": \"Assistant de recherche documentaire\"}]}",
+"load_ms": 1.782974,
+"prompt_ms": 111.363,
+"prompt_tokens": 514,
+"provider_latency_ms": 3616.1991
+},
+"3b9596f9e962cda4a07168c56b2f30ac3a0d6ffae726f58f3c64c0d57693cd72": {
+"completion_tokens": 48,
+"content": "{\"issues\": [{\"kind\": \"missing_skill\", \"line\": \"L4\", \"value\": \"Airflow\"}, {\"kind\": \"not_a_skill\", \"line\": \"L5\", \"value\": \"6 mois\"}]}",
+"load_ms": 1.136769,
+"prompt_ms": 79.627,
+"prompt_tokens": 409,
+"provider_latency_ms": 1359.849318
+},
+"3e4b85dc61243cbebab1049a27153b62a37a04f3027b3a8830b5f907206e04db": {
+"completion_tokens": 30,
+"content": "{\n  \"items\": [\n    {\"category\": \"technical\", \"name\": \"Kubernetes\", \"strength\": \"optional\"}\n  ]\n}",
+"load_ms": 2.104665,
+"prompt_ms": 105.263,
+"prompt_tokens": 391,
+"provider_latency_ms": 1130.598272
+},
+"4b03aee335671cfd358be8aa96b523bb6c2e558fbfed791ed4003219b795e695": {
+"completion_tokens": 37,
+"content": "{\n  \"answers\": [\n    {\n      \"decision\": \"reject\",\n      \"id\": 1,\n      \"reason\": \"not_the_title\"\n    }\n  ]\n}",
+"load_ms": 1.280461,
+"prompt_ms": 79.539,
+"prompt_tokens": 264,
+"provider_latency_ms": 1138.079469
+},
+"5596f1d4b614ad97d338b5d961c0813bf8a23659d08f7c3468df2dce36573e45": {
+"completion_tokens": 51,
+"content": "{\n  \"company\": \"\",\n  \"contract_type\": \"\",\n  \"duration\": \"\",\n  \"education\": \"\",\n  \"experience\": \"\",\n  \"location\": \"\",\n  \"title\": \"Développement mobile\",\n  \"work_mode\": \"\"\n}",
+"load_ms": 1.569496,
+"prompt_ms": 79.924,
+"prompt_tokens": 392,
+"provider_latency_ms": 2191.301468
+},
+"606ec3fb5d27d2fa709558686a78d484cf89e96f039af61946f17798900e8182": {
+"completion_tokens": 49,
+"content": "{\n  \"items\": [\n    {\"category\": \"technical\", \"name\": \"SQL\", \"strength\": \"mandatory\"},\n    {\"category\": \"technical\", \"name\": \"Power BI\", \"strength\": \"mandatory\"}\n  ]\n}",
+"load_ms": 1.446311,
+"prompt_ms": 99.004,
+"prompt_tokens": 398,
+"provider_latency_ms": 1287.35816
+},
+"771e577598e963d361a002b24cb42dd9a27d9fe4e857c9e7126be8bcea10b935": {
+"completion_tokens": 28,
+"content": "{\n  \"roles\": [\n    {\n      \"id\": 1,\n      \"role\": \"context\"\n    }\n  ]\n}",
+"load_ms": 1.278656,
+"prompt_ms": 50.973,
+"prompt_tokens": 282,
+"provider_latency_ms": 2646.908506
+},
+"7ea7586312e9ca70c8fbf12ec1708399a7627ee82fa3b27add72e040499f9993": {
+"completion_tokens": 50,
+"content": "{\n  \"items\": [\n    {\"category\": \"technical\", \"name\": \"MLflow\", \"strength\": \"mandatory\"},\n    {\"category\": \"technical\", \"name\": \"Airflow\", \"strength\": \"mandatory\"}\n  ]\n}",
+"load_ms": 1.601452,
+"prompt_ms": 74.764,
+"prompt_tokens": 402,
+"provider_latency_ms": 2869.682922
+},
+"8fbc37b5b7399532d29a3055270945a14f249c927d935cf7c7f1ea7c15c12418": {
+"completion_tokens": 29,
+"content": "{\n  \"items\": [\n    {\"category\": \"technical\", \"name\": \"Python\", \"strength\": \"optional\"}\n  ]\n}",
+"load_ms": 1.848725,
+"prompt_ms": 96.927,
+"prompt_tokens": 391,
+"provider_latency_ms": 1339.827955
+},
+"9c29d6bb9da49f90f2dc8f07adaa322a8c4f081779670befcb2695991acc7864": {
+"completion_tokens": 96,
+"content": "{\n  \"items\": [\n    {\"category\": \"technical\", \"name\": \"Python\", \"strength\": \"mandatory\"},\n    {\"category\": \"technical\", \"name\": \"SQL\", \"strength\": \"mandatory\"},\n    {\"category\": \"technical\", \"name\": \"apprentissage automatique\", \"strength\": \"mandatory\"},\n    {\"category\": \"technical\", \"name\": \"statistiques appliquées\", \"strength\": \"mandatory\"}\n  ]\n}",
+"load_ms": 1.756533,
+"prompt_ms": 77.053,
+"prompt_tokens": 410,
+"provider_latency_ms": 2019.318697
+},
+"a87ee1fde9950af5d124888ef4e6cd527ca9bbabcd03be9a3fd13739c6417be1": {
+"completion_tokens": 45,
+"content": "{\n  \"company\": \"\",\n  \"contract_type\": \"\",\n  \"duration\": \"\",\n  \"education\": \"\",\n  \"experience\": \"\",\n  \"location\": \"\",\n  \"title\": \"\",\n  \"work_mode\": \"\"\n}",
+"load_ms": 2.00911,
+"prompt_ms": 101.005,
+"prompt_tokens": 389,
+"provider_latency_ms": 2291.466462
+},
+"aa0868d84aa479eaf855a0c124482184443a81275fe9db48648519be9b8a7258": {
+"completion_tokens": 30,
+"content": "{\n  \"roles\": [\n    {\n      \"id\": 1,\n      \"role\": \"not_a_heading\"\n    }\n  ]\n}",
+"load_ms": 1.469089,
+"prompt_ms": 189.265,
+"prompt_tokens": 263,
+"provider_latency_ms": 3847.193985
+},
+"ae54f724392ad701c8fd6b4b1895ff8f0226d11ae833f6179d21f3c30bda96ff": {
+"completion_tokens": 143,
+"content": "{\n  \"items\": [\n    {\n      \"category\": \"technical\",\n      \"name\": \"LangChain\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"technical\",\n      \"name\": \"Qdrant\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"technical\",\n      \"name\": \"FastAPI\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"technical\",\n      \"name\": \"Docker\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"technical\",\n      \"name\": \"jeu de questions\",\n      \"strength\": \"mandatory\"\n    }\n  ]\n}",
+"load_ms": 1.643167,
+"prompt_ms": 106.74,
+"prompt_tokens": 447,
+"provider_latency_ms": 3426.949785
+},
+"bd1122f24aeaa41cd25fa5a09b3879a8f0132f977b36ddb8b9fb95a5e95e951b": {
+"completion_tokens": 88,
+"content": "{\n  \"items\": [\n    {\n      \"category\": \"technical\",\n      \"name\": \"Power BI\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"domain\",\n      \"name\": \"ventes\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"soft_skill\",\n      \"name\": \"formation\",\n      \"strength\": \"mandatory\"\n    }\n  ]\n}",
+"load_ms": 1.519164,
+"prompt_ms": 107.863,
+"prompt_tokens": 439,
+"provider_latency_ms": 2078.472633
+},
+"bf53bbf0fbc397ed95ddbb9bd4861433c7f52104d2b309f1993eab2ce13815b0": {
+"completion_tokens": 65,
+"content": "{\n  \"items\": [\n    {\n      \"category\": \"technical\",\n      \"name\": \"Dart\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"technical\",\n      \"name\": \"Développement mobile\",\n      \"strength\": \"mandatory\"\n    }\n  ]\n}",
+"load_ms": 1.57523,
+"prompt_ms": 72.309,
+"prompt_tokens": 400,
+"provider_latency_ms": 1381.20506
+},
+"bf9894c4f2c7c900fd05e4fcfff647d8eee9922879500c72d92b863c92bbd800": {
+"completion_tokens": 29,
+"content": "{\n  \"items\": [\n    {\"category\": \"technical\", \"name\": \"Firebase\", \"strength\": \"optional\"}\n  ]\n}",
+"load_ms": 1.271981,
+"prompt_ms": 74.262,
+"prompt_tokens": 388,
+"provider_latency_ms": 764.968556
+},
+"c00503c8845095a2a1b16150c8a8e386b0f6eb4c360e34ff576ecbe28a46d87e": {
+"completion_tokens": 28,
+"content": "{\n  \"roles\": [\n    {\n      \"id\": 1,\n      \"role\": \"missions\"\n    }\n  ]\n}",
+"load_ms": 1.386258,
+"prompt_ms": 116.72,
+"prompt_tokens": 282,
+"provider_latency_ms": 3013.110195
+},
+"cfc2e1432dcc1dad31309cbb34349bca70af79dd3f8b5d00c9cec6d0e8d690ef": {
+"completion_tokens": 48,
+"content": "{\n  \"company\": \"\",\n  \"contract_type\": \"\",\n  \"duration\": \"6 mois\",\n  \"education\": \"\",\n  \"experience\": \"\",\n  \"location\": \"\",\n  \"title\": \"\",\n  \"work_mode\": \"\"\n}",
+"load_ms": 2.298525,
+"prompt_ms": 106.835,
+"prompt_tokens": 411,
+"provider_latency_ms": 2866.493352
+},
+"d29396c3d5430c39be43426cfffb6d63557bc4cad1096a1ec2cad7b11ebf7d95": {
+"completion_tokens": 125,
+"content": "{\"issues\": [{\"kind\": \"missing_skill\", \"line\": \"L4\", \"value\": \"SQL\"}, {\"kind\": \"missing_skill\", \"line\": \"L5\", \"value\": \"Power BI\"}, {\"kind\": \"not_a_skill\", \"line\": \"L6\", \"value\": \"Former\"}, {\"kind\": \"missing_mission\", \"line\": \"L3\", \"value\": \"Les données viennent de trois boutiques et du site web\"}, {\"kind\": \"wrong_title\", \"line\": \"L4\", \"value\": \"Tableau de bord des ventes\"}]}",
+"load_ms": 1.796785,
+"prompt_ms": 97.152,
+"prompt_tokens": 475,
+"provider_latency_ms": 3264.241473
+},
+"db3024fcc658ee209fe8fc9e319cdec8be513304e87bcee7b9d43dc2d6a6bf29": {
+"completion_tokens": 77,
+"content": "{\n  \"company\": \"Datanova\",\n  \"contract_type\": \"Stage\",\n  \"duration\": null,\n  \"education\": \"Bac+5 en informatique\",\n  \"experience\": \"débutant accepté\",\n  \"location\": \"France\",\n  \"title\": \"Assistant de recherche documentaire\",\n  \"work_mode\": \"sur site\"\n}",
+"load_ms": 2.061771,
+"prompt_ms": 198.867,
+"prompt_tokens": 428,
+"provider_latency_ms": 4162.298171
+},
+"dd4ed95fa3459b1d759231be5f68851f22c88be837862d6b6c1c9ea0fe480f2e": {
+"completion_tokens": 111,
+"content": "{\n  \"items\": [\n    {\n      \"category\": \"technical\",\n      \"name\": \"Flutter\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"technical\",\n      \"name\": \"Node.js\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"technical\",\n      \"name\": \"API\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"technical\",\n      \"name\": \"test\",\n      \"strength\": \"mandatory\"\n    }\n  ]\n}",
+"load_ms": 1.331911,
+"prompt_ms": 98.682,
+"prompt_tokens": 426,
+"provider_latency_ms": 5443.789628
+},
+"e6a170a65b52778891fec826b7c03a87b159d6a1135ff978570185286c1f68f0": {
+"completion_tokens": 54,
+"content": "{\n  \"items\": [\n    {\"category\": \"technical\", \"name\": \"Python\", \"strength\": \"mandatory\"},\n    {\"category\": \"technical\", \"name\": \"Traitement automatique du langage\", \"strength\": \"mandatory\"}\n  ]\n}",
+"load_ms": 2.356079,
+"prompt_ms": 100.524,
+"prompt_tokens": 402,
+"provider_latency_ms": 1587.340454
+}
+}

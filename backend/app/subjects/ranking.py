@@ -23,7 +23,13 @@ MAX_DOMAINS = 3
 MAX_TECHNOLOGIES = 10
 # French phrases that contain a tool's name without naming the tool (measured 2026-12-17 on
 # a synthetic catalogue: 'Tableau de bord' was read as the BI tool Tableau).
-NOT_THE_TOOL = {"Tableau": re.compile(r"\btableaux? de bord\b")}
+NOT_THE_TOOL = {
+    "Tableau": re.compile(r"\btableaux? de bord\b"),
+    # 'en vue de', 'point de vue', 'une vue d'ensemble': the French word, not Vue.js
+    "Vue.js": re.compile(
+        r"\b(?:en|point de|une|la|les|de|sa|cette|a) vues?\b(?!\.?js)|\bvues? d.ensemble\b"
+    ),
+}
 
 
 def known_terms(text: str) -> list[str]:

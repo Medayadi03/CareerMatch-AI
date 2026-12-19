@@ -185,8 +185,8 @@ def fix_ocr_text(
 
     def fix_token(match: re.Match[str]) -> str:
         token = match.group()
-        if token.casefold() in lexicon:
-            return token
+        if token.casefold() in lexicon or not any(c.isalpha() for c in token):
+            return token  # a number ("Sujet 53") is never a misread name ("S3")
         for wrong, right in CONFUSIONS:
             start = token.find(wrong)
             while start != -1:

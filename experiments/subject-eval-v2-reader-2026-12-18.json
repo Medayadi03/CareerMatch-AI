@@ -1,0 +1,243 @@
+{
+  "corpus": "subject-eval-v2",
+  "offer_count": 6,
+  "model": "qwen3:4b-instruct",
+  "section_roles": true,
+  "document_reader": true,
+  "python": "3.12.12",
+  "summary": {
+    "mandatory": {
+      "tp": 12,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "optional": {
+      "tp": 6,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "mentioned": {
+      "tp": 13,
+      "fp": 0,
+      "fn": 2,
+      "precision": 1.0,
+      "recall": 0.8667,
+      "f1": 0.9286
+    },
+    "any": {
+      "tp": 31,
+      "fp": 0,
+      "fn": 2,
+      "precision": 1.0,
+      "recall": 0.9394,
+      "f1": 0.9688
+    },
+    "header": {
+      "tp": 6,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "constraints": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "deliverables": {
+      "tp": 7,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "missions": {
+      "tp": 16,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "years_accuracy": 1.0,
+    "trap_rate": 0.0,
+    "traps_extracted": 0,
+    "traps_total": 28,
+    "education_presence_accuracy": 1.0,
+    "wall_ms_mean": 17634.4,
+    "prompt_tokens_mean": 2064.7,
+    "completion_tokens_mean": 402.0
+  },
+  "per_offer": [
+    {
+      "id": "sw01-tu-vas-faire",
+      "status": "completed",
+      "wall_ms": 33997.818,
+      "llm_calls": 6,
+      "section_roles": {
+        "Le défi": "context",
+        "Ce que tu vas faire": "missions",
+        "Ton bagage": "required_skills",
+        "Ce qui fera la différence": "preferred_skills",
+        "Boîte à outils": "stack",
+        "Ton tuteur": "practical"
+      },
+      "prompt_tokens": 2434,
+      "completion_tokens": 533,
+      "rejected_values": 6,
+      "lexicon_additions": 0,
+      "f1": {
+        "mandatory": 1.0,
+        "optional": 1.0,
+        "mentioned": 1.0,
+        "any": 1.0
+      },
+      "errors": {}
+    },
+    {
+      "id": "sw02-capitales",
+      "status": "completed",
+      "wall_ms": 13191.978,
+      "llm_calls": 5,
+      "section_roles": {
+        "POURQUOI CE PROJET": "context",
+        "VOTRE QUOTIDIEN": "missions",
+        "PROFIL IDÉAL": "required_skills",
+        "CE QUE VOUS REMETTREZ": "deliverables"
+      },
+      "prompt_tokens": 1997,
+      "completion_tokens": 333,
+      "rejected_values": 4,
+      "lexicon_additions": 0,
+      "f1": {
+        "mandatory": 1.0,
+        "optional": 1.0,
+        "mentioned": 1.0,
+        "any": 1.0
+      },
+      "errors": {}
+    },
+    {
+      "id": "sw03-inline-unseen",
+      "status": "completed",
+      "wall_ms": 10739.099,
+      "llm_calls": 5,
+      "section_roles": {
+        "Enjeu": "context",
+        "Votre feuille de route": "missions",
+        "Bagage attendu": "required_skills",
+        "Petit plus": "preferred_skills",
+        "Attendus en fin de stage": "deliverables"
+      },
+      "prompt_tokens": 2002,
+      "completion_tokens": 431,
+      "rejected_values": 8,
+      "lexicon_additions": 0,
+      "f1": {
+        "mandatory": 1.0,
+        "optional": 1.0,
+        "mentioned": 1.0,
+        "any": 1.0
+      },
+      "errors": {}
+    },
+    {
+      "id": "sw04-english-unseen",
+      "status": "completed",
+      "wall_ms": 16951.046,
+      "llm_calls": 5,
+      "section_roles": {
+        "The challenge": "context",
+        "What you will build": "missions",
+        "What we expect from you": "required_skills",
+        "Good to have": "preferred_skills",
+        "What you will hand over": "deliverables"
+      },
+      "prompt_tokens": 1955,
+      "completion_tokens": 317,
+      "rejected_values": 3,
+      "lexicon_additions": 0,
+      "f1": {
+        "mandatory": 1.0,
+        "optional": 1.0,
+        "mentioned": 0.8571428571428571,
+        "any": 0.923076923076923
+      },
+      "errors": {
+        "mentioned": {
+          "missed": [
+            "OCR"
+          ],
+          "extra": []
+        }
+      }
+    },
+    {
+      "id": "sw05-cyber-unseen",
+      "status": "completed",
+      "wall_ms": 20096.846,
+      "llm_calls": 5,
+      "section_roles": {
+        "La situation": "context",
+        "Vos réalisations": "missions",
+        "Votre socle": "required_skills",
+        "Appréciable": "preferred_skills",
+        "Infos utiles": "practical"
+      },
+      "prompt_tokens": 2021,
+      "completion_tokens": 388,
+      "rejected_values": 7,
+      "lexicon_additions": 0,
+      "f1": {
+        "mandatory": 1.0,
+        "optional": 1.0,
+        "mentioned": 1.0,
+        "any": 1.0
+      },
+      "errors": {}
+    },
+    {
+      "id": "sw06-mixed-unseen",
+      "status": "completed",
+      "wall_ms": 10829.338,
+      "llm_calls": 5,
+      "section_roles": {
+        "Idée générale": "context",
+        "Étapes clés": "missions",
+        "Prérequis techniques": "required_skills",
+        "Serait apprécié": "preferred_skills",
+        "Ton équipe": "company",
+        "Résultat final": "deliverables"
+      },
+      "prompt_tokens": 1979,
+      "completion_tokens": 410,
+      "rejected_values": 7,
+      "lexicon_additions": 0,
+      "f1": {
+        "mandatory": 1.0,
+        "optional": 1.0,
+        "mentioned": 0.8,
+        "any": 0.9090909090909091
+      },
+      "errors": {
+        "mentioned": {
+          "missed": [
+            "RAG"
+          ],
+          "extra": []
+        }
+      }
+    }
+  ]
+}

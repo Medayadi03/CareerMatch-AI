@@ -1,5 +1,91 @@
 # État réel — mise à jour du 10 décembre 2026
 
+## Fiche du sujet classée, recherche par société gardée, logo — 18 décembre 2026 (non commité)
+
+Voir ADR-059. Implémenté : `app/offers/sheet.py` (missions, technologies, profil, livrables,
+conditions, vérifiés par règles) dans chaque verdict ; recherche par société tenue par
+l'application et gardée avec le compte (`/api/v1/me/last-company`) ; logo de la société lu
+une fois. 527 tests, porte d'évaluation inchangée. Non vérifié dans le navigateur.
+
+## Lecture des vrais catalogues et alternatives « A ou B » — 18 décembre 2026 (non commité)
+
+Voir ADR-058. Implémenté : lecteur de modèle de fiche répété (`app/subjects/template.py`),
+sujet unique en rubriques numérotées, vocabulaire des fiches réelles, contacts jamais
+exigés, groupes d'alternatives comptés une fois dans le matching, jonction des lignes plus
+larges qu'une colonne. Mesuré : 4 vrais catalogues lus correctement en local (avant : 0/4),
+porte d'évaluation inchangée, 525 tests. Non vérifié en direct : Docker Desktop était en
+panne (erreur 500 du moteur) au moment des derniers changements.
+
+## Porte d'évaluation en CI et agent d'évaluation qui apprend — 18 décembre 2026 (non commité)
+
+Voir ADR-057. Implémenté : réponses du modèle enregistrées puis rejouées
+(`app/llm/replay.py`), porte `scripts/eval_gate.py` (job CI `eval-gate`, 5 jeux, 32 cas),
+agent d'apprentissage `scripts/eval_learn.py` (propositions, jamais appliquées seules),
+règles apprises `app/offers/learned_terms.json` (vide), ajout de cas `scripts/eval_add_case.py`.
+Rejeu sans modèle : mêmes chiffres qu'avec le modèle, 16 s. Une mauvaise règle injectée fait
+échouer la porte. Non vérifié : exécution sur GitHub Actions (rien n'est poussé).
+
+## Recherche par société — 18 décembre 2026 (non commité)
+
+Voir ADR-056. Onglet « Par société » de « Trouver des offres », `POST /api/v1/search/company` :
+offres pfebooks.com de la société, analyse des meilleures (catalogue réutilisé), sujets
+pertinents et autres sujets avec domaines. 5 tests ; pas encore vérifié dans le navigateur
+contre le vrai site.
+
+## Agent vérificateur et discussion — 18 décembre 2026 (non commité)
+
+Voir ADR-055. Implémenté : `app/offers/review.py`, dernière étape de toute extraction d'offre.
+Mesure (version corrigée) : aucun jeu en baisse, missions 0,882 → 0,914 sur subject-eval-v1.
+
+## Lecteur de document commun en 4 étapes — 18 décembre 2026 (non commité)
+
+Voir ADR-054. Implémenté : `app/documents/reading.py` (page : en-têtes/pieds écartés ;
+ligne : rôle ; lignes : phrases et puces coupées recollées ; pages : coupure de page
+recollée), branché dans toute extraction d'offre et dans le lecteur de catalogues ; titre
+d'un PDF repris de sa première ligne en grand si besoin. Tests : 8 (`test_document_reading.py`) ;
+501 au total. Mesuré sur `offer-pdf-eval-v1` (4 PDF fictifs) : missions 0,73 → 1,0,
+livrables 0,75 → 1,0 ; jeux texte inchangés. Non mesuré : vrais PDF, deux colonnes.
+
+## spaCy dans l'extraction des offres, version d'extraction, PDF déjà lu — 18 décembre 2026 (non commité)
+
+Voir ADR-053. Implémenté : `fr_core_news_sm` + EntityRuler SKILL pour les offres et les
+fiches (tâches à l'infinitif, noms d'outils contre verbes et noms communs, titre pris pour
+l'entreprise) ; extraction versionnée, une extraction périmée est refaite une fois ; même PDF
+redéposé rendu sans relecture. Tests : 5 spaCy, 2 sujets ; 493 au total. Mesuré : aucune
+régression, en-têtes améliorés. Non mesuré en direct : temps du redépôt (couvert par tests).
+
+## Agent de rôles de sections et fiches de sujets — 18 décembre 2026 (non commité)
+
+Voir ADR-052. Implémenté, pour toute extraction d'offre (CV × Offre texte/PDF/capture,
+Trouver des offres, sujets d'un catalogue) : vocabulaire des fiches de sujets, type de
+section « technologies du projet », libellés en ligne, verbes des missions écartés des
+compétences, agent local de rôles pour les intitulés inconnus (réponse vérifiée, affichée).
+Tests : 6 nouveaux (`tests/test_offer_roles.py`) ; 486 au total. Jeux synthétiques
+`subject-eval-v1` et `subject-eval-v2` ; résultats dans `experiments/*-2026-12-18.json`.
+Testé en direct sur la route CV × Offre (7,4 s). Non mesuré : vraies offres, captures.
+
+## Lecture par pages, domaines et agent de structure — 17 décembre 2026 (non commité)
+
+Voir ADR-051. Implémenté : en-têtes et pieds de page écartés ; découpage par pages (titre
+sur une page, présentation sur la suivante), par rubriques répétées ou par taille ; domaines
+du document ; structure affichée avec extraits recopiés ; présentation recopiée et pages de
+chaque sujet ; agent local de structure en repli, réponse vérifiée ; un sujet montré une
+seule fois (mentions du sommaire ou de l'accueil repliées, suites réunies, homonymes gardés
+séparés, sommaire utilisé comme plan). Tests : 31 pour les sujets ; 480 au total. Mesuré sur
+7 catalogues synthétiques (tous exacts après les corrections trouvées en mesurant) ; agent
+0,6 à 1,1 s par appel. Non mesuré : vrais catalogues.
+
+## OCR des catalogues scannés et 120 pages — 17 décembre 2026 (non commité)
+
+Voir ADR-050. Implémenté : pages sans texte lues par Tesseract local (processus isolé,
+4 pages en parallèle), réinjectées dans le plan et le découpage ; limite portée à 120 pages et
+50 Mo pour cette entrée seulement ; note OCR dans l'interface (confiance, pages non lues,
+corrections). Corrigé : un nombre n'est plus « corrigé » en nom d'outil (« 53 » → « S3 »),
+aussi pour les captures d'offres. Tests : 4 de plus pour les sujets (lignes OCR, page scannée
+découpée en sujets, niveaux de titres, limites par route) et 1 pour l'OCR. Mesuré en direct
+sur des scans synthétiques : 3 pages en 4,2 s, 120 pages en 29,3 s, confiance 93 %,
+121 pages refusées. Non mesuré : vrais scans (inclinaison, bruit, colonnes).
+
 ## Documents de sujets PDF — 17 décembre 2026
 
 Voir ADR-049 et docs/SUBJECT_DOCUMENTS.md. Implémenté : onglet « Catalogue / sujets (PDF) »
@@ -10,8 +96,8 @@ découpage par libellés, par taille, sujet unique, document sans sujet, analyse
 suppression, isolation entre comptes, candidature, « tableau de bord »). Vérifié en direct
 (catalogue synthétique de 4 sujets) : lecture 2-3 s, pourcentage 3-15 s la première fois puis
 moins de 0,1 s. Non vérifié dans le navigateur : la section de la page de recherche (pour ne
-pas lancer de recherche sur le GPU partagé). Limites : règles de mise en page, pas d'OCR,
-un seul catalogue de test.
+pas lancer de recherche sur le GPU partagé). Limites : règles de mise en page, un seul
+catalogue de test (OCR ajouté ensuite : section ci-dessus).
 
 ## Collecte complète, catalogue et ingestion — 12 décembre 2026
 

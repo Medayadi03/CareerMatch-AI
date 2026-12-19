@@ -1,0 +1,5 @@
+{
+ "about": "Règles apprises par l'agent d'évaluation (scripts/eval_learn.py) sur les jeux de développement, appliquées après relecture humaine (ADR-057). Fichier versionné : chaque ajout est visible dans le diff de la PR.",
+ "skills": [],
+ "not_skills": []
+}

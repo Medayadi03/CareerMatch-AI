@@ -1,0 +1,385 @@
+{
+  "corpus": "subject-eval-v1",
+  "offer_count": 8,
+  "model": "qwen3:4b-instruct",
+  "python": "3.12.12",
+  "summary": {
+    "mandatory": {
+      "tp": 13,
+      "fp": 12,
+      "fn": 1,
+      "precision": 0.52,
+      "recall": 0.9286,
+      "f1": 0.6667
+    },
+    "optional": {
+      "tp": 5,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "mentioned": {
+      "tp": 5,
+      "fp": 0,
+      "fn": 18,
+      "precision": 1.0,
+      "recall": 0.2174,
+      "f1": 0.3571
+    },
+    "any": {
+      "tp": 33,
+      "fp": 2,
+      "fn": 9,
+      "precision": 0.9429,
+      "recall": 0.7857,
+      "f1": 0.8571
+    },
+    "header": {
+      "tp": 8,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "constraints": {
+      "tp": 1,
+      "fp": 1,
+      "fn": 1,
+      "precision": 0.5,
+      "recall": 0.5,
+      "f1": 0.5
+    },
+    "deliverables": {
+      "tp": 6,
+      "fp": 1,
+      "fn": 1,
+      "precision": 0.8571,
+      "recall": 0.8571,
+      "f1": 0.8571
+    },
+    "missions": {
+      "tp": 2,
+      "fp": 0,
+      "fn": 15,
+      "precision": 1.0,
+      "recall": 0.1176,
+      "f1": 0.2105
+    },
+    "years_accuracy": 1.0,
+    "trap_rate": 0.0,
+    "traps_extracted": 0,
+    "traps_total": 43,
+    "education_presence_accuracy": 1.0,
+    "wall_ms_mean": 4804.8,
+    "prompt_tokens_mean": 1144.2,
+    "completion_tokens_mean": 198.9
+  },
+  "per_offer": [
+    {
+      "id": "sv01-contexte-travail-env",
+      "status": "completed",
+      "wall_ms": 11836.488,
+      "llm_calls": 4,
+      "prompt_tokens": 1611,
+      "completion_tokens": 244,
+      "rejected_values": 2,
+      "lexicon_additions": 0,
+      "f1": {
+        "mandatory": 0.5714285714285715,
+        "optional": 1.0,
+        "mentioned": 0.0,
+        "any": 0.923076923076923
+      },
+      "errors": {
+        "mandatory": {
+          "missed": [],
+          "extra": [
+            "LangChain",
+            "FastAPI",
+            "Docker"
+          ]
+        },
+        "mentioned": {
+          "missed": [
+            "LangChain",
+            "FastAPI",
+            "Docker",
+            "RAG"
+          ],
+          "extra": []
+        },
+        "deliverables": {
+          "missed": [],
+          "extra": [
+            "Encadrant : Responsable R&D"
+          ]
+        },
+        "missions": {
+          "missed": [
+            "Collecter et nettoyer les documents internes",
+            "Construire un chatbot RAG",
+            "Exposer le service avec une API FastAPI"
+          ]
+        }
+      }
+    },
+    {
+      "id": "sv02-description-inline",
+      "status": "completed",
+      "wall_ms": 4059.745,
+      "llm_calls": 2,
+      "prompt_tokens": 974,
+      "completion_tokens": 207,
+      "rejected_values": 4,
+      "lexicon_additions": 0,
+      "f1": {
+        "mandatory": 0.6666666666666666,
+        "optional": 1.0,
+        "mentioned": 0.0,
+        "any": 1.0
+      },
+      "errors": {
+        "mandatory": {
+          "missed": [],
+          "extra": [
+            "Power BI",
+            "SQL"
+          ]
+        },
+        "mentioned": {
+          "missed": [
+            "Power BI",
+            "SQL Server"
+          ],
+          "extra": []
+        },
+        "missions": {
+          "missed": [
+            "Construire un tableau de bord des effectifs et des absences"
+          ]
+        }
+      }
+    },
+    {
+      "id": "sv03-prose-only",
+      "status": "completed",
+      "wall_ms": 3589.089,
+      "llm_calls": 2,
+      "prompt_tokens": 958,
+      "completion_tokens": 186,
+      "rejected_values": 3,
+      "lexicon_additions": 1,
+      "f1": {
+        "mandatory": 1.0,
+        "optional": 1.0,
+        "mentioned": 1.0,
+        "any": 1.0
+      },
+      "errors": {
+        "missions": {
+          "missed": [
+            "entraînera un modèle de vision par ordinateur"
+          ]
+        }
+      }
+    },
+    {
+      "id": "sv04-mots-cles",
+      "status": "completed",
+      "wall_ms": 4034.014,
+      "llm_calls": 2,
+      "prompt_tokens": 1082,
+      "completion_tokens": 207,
+      "rejected_values": 7,
+      "lexicon_additions": 1,
+      "f1": {
+        "mandatory": 0.5714285714285715,
+        "optional": 1.0,
+        "mentioned": 0.33333333333333337,
+        "any": 0.923076923076923
+      },
+      "errors": {
+        "mandatory": {
+          "missed": [],
+          "extra": [
+            "Docker",
+            "Kubernetes",
+            "CI/CD"
+          ]
+        },
+        "mentioned": {
+          "missed": [
+            "Docker",
+            "Kubernetes",
+            "CI/CD",
+            "DevOps"
+          ],
+          "extra": []
+        },
+        "missions": {
+          "missed": [
+            "Conteneuriser les services existants avec Docker",
+            "Déployer les conteneurs sur un cluster Kubernetes",
+            "Mettre en place une chaîne CI/CD"
+          ]
+        }
+      }
+    },
+    {
+      "id": "sv05-english-sheet",
+      "status": "completed",
+      "wall_ms": 3385.366,
+      "llm_calls": 3,
+      "prompt_tokens": 1243,
+      "completion_tokens": 165,
+      "rejected_values": 5,
+      "lexicon_additions": 0,
+      "f1": {
+        "mandatory": 1.0,
+        "optional": 1.0,
+        "mentioned": 0.0,
+        "any": 0.6666666666666666
+      },
+      "errors": {
+        "mentioned": {
+          "missed": [
+            "React",
+            "Node.js",
+            "PostgreSQL"
+          ],
+          "extra": []
+        },
+        "missions": {
+          "missed": [
+            "Build a React front end",
+            "Develop a Node.js API connected to PostgreSQL"
+          ]
+        }
+      }
+    },
+    {
+      "id": "sv06-objectifs-resultats",
+      "status": "completed",
+      "wall_ms": 3077.913,
+      "llm_calls": 2,
+      "prompt_tokens": 952,
+      "completion_tokens": 154,
+      "rejected_values": 7,
+      "lexicon_additions": 0,
+      "f1": {
+        "mandatory": 0.8,
+        "optional": 1.0,
+        "mentioned": 0.0,
+        "any": 0.5
+      },
+      "errors": {
+        "mandatory": {
+          "missed": [],
+          "extra": [
+            "data science"
+          ]
+        },
+        "mentioned": {
+          "missed": [
+            "scikit-learn",
+            "Transformers",
+            "Streamlit"
+          ],
+          "extra": []
+        },
+        "missions": {
+          "missed": [
+            "Constituer un jeu de données annoté",
+            "Comparer un modèle classique",
+            "Présenter les résultats dans un tableau de bord Streamlit"
+          ]
+        }
+      }
+    },
+    {
+      "id": "sv07-mobile-encadrement",
+      "status": "completed",
+      "wall_ms": 3854.958,
+      "llm_calls": 2,
+      "prompt_tokens": 1003,
+      "completion_tokens": 195,
+      "rejected_values": 5,
+      "lexicon_additions": 0,
+      "f1": {
+        "mandatory": 0.0,
+        "optional": 1.0,
+        "mentioned": 0.0,
+        "any": 1.0
+      },
+      "errors": {
+        "mandatory": {
+          "missed": [],
+          "extra": [
+            "Flutter",
+            "Firebase"
+          ]
+        },
+        "mentioned": {
+          "missed": [
+            "Flutter",
+            "Firebase"
+          ],
+          "extra": []
+        },
+        "constraints": {
+          "missed": [],
+          "extra": [
+            "Consulter les salles disponibles"
+          ]
+        },
+        "missions": {
+          "missed": [
+            "Consulter les salles disponibles",
+            "Réserver une salle et recevoir une notification"
+          ]
+        }
+      }
+    },
+    {
+      "id": "sv08-cybersec-constraints",
+      "status": "completed",
+      "wall_ms": 4600.834,
+      "llm_calls": 3,
+      "prompt_tokens": 1331,
+      "completion_tokens": 233,
+      "rejected_values": 7,
+      "lexicon_additions": 0,
+      "f1": {
+        "mandatory": 0.6666666666666666,
+        "optional": 1.0,
+        "mentioned": 1.0,
+        "any": 0.75
+      },
+      "errors": {
+        "mandatory": {
+          "missed": [
+            "OWASP"
+          ],
+          "extra": [
+            "Cybersécurité"
+          ]
+        },
+        "constraints": {
+          "missed": [
+            "disponible à partir de février 2027"
+          ],
+          "extra": []
+        },
+        "deliverables": {
+          "missed": [
+            "rapport de vulnérabilités"
+          ],
+          "extra": []
+        }
+      }
+    }
+  ]
+}

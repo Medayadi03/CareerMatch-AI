@@ -1,4 +1,5 @@
 import logging
+import threading
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -34,6 +35,7 @@ from app.extraction.store import AnalysisStore, PersistentStore
 from app.llm.routing import router_from_settings
 from app.matching.skill_judge import SkillJudge, load_weights
 from app.matching.taxonomy import is_known_name
+from app.offers import nlp as offer_nlp
 from app.offers.models import OfferExtraction
 from app.persistence.cv_repository import PostgresCvRepository
 from app.search.agent import prepare_offer
@@ -54,6 +56,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     async def lifespan(application: FastAPI) -> AsyncIterator[None]:
         configure_logging(settings.log_level)
         logger = logging.getLogger("careermatch")
+        if settings.offer_nlp_model and settings.offer_nlp_warm_up:
+            # spaCy loads in the background: the first offer does not pay the 7-9 s.
+            threading.Thread(target=offer_nlp.warm_up, name="offer-nlp", daemon=True).start()
         application.state.ready = True
         logger.info("application_started")
         worker = application.state.ingestion
@@ -67,6 +72,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             application.state.ready = False
             logger.info("application_stopped")
 
+    offer_nlp.configure(settings.offer_nlp_model)
     application = FastAPI(title="CareerMatch AI", version="0.1.0", lifespan=lifespan)
     application.state.ready = False
     application.state.settings = settings
@@ -110,7 +116,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         state = application.state
 
         def prepare(offer: SourceOffer) -> tuple[OfferExtraction | None, str | None]:
-            extraction = prepare_offer(offer.text, state.llm, state.skill_judge, 1)
+            extraction = prepare_offer(
+                offer.text,
+                state.llm,
+                state.skill_judge,
+                1,
+                roles=settings.offer_role_agent,
+                review=settings.offer_review_agent,
+            )
             if extraction.status == "unavailable":
                 return None, None
             logo = offer.logo if offer.source == "keejob" else state.pfebooks.logo(offer.url)
@@ -167,6 +180,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         max_bytes=settings.pdf_max_bytes + 65536,
         timeout=settings.upload_timeout_seconds,
         max_concurrent=settings.pdf_max_concurrent,
+        larger={"/api/v1/subjects/documents": settings.subject_pdf_max_bytes + 65536},
     )
     application.add_middleware(
         CORSMiddleware,

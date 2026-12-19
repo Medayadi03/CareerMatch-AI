@@ -14,7 +14,6 @@ already catalogued, and the LLM only for the new ones.
 """
 
 import hashlib
-import json
 import logging
 from collections.abc import Sequence
 from dataclasses import dataclass
@@ -24,7 +23,7 @@ from typing import Protocol
 
 import psycopg
 
-from app.offers.models import OfferExtraction, OfferProfile
+from app.offers.models import OfferExtraction
 from app.search.models import SourceOffer
 
 log = logging.getLogger("careermatch.catalog")
@@ -290,12 +289,9 @@ class PostgresCatalog:
 
 
 def catalog_version(model: str) -> str:
-    """Extraction method, prompt, offer schema and model: any change re-extracts."""
-    from app.offers.prompts import PROMPT_VERSION
+    """Extraction method, prompts, rules, role agent, spaCy reading, schema and model: any
+    change re-extracts (app/offers/version.py)."""
+    from app.offers.nlp import shared
+    from app.offers.version import extraction_version
 
-    method = OfferExtraction.model_fields["method"].default
-    profile = OfferProfile.model_fields["schema_version"].default
-    schema = json.dumps(
-        {"m": method, "p": PROMPT_VERSION, "model": model, "s": profile}, sort_keys=True
-    )
-    return hashlib.sha256(schema.encode()).hexdigest()[:16]
+    return extraction_version(model, shared().model)

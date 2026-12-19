@@ -14,47 +14,50 @@ from app.llm.routing import CascadeRouter
 router = APIRouter(prefix="/api/v1/documents", tags=["documents"])
 
 
-async def parse_upload(
-    request: Request,
-    file: StarletteUploadFile,
-    mode: Literal["rules", "hybrid"],
-    max_pages: int | None = None,
-) -> ResumeAnalysis:
-    """Bounded upload, then parsing in the isolated worker (shared by every PDF route).
-    `max_pages`: a longer ceiling for a route that reads catalogues (subject documents)."""
-    settings: Settings = request.app.state.settings
+async def read_pdf(file: StarletteUploadFile, max_bytes: int) -> bytes:
+    """The uploaded PDF, bounded (the type is checked again from its signature when parsed)."""
     try:
         if file.content_type not in {"application/pdf", "application/octet-stream"}:
             raise HTTPException(
                 415,
                 detail={"code": "unsupported_media_type", "message": "Un fichier PDF est requis."},
             )
-        content = await file.read(settings.pdf_max_bytes + 1)
+        content = await file.read(max_bytes + 1)
     finally:
         await file.close()
-    if len(content) > settings.pdf_max_bytes:
+    if len(content) > max_bytes:
         raise HTTPException(
             413,
             detail={"code": "file_too_large", "message": "Le fichier dépasse la taille autorisée."},
         )
-    limits = ParsingLimits(
-        max_bytes=settings.pdf_max_bytes,
-        max_pages=max_pages or settings.pdf_max_pages,
-        max_characters=settings.pdf_max_characters,
-    )
+    return content
+
+
+async def parse_content(
+    content: bytes, limits: ParsingLimits, timeout: float, mode: Literal["rules", "hybrid"]
+) -> ResumeAnalysis:
+    """Parsing in the isolated worker."""
     try:
-        result = await run_in_threadpool(
-            analyze_isolated,
-            content,
-            limits,
-            settings.hybrid_timeout_seconds if mode == "hybrid" else settings.pdf_timeout_seconds,
-            mode,
-        )
+        return await run_in_threadpool(analyze_isolated, content, limits, timeout, mode)
     except DocumentServiceError as error:
         raise HTTPException(
             error.status, detail={"code": error.code, "message": str(error)}
         ) from None
-    return result
+
+
+async def parse_upload(
+    request: Request, file: StarletteUploadFile, mode: Literal["rules", "hybrid"]
+) -> ResumeAnalysis:
+    """Bounded upload, then parsing in the isolated worker (CV and offer PDF routes)."""
+    settings: Settings = request.app.state.settings
+    content = await read_pdf(file, settings.pdf_max_bytes)
+    limits = ParsingLimits(
+        max_bytes=settings.pdf_max_bytes,
+        max_pages=settings.pdf_max_pages,
+        max_characters=settings.pdf_max_characters,
+    )
+    timeout = settings.hybrid_timeout_seconds if mode == "hybrid" else settings.pdf_timeout_seconds
+    return await parse_content(content, limits, timeout, mode)
 
 
 @router.post(

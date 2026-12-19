@@ -1,0 +1,338 @@
+{
+"04373217000bba02a228ad92ad6f94ac9513da9703d31b15dcfeabe9e6fa5d87": {
+"completion_tokens": 62,
+"content": "{\n  \"items\": [\n    {\n      \"category\": \"certification\",\n      \"name\": \"CEH\",\n      \"strength\": \"optional\"\n    },\n    {\n      \"category\": \"technical\",\n      \"name\": \"Python\",\n      \"strength\": \"optional\"\n    }\n  ]\n}",
+"load_ms": 1.114199,
+"prompt_ms": 95.591,
+"prompt_tokens": 401,
+"provider_latency_ms": 1456.433986
+},
+"0a3594fea63ed967774150fff4c7692070cc42c2eceaa717a19cfa411ce05b90": {
+"completion_tokens": 37,
+"content": "{\n  \"answers\": [\n    {\n      \"decision\": \"reject\",\n      \"id\": 1,\n      \"reason\": \"not_the_title\"\n    }\n  ]\n}",
+"load_ms": 3.378454,
+"prompt_ms": 284.825,
+"prompt_tokens": 215,
+"provider_latency_ms": 4346.829772
+},
+"0d2913d1d85c65b68f9e6c4b76ce8c9fb37393f64c9322188fef92dcfefc1d4b": {
+"completion_tokens": 39,
+"content": "{\n  \"items\": [\n    {\n      \"category\": \"domain\",\n      \"name\": \"analyse de données\",\n      \"strength\": \"mandatory\"\n    }\n  ]\n}",
+"load_ms": 1.543924,
+"prompt_ms": 126.675,
+"prompt_tokens": 398,
+"provider_latency_ms": 1147.897139
+},
+"0e453a7feb41021293e77827f3c7314e0e1aeef4ef896602b884cdaf948ea8ab": {
+"completion_tokens": 81,
+"content": "{\n  \"company\": \"Sentinel Maghreb\",\n  \"contract_type\": \"Stage\",\n  \"duration\": \"6 mois\",\n  \"education\": \"Bac+5 en sécurité informatique\",\n  \"experience\": null,\n  \"location\": \"Ariana\",\n  \"title\": \"Analyste Cybersécurité SOC\",\n  \"work_mode\": null\n}",
+"load_ms": 1.336959,
+"prompt_ms": 258.961,
+"prompt_tokens": 445,
+"provider_latency_ms": 5007.953264
+},
+"106b5b07737f732825c9cdb42c86220437307928ddfef4f70581f2b5b316e47c": {
+"completion_tokens": 37,
+"content": "{\n  \"answers\": [\n    {\n      \"decision\": \"reject\",\n      \"id\": 1,\n      \"reason\": \"not_the_title\"\n    }\n  ]\n}",
+"load_ms": 2.052619,
+"prompt_ms": 51.727,
+"prompt_tokens": 212,
+"provider_latency_ms": 1217.710227
+},
+"12829ce9960a6e0e9a8adaf31ba297a38ee05c2226f11b4df8912855e2c0d9da": {
+"completion_tokens": 72,
+"content": "{\n  \"company\": \"Groupe Médina Retail\",\n  \"contract_type\": \"CDI\",\n  \"duration\": null,\n  \"education\": null,\n  \"experience\": \"1 an minimum en analyse de données\",\n  \"location\": \"Sousse\",\n  \"title\": \"Data Analyst junior\",\n  \"work_mode\": null\n}",
+"load_ms": 2.382032,
+"prompt_ms": 266.875999,
+"prompt_tokens": 479,
+"provider_latency_ms": 6287.095907
+},
+"14f491d849b6b111de83e7887b7ea8e67cafea519a9a889527db9bb59f15012c": {
+"completion_tokens": 152,
+"content": "{\"issues\": [{\"kind\": \"missing_skill\", \"line\": \"L6\", \"value\": \"Python\"}, {\"kind\": \"missing_skill\", \"line\": \"L6\", \"value\": \"DAX\"}, {\"kind\": \"not_a_skill\", \"line\": \"L8\", \"value\": \"sens de l'analyse\"}, {\"kind\": \"not_a_skill\", \"line\": \"L8\", \"value\": \"autonomie\"}, {\"kind\": \"missing_mission\", \"line\": \"L3\", \"value\": \"Poste en CDI à pourvoir dès que possible\"}, {\"kind\": \"wrong_title\", \"line\": \"L1\", \"value\": \"Data Analyst junior – CDI\"}]}",
+"load_ms": 1.627992,
+"prompt_ms": 319.995,
+"prompt_tokens": 436,
+"provider_latency_ms": 8118.66985
+},
+"1e2bc7735dadd0013fe4d9a112d80c010e404d06fc00a42303d2592a3b6a042c": {
+"completion_tokens": 87,
+"content": "{\n  \"items\": [\n    {\n      \"category\": \"technical\",\n      \"name\": \"Spark\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"technical\",\n      \"name\": \"Snowflake\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"technical\",\n      \"name\": \"dbt\",\n      \"strength\": \"mandatory\"\n    }\n  ]\n}",
+"load_ms": 1.512598,
+"prompt_ms": 91.616,
+"prompt_tokens": 405,
+"provider_latency_ms": 2586.506991
+},
+"2434b9afb9986ff2e6050adf6e86ad99cf31a78ec6d955f408103f16a7ca4a0b": {
+"completion_tokens": 72,
+"content": "{\n  \"company\": \"Cloudmint\",\n  \"contract_type\": \"Internship\",\n  \"duration\": \"6 months\",\n  \"education\": \"Master's degree in Computer Science\",\n  \"experience\": null,\n  \"location\": \"EU time zones\",\n  \"title\": \"Backend Engineering Intern\",\n  \"work_mode\": \"remote\"\n}",
+"load_ms": 1.427793,
+"prompt_ms": 387.324,
+"prompt_tokens": 454,
+"provider_latency_ms": 7905.516636
+},
+"2df4c948ca123fca5196165a405b85a5ee4548e6716eea88135f8292c4a70269": {
+"completion_tokens": 117,
+"content": "{\n  \"items\": [\n    {\n      \"category\": \"technical\",\n      \"name\": \"PyTorch\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"technical\",\n      \"name\": \"OpenCV\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"technical\",\n      \"name\": \"Airflow\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"soft_skill\",\n      \"name\": \"Présenter\",\n      \"strength\": \"mandatory\"\n    }\n  ]\n}",
+"load_ms": 1.427366,
+"prompt_ms": 87.45,
+"prompt_tokens": 431,
+"provider_latency_ms": 2572.261144
+},
+"435eb99d5de103979f5bfaeb619f962a5c88a12ea27bcf19e4b3ce42249baf7a": {
+"completion_tokens": 140,
+"content": "{\n  \"items\": [\n    {\n      \"category\": \"technical\",\n      \"name\": \"machine learning\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"technical\",\n      \"name\": \"Python\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"technical\",\n      \"name\": \"scikit-learn\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"technical\",\n      \"name\": \"pandas\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"technical\",\n      \"name\": \"Statistics\",\n      \"strength\": \"mandatory\"\n    }\n  ]\n}",
+"load_ms": 1.28068,
+"prompt_ms": 104.267,
+"prompt_tokens": 416,
+"provider_latency_ms": 3341.28856
+},
+"494cddbe9e137dce549d2631d4d43bfab10268a95fb13a70663fb14110828a9f": {
+"completion_tokens": 170,
+"content": "{\n  \"items\": [\n    {\n      \"category\": \"technical\",\n      \"name\": \"React\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"technical\",\n      \"name\": \"TypeScript\",\n      \"strength\": \"optional\"\n    },\n    {\n      \"category\": \"technical\",\n      \"name\": \"HTML\",\n      \"strength\": \"unspecified\"\n    },\n    {\n      \"category\": \"technical\",\n      \"name\": \"CSS\",\n      \"strength\": \"unspecified\"\n    },\n    {\n      \"category\": \"technical\",\n      \"name\": \"Figma\",\n      \"strength\": \"optional\"\n    },\n    {\n      \"category\": \"soft_skill\",\n      \"name\": \"Travail en équipe\",\n      \"strength\": \"unspecified\"\n    }\n  ]\n}",
+"load_ms": 1.082789,
+"prompt_ms": 103.375,
+"prompt_tokens": 431,
+"provider_latency_ms": 4800.406011
+},
+"4a3b04e6fe6e91b41cf756a209e71ce52811026418c63e9183c9f0e845cae396": {
+"completion_tokens": 37,
+"content": "{\n  \"answers\": [\n    {\n      \"decision\": \"accept\",\n      \"id\": 1,\n      \"reason\": \"named_in_line\"\n    }\n  ]\n}",
+"load_ms": 1.199129,
+"prompt_ms": 308.022,
+"prompt_tokens": 267,
+"provider_latency_ms": 5934.435602
+},
+"5751302f9994c334238b3260b1449908066acba0106ba39e6ac7f26ba67c7d54": {
+"completion_tokens": 69,
+"content": "{\n  \"company\": \"Technova\",\n  \"contract_type\": \"Alternance\",\n  \"duration\": \"24 mois\",\n  \"education\": null,\n  \"experience\": null,\n  \"location\": \"Sfax\",\n  \"title\": \"Ingénieur DevOps\",\n  \"work_mode\": \"sur site\"\n}",
+"load_ms": 1.858158,
+"prompt_ms": 307.673,
+"prompt_tokens": 454,
+"provider_latency_ms": 5899.376722
+},
+"5d1fad2e75c3fb55fa9a24605a63f1351ce0266888d03763856aa4e2a58898c2": {
+"completion_tokens": 168,
+"content": "{\n  \"items\": [\n    {\n      \"category\": \"domain\",\n      \"name\": \"Master's degree in Computer Science\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"technical\",\n      \"name\": \"Java\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"technical\",\n      \"name\": \"Kotlin\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"technical\",\n      \"name\": \"SQL\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"language\",\n      \"name\": \"English\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"soft_skill\",\n      \"name\": \"communication skills\",\n      \"strength\": \"mandatory\"\n    }\n  ]\n}",
+"load_ms": 1.486979,
+"prompt_ms": 104.862,
+"prompt_tokens": 430,
+"provider_latency_ms": 3681.904562
+},
+"5da3fe8d5e946c8ba16cfed732f043dda2692caf79d01d529eb79042bdc85a81": {
+"completion_tokens": 63,
+"content": "{\n  \"items\": [\n    {\n      \"category\": \"technical\",\n      \"name\": \"Kafka\",\n      \"strength\": \"optional\"\n    },\n    {\n      \"category\": \"technical\",\n      \"name\": \"Terraform\",\n      \"strength\": \"optional\"\n    }\n  ]\n}",
+"load_ms": 1.967218,
+"prompt_ms": 99.844,
+"prompt_tokens": 395,
+"provider_latency_ms": 1732.152653
+},
+"627c003ad575b945c32d28969261cf42a321422ee99dc36fe48da4574b517c14": {
+"completion_tokens": 135,
+"content": "{\"issues\": [{\"kind\": \"missing_skill\", \"line\": \"L10\", \"value\": \"Python\"}, {\"kind\": \"not_a_skill\", \"line\": \"L3\", \"value\": \"6 mois\"}, {\"kind\": \"missing_mission\", \"line\": \"L4\", \"value\": \"Surveiller les alertes sur Splunk\"}, {\"kind\": \"missing_mission\", \"line\": \"L5\", \"value\": \"Analyser le trafic réseau avec Wireshark\"}, {\"kind\": \"wrong_title\", \"line\": \"L1\", \"value\": \"Analyste Cybersécurité SOC\"}]}",
+"load_ms": 1.843042,
+"prompt_ms": 87.942,
+"prompt_tokens": 453,
+"provider_latency_ms": 4010.952482
+},
+"74532e7405cf9ec95d5dc0c65002e38dc0ea7752b0df5cb8b579b169148c0e71": {
+"completion_tokens": 94,
+"content": "{\n  \"items\": [\n    {\n      \"category\": \"domain\",\n      \"name\": \"sécurité informatique\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"technical\",\n      \"name\": \"réseaux TCP/IP\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"technical\",\n      \"name\": \"Linux\",\n      \"strength\": \"mandatory\"\n    }\n  ]\n}",
+"load_ms": 1.668363,
+"prompt_ms": 98.703,
+"prompt_tokens": 417,
+"provider_latency_ms": 2362.154159
+},
+"78c48ab8d58462880a8c818ba10aaee49687064e6ef02f1804b6318b2b2d3856": {
+"completion_tokens": 136,
+"content": "{\"issues\": [{\"kind\": \"missing_skill\", \"line\": \"L4\", \"value\": \"React\"}, {\"kind\": \"missing_skill\", \"line\": \"L5\", \"value\": \"TypeScript\"}, {\"kind\": \"missing_skill\", \"line\": \"L6\", \"value\": \"HTML\"}, {\"kind\": \"missing_skill\", \"line\": \"L6\", \"value\": \"CSS\"}, {\"kind\": \"not_a_skill\", \"line\": \"L8\", \"value\": \"Travail en équipe\"}, {\"kind\": \"missing_mission\", \"line\": \"L3\", \"value\": \"Stage de 4 mois\"}]}",
+"load_ms": 1.576806,
+"prompt_ms": 70.865,
+"prompt_tokens": 380,
+"provider_latency_ms": 3307.681745
+},
+"8547422827151f6d18ea88c22a91bd42fd3d87b5341c23606f1a0c57aad2dfa4": {
+"completion_tokens": 112,
+"content": "{\n  \"items\": [\n    {\n      \"category\": \"technical\",\n      \"name\": \"Go\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"technical\",\n      \"name\": \"PostgreSQL\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"technical\",\n      \"name\": \"tests\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"technical\",\n      \"name\": \"code review\",\n      \"strength\": \"mandatory\"\n    }\n  ]\n}",
+"load_ms": 1.87578,
+"prompt_ms": 104.617,
+"prompt_tokens": 406,
+"provider_latency_ms": 2831.084624
+},
+"88852ff372c0575956ee358ffec01ceefa678fa5a8c4582638cf89e022e3d4a4": {
+"completion_tokens": 111,
+"content": "{\n  \"items\": [\n    {\n      \"category\": \"technical\",\n      \"name\": \"SQL\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"technical\",\n      \"name\": \"Python\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"technical\",\n      \"name\": \"Spark\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"technical\",\n      \"name\": \"data engineering\",\n      \"strength\": \"mandatory\"\n    }\n  ]\n}",
+"load_ms": 1.781077,
+"prompt_ms": 96.574,
+"prompt_tokens": 415,
+"provider_latency_ms": 2818.747643
+},
+"88e25f8cfb0532263905a042f14e1a4bbd5455bc817dc6a18ce0044b3576ba90": {
+"completion_tokens": 62,
+"content": "{\n  \"items\": [\n    {\n      \"category\": \"technical\",\n      \"name\": \"YOLO\",\n      \"strength\": \"optional\"\n    },\n    {\n      \"category\": \"technical\",\n      \"name\": \"Docker\",\n      \"strength\": \"optional\"\n    }\n  ]\n}",
+"load_ms": 1.301147,
+"prompt_ms": 92.971,
+"prompt_tokens": 402,
+"provider_latency_ms": 1336.307984
+},
+"8f9848dd3a27f355d29727e16a3e89921f88fc14473be83b7c786032c0bdb022": {
+"completion_tokens": 68,
+"content": "{\n  \"items\": [\n    {\"category\": \"technical\", \"name\": \"SQL\", \"strength\": \"mandatory\"},\n    {\"category\": \"technical\", \"name\": \"Power BI\", \"strength\": \"mandatory\"},\n    {\"category\": \"technical\", \"name\": \"Excel\", \"strength\": \"mandatory\"}\n  ]\n}",
+"load_ms": 2.051023,
+"prompt_ms": 116.154,
+"prompt_tokens": 401,
+"provider_latency_ms": 2600.619006
+},
+"998fcd144c9e5921204be558bfadc03100b37499002b78950defc1009a65ff6c": {
+"completion_tokens": 155,
+"content": "{\n  \"items\": [\n    {\"category\": \"technical\", \"name\": \"Python\", \"strength\": \"mandatory\"},\n    {\"category\": \"technical\", \"name\": \"Deep Learning\", \"strength\": \"mandatory\"},\n    {\"category\": \"technical\", \"name\": \"Computer Vision\", \"strength\": \"mandatory\"},\n    {\"category\": \"language\", \"name\": \"français\", \"strength\": \"mandatory\"},\n    {\"category\": \"language\", \"name\": \"anglais\", \"strength\": \"mandatory\"},\n    {\"category\": \"soft_skill\", \"name\": \"rigueur\", \"strength\": \"mandatory\"},\n    {\"category\": \"soft_skill\", \"name\": \"curiosité\", \"strength\": \"mandatory\"}\n  ]\n}",
+"load_ms": 1.749271,
+"prompt_ms": 88.664,
+"prompt_tokens": 456,
+"provider_latency_ms": 4756.115854
+},
+"a0b3cb6ce57812d7ff9f0d65d32141d2b1374999ab442f94acfee97b156e6c3d": {
+"completion_tokens": 46,
+"content": "{\"issues\": [{\"kind\": \"missing_skill\", \"line\": \"L8\", \"value\": \"AWS\"}, {\"kind\": \"missing_skill\", \"line\": \"L7\", \"value\": \"MLflow\"}]}",
+"load_ms": 2.42995,
+"prompt_ms": 83.624,
+"prompt_tokens": 414,
+"provider_latency_ms": 1224.480381
+},
+"a10c0b3511bbac42aafa7b7942c139781bfc2b64eace83f16626454cfa67adca": {
+"completion_tokens": 106,
+"content": "{\"issues\": [{\"kind\": \"missing_skill\", \"line\": \"L2\", \"value\": \"anglais\"}, {\"kind\": \"not_a_skill\", \"line\": \"L2\", \"value\": \"anglais\"}, {\"kind\": \"missing_mission\", \"line\": \"L2\", \"value\": \"Vous maîtrisez Linux et Git, et vous avez déjà utilisé Jenkins ou GitLab CI. La connaissance de Terraform est un plus. Anglais techniq\"}]}",
+"load_ms": 3.277506,
+"prompt_ms": 64.346999,
+"prompt_tokens": 365,
+"provider_latency_ms": 2859.901178
+},
+"a423bbf1b7a6c9bd1472fe9496b0adee8a7f4b2ad90471de731f4553c6814488": {
+"completion_tokens": 146,
+"content": "{\"issues\": [{\"kind\": \"not_a_skill\", \"line\": \"L11\", \"value\": \"communication skills\"}, {\"kind\": \"missing_skill\", \"line\": \"L13\", \"value\": \"Kubernetes\"}, {\"kind\": \"missing_skill\", \"line\": \"L12\", \"value\": \"Kafka\"}, {\"kind\": \"missing_skill\", \"line\": \"L13\", \"value\": \"Helm\"}, {\"kind\": \"missing_mission\", \"line\": \"L5\", \"value\": \"Build REST APIs in Go and PostgreSQL\"}, {\"kind\": \"missing_mission\", \"line\": \"L6\", \"value\": \"Write tests and review code\"}]}",
+"load_ms": 1.738524,
+"prompt_ms": 97.984,
+"prompt_tokens": 476,
+"provider_latency_ms": 6492.559742
+},
+"ad9edb4bf2d11c18beb235e7da17a1cb3c2342daa1bbde4ac0d1df369393c8fb": {
+"completion_tokens": 68,
+"content": "{\n  \"company\": \"Pixelia Studio\",\n  \"contract_type\": \"Stage\",\n  \"duration\": \"4 mois\",\n  \"education\": \"\",\n  \"experience\": \"\",\n  \"location\": \"Monastir\",\n  \"title\": \"développeur Front-end\",\n  \"work_mode\": \"sur site\"\n}",
+"load_ms": 2.103404,
+"prompt_ms": 102.846,
+"prompt_tokens": 454,
+"provider_latency_ms": 1660.290039
+},
+"af9a4df75cb0d49d76a1012aec5cf861ecdb0576ddfc8e163e2c7d0e73cc69bd": {
+"completion_tokens": 61,
+"content": "{\n  \"items\": [\n    {\n      \"category\": \"technical\",\n      \"name\": \"MLflow\",\n      \"strength\": \"optional\"\n    },\n    {\n      \"category\": \"technical\",\n      \"name\": \"AWS\",\n      \"strength\": \"optional\"\n    }\n  ]\n}",
+"load_ms": 2.054455,
+"prompt_ms": 102.992,
+"prompt_tokens": 396,
+"provider_latency_ms": 1655.353714
+},
+"b1fd8b453d80734b151d06a172822c30df05a87742ccd3433cdf45364044a543": {
+"completion_tokens": 73,
+"content": "{\n  \"company\": \"Northwind Logistics\",\n  \"contract_type\": \"Permanent contract\",\n  \"duration\": null,\n  \"education\": null,\n  \"experience\": \"2+ years of experience as a data engineer\",\n  \"location\": \"Lyon, France\",\n  \"title\": \"Data Engineer\",\n  \"work_mode\": null\n}",
+"load_ms": 1.547586,
+"prompt_ms": 97.131,
+"prompt_tokens": 433,
+"provider_latency_ms": 2239.46169
+},
+"b6fdbf63972feba8193d25136ad2e29c0d1e27c5c5b18ac27aa1326594f86fe3": {
+"completion_tokens": 63,
+"content": "{\n  \"items\": [\n    {\n      \"category\": \"technical\",\n      \"name\": \"Splunk\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"technical\",\n      \"name\": \"Wireshark\",\n      \"strength\": \"mandatory\"\n    }\n  ]\n}",
+"load_ms": 1.478556,
+"prompt_ms": 116.771,
+"prompt_tokens": 411,
+"provider_latency_ms": 1531.166613
+},
+"c20108bc8c9e037ccb3c6ca2452952c09d23a18929c58839ca4135803930faa5": {
+"completion_tokens": 109,
+"content": "{\"issues\": [{\"kind\": \"missing_skill\", \"line\": \"L14\", \"value\": \"Docker\"}, {\"kind\": \"not_a_skill\", \"line\": \"L13\", \"value\": \"YOLO\"}, {\"kind\": \"missing_mission\", \"line\": \"L7\", \"value\": \"Présenter les résultats aux équipes métier\"}, {\"kind\": \"wrong_title\", \"line\": \"L1\", \"value\": \"Ingénieur Data & IA (H/F)\"}]}",
+"load_ms": 1.144483,
+"prompt_ms": 322.035,
+"prompt_tokens": 596,
+"provider_latency_ms": 6259.953597
+},
+"d5ec7077a5ca2cb0fdf88dbee040253fc7945ee2488bec28d87aea50e1e0e13a": {
+"completion_tokens": 167,
+"content": "{\n  \"items\": [\n    {\n      \"category\": \"soft_skill\",\n      \"name\": \"train\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"soft_skill\",\n      \"name\": \"monitor\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"soft_skill\",\n      \"name\": \"models\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"soft_skill\",\n      \"name\": \"predict\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"soft_skill\",\n      \"name\": \"protein\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"soft_skill\",\n      \"name\": \"properties\",\n      \"strength\": \"mandatory\"\n    }\n  ]\n}",
+"load_ms": 2.790378,
+"prompt_ms": 115.941,
+"prompt_tokens": 397,
+"provider_latency_ms": 4006.405362
+},
+"da5f16742fb6c54504e51c1f7602481ee89e8f06a7635ae862489d30e8638f75": {
+"completion_tokens": 76,
+"content": "{\n  \"company\": \"Helix Bio\",\n  \"contract_type\": \"Full-time\",\n  \"duration\": null,\n  \"education\": null,\n  \"experience\": \"1-2 years of experience in machine learning\",\n  \"location\": \"Paris, France\",\n  \"title\": \"Junior Machine Learning Engineer\",\n  \"work_mode\": \"hybrid\"\n}",
+"load_ms": 1.736977,
+"prompt_ms": 120.252,
+"prompt_tokens": 434,
+"provider_latency_ms": 2302.918191
+},
+"e0f06fc92117bfc6be143f1fdf5df25e6ed37ad44ef8961de4bfff54c021c16a": {
+"completion_tokens": 91,
+"content": "{\n  \"items\": [\n    {\n      \"category\": \"language\",\n      \"name\": \"français\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"language\",\n      \"name\": \"arabe\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"language\",\n      \"name\": \"anglais\",\n      \"strength\": \"optional\"\n    }\n  ]\n}",
+"load_ms": 1.646397,
+"prompt_ms": 282.813,
+"prompt_tokens": 401,
+"provider_latency_ms": 4863.499756
+},
+"e1b3776b2be39d7d7f5e41b30c9a3bbb4286bf70321de5d6fc129ef6ae883b67": {
+"completion_tokens": 37,
+"content": "{\n  \"answers\": [\n    {\n      \"decision\": \"reject\",\n      \"id\": 1,\n      \"reason\": \"not_the_title\"\n    }\n  ]\n}",
+"load_ms": 1.335371,
+"prompt_ms": 59.183,
+"prompt_tokens": 235,
+"provider_latency_ms": 5369.870981
+},
+"e6aca13bad3bfc6d1e5c24bf8620aa80325e456872d940560e0441f56dc18687": {
+"completion_tokens": 88,
+"content": "{\n  \"items\": [\n    {\n      \"category\": \"technical\",\n      \"name\": \"Kafka\",\n      \"strength\": \"optional\"\n    },\n    {\n      \"category\": \"technical\",\n      \"name\": \"Kubernetes\",\n      \"strength\": \"optional\"\n    },\n    {\n      \"category\": \"technical\",\n      \"name\": \"Helm\",\n      \"strength\": \"optional\"\n    }\n  ]\n}",
+"load_ms": 2.251995,
+"prompt_ms": 108.818,
+"prompt_tokens": 397,
+"provider_latency_ms": 1998.119826
+},
+"e6c7739a10fccf8ea48f763adcd638c92fd2e93e84961e5d1648a874dcc5be77": {
+"completion_tokens": 49,
+"content": "{\n  \"items\": [\n    {\"category\": \"technical\", \"name\": \"Python\", \"strength\": \"optional\"},\n    {\"category\": \"technical\", \"name\": \"DAX\", \"strength\": \"optional\"}\n  ]\n}",
+"load_ms": 1.689072,
+"prompt_ms": 117.156,
+"prompt_tokens": 399,
+"provider_latency_ms": 1210.99381
+},
+"e93c1fc4cff4728356ca292cb5b89ca5eb3d10ae38e8eac233bbafcd3931109e": {
+"completion_tokens": 70,
+"content": "{\n  \"items\": [\n    {\n      \"category\": \"soft_skill\",\n      \"name\": \"sens de l'analyse\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"soft_skill\",\n      \"name\": \"autonomie\",\n      \"strength\": \"mandatory\"\n    }\n  ]\n}",
+"load_ms": 1.903543,
+"prompt_ms": 250.814,
+"prompt_tokens": 398,
+"provider_latency_ms": 2360.529233
+},
+"f0c3e7fe9be2bd034d6bede3ff094961749416b7916e2fa50d0da4e70244d1b4": {
+"completion_tokens": 151,
+"content": "{\"issues\": [{\"kind\": \"missing_skill\", \"line\": \"L8\", \"value\": \"Spark\"}, {\"kind\": \"not_a_skill\", \"line\": \"L4\", \"value\": \"Maintain batch pipelines\"}, {\"kind\": \"not_a_skill\", \"line\": \"L5\", \"value\": \"Model data\"}, {\"kind\": \"missing_mission\", \"line\": \"L4\", \"value\": \"Maintain batch pipelines on Spark and Snowflake\"}, {\"kind\": \"missing_mission\", \"line\": \"L5\", \"value\": \"Model data with dbt\"}, {\"kind\": \"wrong_title\", \"line\": \"L1\", \"value\": \"Data Engineer (2+ years)\"}]}",
+"load_ms": 2.668111,
+"prompt_ms": 77.466,
+"prompt_tokens": 430,
+"provider_latency_ms": 10604.430843
+},
+"f34acf6d5daf8f40e644a5fcff43524c248c2eedd3db8a2e3e0efe048e7f8038": {
+"completion_tokens": 168,
+"content": "{\n  \"items\": [\n    {\n      \"category\": \"technical\",\n      \"name\": \"Linux\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"technical\",\n      \"name\": \"Git\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"technical\",\n      \"name\": \"Jenkins\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"technical\",\n      \"name\": \"GitLab CI\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"technical\",\n      \"name\": \"Terraform\",\n      \"strength\": \"optional\"\n    },\n    {\n      \"category\": \"language\",\n      \"name\": \"anglais\",\n      \"strength\": \"mandatory\"\n    }\n  ]\n}",
+"load_ms": 2.309278,
+"prompt_ms": 149.416,
+"prompt_tokens": 454,
+"provider_latency_ms": 4083.34175
+},
+"fd0bc3fb3af594035fdaf5a3b037b0dbb21eb08fa1f616f49bed30277da51d48": {
+"completion_tokens": 75,
+"content": "{\n  \"company\": \"Orbitalis\",\n  \"contract_type\": \"Stage\",\n  \"duration\": \"6 mois\",\n  \"education\": \"Bac+5\",\n  \"experience\": \"\",\n  \"location\": \"Tunis\",\n  \"title\": \"Ingénieur Data & IA\",\n  \"work_mode\": \"hybride\"\n}",
+"load_ms": 1.551774,
+"prompt_ms": 273.567,
+"prompt_tokens": 502,
+"provider_latency_ms": 5009.825972
+}
+}

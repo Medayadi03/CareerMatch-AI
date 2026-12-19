@@ -5,6 +5,7 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, Field, StringConstraints
 
 from app.matching.models import Verdict
+from app.offers.sheet import SubjectSheet
 from app.search.profile import CvInterests
 
 # "document": a subject read in a PDF the candidate gave (app/subjects), not a web source
@@ -49,6 +50,9 @@ class OfferVerdict(BaseModel):
     gaps: list[str] = Field(default_factory=list, description="Mandatory skills not found")
     error: str | None = None
     elapsed_ms: float = 0
+    sheet: SubjectSheet | None = Field(
+        default=None, description="Missions, technologies, profile: the classified offer"
+    )
 
 
 class SearchHit(BaseModel):

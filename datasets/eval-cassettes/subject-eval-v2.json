@@ -1,0 +1,322 @@
+{
+"04266d91493ccc23849a8479de97e815b0d08a0dc5da126dfb660b490d8c4142": {
+"completion_tokens": 145,
+"content": "{\n  \"items\": [\n    {\n      \"category\": \"technical\",\n      \"name\": \"Rassembler\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"technical\",\n      \"name\": \"Construire\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"technical\",\n      \"name\": \"Intégrer\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"technical\",\n      \"name\": \"LlamaIndex\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"technical\",\n      \"name\": \"Microsoft Teams\",\n      \"strength\": \"mandatory\"\n    }\n  ]\n}",
+"load_ms": 2.025087,
+"prompt_ms": 78.915,
+"prompt_tokens": 426,
+"provider_latency_ms": 2987.189258
+},
+"065ea2c1f878c8f28b5148e5ae590ede2f59a8bafb0a88f57e660ecac8f07925": {
+"completion_tokens": 49,
+"content": "{\n  \"items\": [\n    {\"category\": \"technical\", \"name\": \"Python\", \"strength\": \"mandatory\"},\n    {\"category\": \"technical\", \"name\": \"LLM\", \"strength\": \"mandatory\"}\n  ]\n}",
+"load_ms": 2.2285,
+"prompt_ms": 120.89,
+"prompt_tokens": 397,
+"provider_latency_ms": 1227.564225
+},
+"0b9fa73f642806ee5b7fdf38610935a361124a614f62b6f3b87826f350615c63": {
+"completion_tokens": 49,
+"content": "{\n  \"items\": [\n    {\"category\": \"technical\", \"name\": \"Python\", \"strength\": \"mandatory\"},\n    {\"category\": \"technical\", \"name\": \"Machine learning\", \"strength\": \"mandatory\"}\n  ]\n}",
+"load_ms": 1.047547,
+"prompt_ms": 76.83,
+"prompt_tokens": 396,
+"provider_latency_ms": 1414.01865
+},
+"194f4a5e70504de2d911daaf70bb39bc21c8ca596f1093e0d6d79442dc84d7d2": {
+"completion_tokens": 37,
+"content": "{\n  \"answers\": [\n    {\n      \"decision\": \"accept\",\n      \"id\": 1,\n      \"reason\": \"named_in_line\"\n    }\n  ]\n}",
+"load_ms": 2.031345,
+"prompt_ms": 74.302,
+"prompt_tokens": 253,
+"provider_latency_ms": 2508.168358
+},
+"1c375f8ea6c37500c8b487e228e7d026e4b02d650f9433f0e8e039d460c28430": {
+"completion_tokens": 170,
+"content": "{\n  \"items\": [\n    {\n      \"category\": \"technical\",\n      \"name\": \"analyser\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"technical\",\n      \"name\": \"concevoir\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"technical\",\n      \"name\": \"moteur\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"technical\",\n      \"name\": \"scikit-learn\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"technical\",\n      \"name\": \"exposer\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"technical\",\n      \"name\": \"Flask\",\n      \"strength\": \"mandatory\"\n    }\n  ]\n}",
+"load_ms": 1.273219,
+"prompt_ms": 80.693,
+"prompt_tokens": 429,
+"provider_latency_ms": 3373.303215
+},
+"25e16815d600b431a8687a74c27de478ac81feacb594cc9deea1ae464e771052": {
+"completion_tokens": 65,
+"content": "{\n  \"company\": \"Plateforme de suivi des colis\",\n  \"contract_type\": \"Stage\",\n  \"duration\": null,\n  \"education\": null,\n  \"experience\": null,\n  \"location\": \"Sousse\",\n  \"title\": \"Stage\",\n  \"work_mode\": null\n}",
+"load_ms": 2.165408,
+"prompt_ms": 98.711,
+"prompt_tokens": 415,
+"provider_latency_ms": 2353.004368
+},
+"2bb649b7a703d67b9fe08560a831a92e28a822ce804aac403b380ab1c9f5b4f8": {
+"completion_tokens": 37,
+"content": "{\n  \"answers\": [\n    {\n      \"decision\": \"reject\",\n      \"id\": 1,\n      \"reason\": \"named_in_line\"\n    }\n  ]\n}",
+"load_ms": 2.041281,
+"prompt_ms": 63.101,
+"prompt_tokens": 246,
+"provider_latency_ms": 1034.24793
+},
+"2eea590b5677411774c927d522e7af2d7432a1144bfa73b420fd01a8cc2392f4": {
+"completion_tokens": 6,
+"content": "{\"issues\": []}",
+"load_ms": 1.145924,
+"prompt_ms": 98.098,
+"prompt_tokens": 470,
+"provider_latency_ms": 429.457804
+},
+"368f46aa3e52adfb733daa1ab871411361a331ba24eaf88d5f5eb00857db00a0": {
+"completion_tokens": 53,
+"content": "{\n  \"items\": [\n    {\"category\": \"technical\", \"name\": \"Python\", \"strength\": \"mandatory\"},\n    {\"category\": \"technical\", \"name\": \"apprentissage profond\", \"strength\": \"mandatory\"}\n  ]\n}",
+"load_ms": 1.307958,
+"prompt_ms": 91.735,
+"prompt_tokens": 400,
+"provider_latency_ms": 1298.8261
+},
+"3f9bc157ddcbb34dd6436619ed2780256e977b22fa922b3be08de9e424a8ba33": {
+"completion_tokens": 31,
+"content": "{\n  \"items\": [\n    {\"category\": \"technical\", \"name\": \"Airflow\", \"strength\": \"mandatory\"}\n  ]\n}",
+"load_ms": 1.034242,
+"prompt_ms": 81.416,
+"prompt_tokens": 396,
+"provider_latency_ms": 808.254781
+},
+"4183e0e6813ed47cd1903db0a686fd7637517073d77d548a35917d07e13895ec": {
+"completion_tokens": 104,
+"content": "{\n  \"roles\": [\n    {\n      \"id\": 1,\n      \"role\": \"context\"\n    },\n    {\n      \"id\": 2,\n      \"role\": \"deliverables\"\n    },\n    {\n      \"id\": 3,\n      \"role\": \"required_skills\"\n    },\n    {\n      \"id\": 4,\n      \"role\": \"preferred_skills\"\n    },\n    {\n      \"id\": 5,\n      \"role\": \"practical\"\n    }\n  ]\n}",
+"load_ms": 1.189016,
+"prompt_ms": 311.699,
+"prompt_tokens": 367,
+"provider_latency_ms": 6321.209843
+},
+"4440c93636d49d60fb9a543b61c31afdb720e06f67667227618ac9d8a2df3810": {
+"completion_tokens": 36,
+"content": "{\n  \"items\": [\n    {\n      \"category\": \"technical\",\n      \"name\": \"Docker\",\n      \"strength\": \"optional\"\n    }\n  ]\n}",
+"load_ms": 1.613873,
+"prompt_ms": 117.725,
+"prompt_tokens": 388,
+"provider_latency_ms": 996.287435
+},
+"46f1f798230a42eb507646f8b3e960f3223ccaa538833283327a42d3c1bcc1c6": {
+"completion_tokens": 103,
+"content": "{\n  \"roles\": [\n    {\n      \"id\": 1,\n      \"role\": \"context\"\n    },\n    {\n      \"id\": 2,\n      \"role\": \"missions\"\n    },\n    {\n      \"id\": 3,\n      \"role\": \"required_skills\"\n    },\n    {\n      \"id\": 4,\n      \"role\": \"preferred_skills\"\n    },\n    {\n      \"id\": 5,\n      \"role\": \"deliverables\"\n    }\n  ]\n}",
+"load_ms": 1.706983,
+"prompt_ms": 75.092,
+"prompt_tokens": 361,
+"provider_latency_ms": 3201.266646
+},
+"4779f2b925bb94db6a3922a59e07747fb8ccf9734c72405964aeb9f416f77af2": {
+"completion_tokens": 88,
+"content": "{\n  \"items\": [\n    {\n      \"category\": \"technical\",\n      \"name\": \"NestJS\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"technical\",\n      \"name\": \"React\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"technical\",\n      \"name\": \"e-mail\",\n      \"strength\": \"mandatory\"\n    }\n  ]\n}",
+"load_ms": 1.909179,
+"prompt_ms": 101.0,
+"prompt_tokens": 428,
+"provider_latency_ms": 1991.887714
+},
+"58334bbbfee448b47eb2a1ba36f729e72cbfbe3a8ac392e9560cde34ec24afec": {
+"completion_tokens": 130,
+"content": "{\n  \"items\": [\n    {\n      \"category\": \"technical\",\n      \"name\": \"Elasticsearch\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"technical\",\n      \"name\": \"Kibana\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"technical\",\n      \"name\": \"règles de détection d'intrusion\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"technical\",\n      \"name\": \"procédures de réponse aux incidents\",\n      \"strength\": \"mandatory\"\n    }\n  ]\n}",
+"load_ms": 1.204552,
+"prompt_ms": 88.143,
+"prompt_tokens": 437,
+"provider_latency_ms": 2859.888618
+},
+"59b42549e84d40425fddef47cddf291a56823d83b4dc57a5a1a7e022c38cfdfd": {
+"completion_tokens": 91,
+"content": "{\n  \"roles\": [\n    {\"id\": 1, \"role\": \"context\"},\n    {\"id\": 2, \"role\": \"missions\"},\n    {\"id\": 3, \"role\": \"required_skills\"},\n    {\"id\": 4, \"role\": \"preferred_skills\"},\n    {\"id\": 5, \"role\": \"stack\"},\n    {\"id\": 6, \"role\": \"practical\"}\n  ]\n}",
+"load_ms": 1.351898,
+"prompt_ms": 243.628,
+"prompt_tokens": 390,
+"provider_latency_ms": 4456.49627
+},
+"606015ddb3220739a315e93765ead457c0b8e2532ae56ea561affd68045fcad1": {
+"completion_tokens": 66,
+"content": "{\n  \"items\": [\n    {\n      \"category\": \"technical\",\n      \"name\": \"TypeScript\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"technical\",\n      \"name\": \"bases de données relationnelles\",\n      \"strength\": \"mandatory\"\n    }\n  ]\n}",
+"load_ms": 1.99781,
+"prompt_ms": 104.032,
+"prompt_tokens": 403,
+"provider_latency_ms": 1575.930086
+},
+"6499bd8ec22b1486e3ada049f5156c2459e8752ddbbb4466ec218a8f337d070e": {
+"completion_tokens": 85,
+"content": "{\n  \"company\": \"L1\",\n  \"contract_type\": \"Stage\",\n  \"duration\": \"6 mois\",\n  \"education\": \"Bac+5 en informatique\",\n  \"experience\": \"débutant accepté\",\n  \"location\": \"Paris, France\",\n  \"title\": \"Chatbot interne pour les ressources humaines\",\n  \"work_mode\": \"sur site\"\n}",
+"load_ms": 1.083275,
+"prompt_ms": 83.608,
+"prompt_tokens": 403,
+"provider_latency_ms": 2282.925865
+},
+"6f429832167f340b6e0a752c70dddf5e7fb7217eee5693ccc34946c09c7ba3cc": {
+"completion_tokens": 103,
+"content": "{\n  \"roles\": [\n    {\n      \"id\": 1,\n      \"role\": \"context\"\n    },\n    {\n      \"id\": 2,\n      \"role\": \"missions\"\n    },\n    {\n      \"id\": 3,\n      \"role\": \"required_skills\"\n    },\n    {\n      \"id\": 4,\n      \"role\": \"preferred_skills\"\n    },\n    {\n      \"id\": 5,\n      \"role\": \"deliverables\"\n    }\n  ]\n}",
+"load_ms": 2.077698,
+"prompt_ms": 391.054,
+"prompt_tokens": 337,
+"provider_latency_ms": 7062.742877
+},
+"716ec6baecd926a03f595520d71ad652601bd669f3683e4df9dac131c3f91d36": {
+"completion_tokens": 50,
+"content": "{\n  \"items\": [\n    {\"category\": \"technical\", \"name\": \"Python\", \"strength\": \"mandatory\"},\n    {\"category\": \"technical\", \"name\": \"Natural language processing\", \"strength\": \"mandatory\"}\n  ]\n}",
+"load_ms": 1.627228,
+"prompt_ms": 82.653,
+"prompt_tokens": 399,
+"provider_latency_ms": 1173.332742
+},
+"7819dc0658e452b4faf75459f56839fca663c1e137af66663286e880464c767a": {
+"completion_tokens": 78,
+"content": "{\"issues\": [{\"kind\": \"missing_skill\", \"line\": \"L8\", \"value\": \"Kubernetes\"}, {\"kind\": \"not_a_skill\", \"line\": \"L5\", \"value\": \"Vue.js\"}, {\"kind\": \"missing_mission\", \"line\": \"L11\", \"value\": \"Start date: February 2027\"}]}",
+"load_ms": 1.691415,
+"prompt_ms": 96.902,
+"prompt_tokens": 441,
+"provider_latency_ms": 6342.606523
+},
+"7882064b8591992c65838d3da4ae55332346f9509a92e333e577eb0c3b435442": {
+"completion_tokens": 170,
+"content": "{\"issues\": [{\"kind\": \"missing_skill\", \"line\": \"L9\", \"value\": \"PostgreSQL\"}, {\"kind\": \"not_a_skill\", \"line\": \"L3\", \"value\": \"Analyser l'historique des inscriptions\"}, {\"kind\": \"not_a_skill\", \"line\": \"L5\", \"value\": \"Exposer les recommandations avec Flask\"}, {\"kind\": \"missing_mission\", \"line\": \"L4\", \"value\": \"Concevoir un moteur de recommandation avec scikit-learn\"}, {\"kind\": \"missing_mission\", \"line\": \"L5\", \"value\": \"Exposer les recommandations avec Flask\"}, {\"kind\": \"wrong_title\", \"line\": \"L1\", \"value\": \"Moteur de recommandation de formations\"}]}",
+"load_ms": 1.733893,
+"prompt_ms": 97.477,
+"prompt_tokens": 491,
+"provider_latency_ms": 3898.222202
+},
+"7abaf7640afdfe623211473c387493114bb966655bf8f8ae16edc7f9edd67686": {
+"completion_tokens": 30,
+"content": "{\n  \"items\": [\n    {\"category\": \"technical\", \"name\": \"MLflow\", \"strength\": \"optional\"}\n  ]\n}",
+"load_ms": 1.27387,
+"prompt_ms": 98.918,
+"prompt_tokens": 391,
+"provider_latency_ms": 867.961197
+},
+"7bc6577f4ae8c12a7ce1672f2a7f8e5c6fcdefc9db271f7e519f1fb029967ad5": {
+"completion_tokens": 88,
+"content": "{\n  \"items\": [\n    {\n      \"category\": \"technical\",\n      \"name\": \"Tesseract\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"technical\",\n      \"name\": \"spaCy\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"technical\",\n      \"name\": \"Vue.js\",\n      \"strength\": \"mandatory\"\n    }\n  ]\n}",
+"load_ms": 1.323841,
+"prompt_ms": 93.493,
+"prompt_tokens": 418,
+"provider_latency_ms": 4109.479401
+},
+"82d833b631abc456c1bdad00b37791b63dce9daa4f8d10eb36a2787b92b570e6": {
+"completion_tokens": 172,
+"content": "{\n  \"items\": [\n    {\n      \"category\": \"technical\",\n      \"name\": \"nettoyer\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"technical\",\n      \"name\": \"entraîner\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"technical\",\n      \"name\": \"autoencodeur\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"technical\",\n      \"name\": \"PyTorch\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"technical\",\n      \"name\": \"alerter\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"technical\",\n      \"name\": \"équipe maintenance\",\n      \"strength\": \"mandatory\"\n    }\n  ]\n}",
+"load_ms": 1.426536,
+"prompt_ms": 111.454,
+"prompt_tokens": 428,
+"provider_latency_ms": 4429.302961
+},
+"83a8173e95598922ddea8569ee86bc67114d3ef461aa3e73585457268186d1ac": {
+"completion_tokens": 73,
+"content": "{\n  \"company\": \"L1\",\n  \"contract_type\": \"Stage\",\n  \"duration\": \"4 à 6 mois\",\n  \"education\": \"\",\n  \"experience\": \"\",\n  \"location\": \"\",\n  \"title\": \"Détection d'anomalies sur des capteurs industriels\",\n  \"work_mode\": \"sur site\"\n}",
+"load_ms": 1.884273,
+"prompt_ms": 120.517,
+"prompt_tokens": 422,
+"provider_latency_ms": 3495.832666
+},
+"85475eb6341f57afa0bcc70b2c98a393b0e3a81f53c75d6d536138cf3ff6902a": {
+"completion_tokens": 84,
+"content": "{\n  \"roles\": [\n    {\n      \"id\": 1,\n      \"role\": \"context\"\n    },\n    {\n      \"id\": 2,\n      \"role\": \"missions\"\n    },\n    {\n      \"id\": 3,\n      \"role\": \"required_skills\"\n    },\n    {\n      \"id\": 4,\n      \"role\": \"deliverables\"\n    }\n  ]\n}",
+"load_ms": 1.331638,
+"prompt_ms": 75.078,
+"prompt_tokens": 363,
+"provider_latency_ms": 2776.415543
+},
+"88b3567661b89be8b7b0154053f37800ec5455170a02cc67f6fd18ffb3014614": {
+"completion_tokens": 165,
+"content": "{\"issues\": [{\"kind\": \"missing_skill\", \"line\": \"L4\", \"value\": \"intrusion detection rules\"}, {\"kind\": \"not_a_skill\", \"line\": \"L3\", \"value\": \"Déployer\"}, {\"kind\": \"not_a_skill\", \"line\": \"L5\", \"value\": \"Rédiger\"}, {\"kind\": \"missing_mission\", \"line\": \"L5\", \"value\": \"Rédiger des procédures de réponse aux incidents\"}, {\"kind\": \"missing_mission\", \"line\": \"L4\", \"value\": \"Écrire des règles de détection d'intrusion\"}, {\"kind\": \"wrong_title\", \"line\": \"L1\", \"value\": \"Supervision de la sécurité du réseau\"}]}",
+"load_ms": 1.600547,
+"prompt_ms": 93.744,
+"prompt_tokens": 481,
+"provider_latency_ms": 3925.356519
+},
+"8cbfbc03b9ca92adb98ba12e89559af98c1d3f43be7255b3cf6a9adca0e7b321": {
+"completion_tokens": 71,
+"content": "{\n  \"company\": \"Moteur de recommandation de formations\",\n  \"contract_type\": \"Stage\",\n  \"duration\": \"6 mois\",\n  \"education\": \"\",\n  \"experience\": \"\",\n  \"location\": \"\",\n  \"title\": \"Moteur de recommandation de formations\",\n  \"work_mode\": \"sur site\"\n}",
+"load_ms": 1.242523,
+"prompt_ms": 79.778,
+"prompt_tokens": 423,
+"provider_latency_ms": 2040.049342
+},
+"9856ad181d193b637dc2192f4fb614578c9e2e3680b4219ead1a4b8fb67ecb09": {
+"completion_tokens": 29,
+"content": "{\n  \"items\": [\n    {\"category\": \"technical\", \"name\": \"Azure\", \"strength\": \"optional\"}\n  ]\n}",
+"load_ms": 1.825112,
+"prompt_ms": 98.896,
+"prompt_tokens": 394,
+"provider_latency_ms": 876.982233
+},
+"99e1cbd8cc8199a6472ac8e294442495a467994a7d1d523088b9870ebbf35b79": {
+"completion_tokens": 121,
+"content": "{\n  \"roles\": [\n    {\n      \"id\": 1,\n      \"role\": \"context\"\n    },\n    {\n      \"id\": 2,\n      \"role\": \"missions\"\n    },\n    {\n      \"id\": 3,\n      \"role\": \"required_skills\"\n    },\n    {\n      \"id\": 4,\n      \"role\": \"preferred_skills\"\n    },\n    {\n      \"id\": 5,\n      \"role\": \"company\"\n    },\n    {\n      \"id\": 6,\n      \"role\": \"deliverables\"\n    }\n  ]\n}",
+"load_ms": 1.356412,
+"prompt_ms": 61.891,
+"prompt_tokens": 359,
+"provider_latency_ms": 3155.59185
+},
+"9ca0553bf3e2156c6a51fecc8cbf001902d0153fed85fbae24a706db5de28ea8": {
+"completion_tokens": 52,
+"content": "{\n  \"items\": [\n    {\"category\": \"technical\", \"name\": \"Réseaux TCP/IP\", \"strength\": \"mandatory\"},\n    {\"category\": \"technical\", \"name\": \"Linux\", \"strength\": \"mandatory\"}\n  ]\n}",
+"load_ms": 1.298545,
+"prompt_ms": 98.932,
+"prompt_tokens": 400,
+"provider_latency_ms": 1294.837062
+},
+"a85124784969055a0016f1665bb50caee6363c93217237a50ba8fc6580989ea3": {
+"completion_tokens": 6,
+"content": "{\"issues\": []}",
+"load_ms": 2.028603,
+"prompt_ms": 105.865,
+"prompt_tokens": 466,
+"provider_latency_ms": 372.107291
+},
+"aa00b9dd8940760dab77c19cd74169d236e87851ec59a54272997802b2ade411": {
+"completion_tokens": 37,
+"content": "{\n  \"answers\": [\n    {\n      \"decision\": \"reject\",\n      \"id\": 1,\n      \"reason\": \"not_the_title\"\n    }\n  ]\n}",
+"load_ms": 1.367775,
+"prompt_ms": 68.024,
+"prompt_tokens": 247,
+"provider_latency_ms": 1331.87748
+},
+"aa3716543b157a6e0201324b493f24fe6ec3f079b95f977d76ae0752259d237f": {
+"completion_tokens": 64,
+"content": "{\n  \"company\": \"Invoice data extraction with OCR\",\n  \"contract_type\": \"Stage\",\n  \"duration\": \"6 mois\",\n  \"education\": \"\",\n  \"experience\": \"\",\n  \"location\": \"\",\n  \"title\": \"Invoice data extraction with OCR\",\n  \"work_mode\": \"remote\"\n}",
+"load_ms": 1.501541,
+"prompt_ms": 90.755,
+"prompt_tokens": 412,
+"provider_latency_ms": 1799.432847
+},
+"b1a1b5ee3b25dc53fd42873ed2100fd4ca289189d085d7929a9f4772e25691aa": {
+"completion_tokens": 69,
+"content": "{\n  \"company\": \"null\",\n  \"contract_type\": \"Stage\",\n  \"duration\": \"6 mois\",\n  \"education\": \"null\",\n  \"experience\": \"null\",\n  \"location\": \"null\",\n  \"title\": \"Supervision de la sécurité du réseau\",\n  \"work_mode\": \"null\"\n}",
+"load_ms": 1.686518,
+"prompt_ms": 78.87,
+"prompt_tokens": 422,
+"provider_latency_ms": 1679.900052
+},
+"b916da7230b492b72d9c1263c4392a6adf6e5b4428ed10942d9f1d733f64b90f": {
+"completion_tokens": 36,
+"content": "{\n  \"items\": [\n    {\n      \"category\": \"technical\",\n      \"name\": \"Kubernetes\",\n      \"strength\": \"optional\"\n    }\n  ]\n}",
+"load_ms": 1.080653,
+"prompt_ms": 94.185,
+"prompt_tokens": 389,
+"provider_latency_ms": 898.953103
+},
+"bd396dbbcdec42fb9a90e5bcc573527eeadca46af1dd4d7afd5ea6dc061b7b37": {
+"completion_tokens": 91,
+"content": "{\n  \"items\": [\n    {\"category\": \"technical\", \"name\": \"Python\", \"strength\": \"mandatory\"},\n    {\"category\": \"technical\", \"name\": \"scikit-learn\", \"strength\": \"mandatory\"},\n    {\"category\": \"technical\", \"name\": \"Flask\", \"strength\": \"mandatory\"},\n    {\"category\": \"technical\", \"name\": \"PostgreSQL\", \"strength\": \"mandatory\"}\n  ]\n}",
+"load_ms": 1.502843,
+"prompt_ms": 72.633,
+"prompt_tokens": 400,
+"provider_latency_ms": 2159.375897
+},
+"d3738448610c381da34f8c844ca2b227c67cb15a666402c300d17ead79da6ba1": {
+"completion_tokens": 33,
+"content": "{\n  \"items\": [\n    {\"category\": \"certification\", \"name\": \"CompTIA Security+\", \"strength\": \"optional\"}\n  ]\n}",
+"load_ms": 1.69672,
+"prompt_ms": 117.842,
+"prompt_tokens": 395,
+"provider_latency_ms": 874.850069
+},
+"e70d48c8af27fb6f17ce2422dcef4fcfe6743d5b9b3a9b64d3e21bd9392e8858": {
+"completion_tokens": 169,
+"content": "{\"issues\": [{\"kind\": \"missing_skill\", \"line\": \"L4\", \"value\": \"PyTorch\"}, {\"kind\": \"not_a_skill\", \"line\": \"L3\", \"value\": \"nettoyer les séries temporelles\"}, {\"kind\": \"not_a_skill\", \"line\": \"L3\", \"value\": \"entraîner un autoencodeur\"}, {\"kind\": \"not_a_skill\", \"line\": \"L3\", \"value\": \"alerter l'équipe maintenance\"}, {\"kind\": \"missing_mission\", \"line\": \"L3\", \"value\": \"alerter l'équipe maintenance\"}, {\"kind\": \"wrong_title\", \"line\": \"L1\", \"value\": \"Détection d'anomalies sur des capteurs industriels\"}]}",
+"load_ms": 1.215857,
+"prompt_ms": 92.414,
+"prompt_tokens": 487,
+"provider_latency_ms": 6282.799835
+}
+}

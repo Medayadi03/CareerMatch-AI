@@ -11,7 +11,7 @@ from app.llm.gateway import LlmGateway
 from app.llm.routing import CascadeRouter
 from app.llm.types import Completion, CompletionRequest
 from app.main import create_app
-from app.offers.extractor import extract_offer
+from app.offers.extractor import extract_offer, with_stack_rule
 from app.offers.sections import segment, strength_of, text_lines
 
 OFFER = """Stage PFE – Ingénieur IA (H/F)
@@ -169,7 +169,7 @@ def test_extraction_is_verified_and_classified() -> None:
     } <= rejected
     # Company presentation and benefits cost no requirement call; nor does the title zone.
     assert not any("Qui sommes" in h or "offrons" in h for h in model.headings)
-    assert extraction.totals.llm_calls == 4
+    assert extraction.totals.llm_calls == 5  # 4 extraction calls + the review agent
 
 
 def client(settings: Settings | None = None) -> TestClient:
@@ -297,7 +297,8 @@ Durée 6 mois · Plateforme Web · Profils 2 stagiaires BAC+5
 
 def test_project_card_headings_and_footer() -> None:
     # Synthetic '#AI-PROJECT' card, as read on a screenshot: plain one-word headings.
-    sections = [(s.kind, s.heading) for s in segment(text_lines(CARD))]
+    # No skills section on the card: its stack stays mandatory (ADR-030, ADR-052).
+    sections = [(s.kind, s.heading) for s in with_stack_rule(segment(text_lines(CARD)))]
     assert ("responsibilities", "Description") in sections  # tools named there: mentioned
     assert ("responsibilities", "Objectifs") in sections
     assert ("requirements", "Technologies") in sections
@@ -317,7 +318,8 @@ def test_description_nouns_are_not_skills_but_stack_is_mandatory() -> None:
 def test_stack_list_items_are_read_even_outside_the_lexicon() -> None:
     from app.offers.extractor import _stack_net
 
-    stack = next(s for s in segment(text_lines(CARD)) if s.heading == "Technologies")
+    cut = with_stack_rule(segment(text_lines(CARD)))
+    stack = next(s for s in cut if s.heading == "Technologies")
     added = _stack_net(stack, known={"fastapi"})
     assert [(r.name, r.strength) for r in added] == [
         ("n8n", "mandatory"),  # in no lexicon: read from the list itself

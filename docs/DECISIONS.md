@@ -1,5 +1,355 @@
 # Décisions d'architecture
 
+## ADR-059 — Fiche du sujet classée partout, recherche par société gardée, logo de la société (18 décembre 2026)
+
+**Demande** : la recherche par société doit rester affichée quand on ouvre une analyse ou une
+autre page ; les résultats doivent montrer le logo et une présentation claire (mission,
+technologies, profil), classée par le même agent pour toutes les entrées, avec vérification.
+
+**Décisions** :
+1. Fiche du sujet (`app/offers/sheet.py`) : une vue de l'extraction déjà faite par le
+   pipeline commun (lecteur, agent de rôles, spaCy, agent vérificateur). Aucun appel de
+   modèle en plus : la classification est faite une fois, à l'extraction, puis réutilisée
+   (catalogue, sujets gardés). Ajoutée à `OfferVerdict.sheet`, donc présente partout où un
+   verdict est montré : recherche d'offres, recherche par société, sujets des PDF. CV × Offre
+   (texte, PDF, capture) affichait déjà l'extraction complète.
+2. Vérification par une autre méthode que l'agent vérificateur : des règles. Un contact
+   n'est jamais une mission ni une technologie ; une mission qui ne fait que nommer une
+   compétence exigée est écartée ; « A, B ou C » donne une ligne ; doublons retirés. Le
+   nombre d'éléments écartés est affiché.
+3. Recherche par société tenue par l'application (`useCompanySearch`), plus par l'onglet :
+   elle continue en arrière-plan pendant une autre page. La dernière recherche est gardée
+   avec le compte (`GET /api/v1/me/last-company`), réaffichée après un rechargement,
+   remplacée par la suivante, effacée avec le CV. Un sujet analysé à la demande met à jour
+   ces résultats gardés. L'onglet ouvert est retenu (sessionStorage).
+4. Logo : lu une seule fois sur une page d'offre de la société (données JobPosting, cache
+   1 h, 3 pages essayées au plus), puis donné à tous ses sujets.
+
+**Limites** : la fiche dépend de la qualité de l'extraction (rien n'est inventé : une
+rubrique absente de l'offre reste vide) ; les verdicts gardés avant ce changement n'ont pas
+de fiche tant que l'offre n'est pas analysée à nouveau. Non vérifié en direct : Docker
+Desktop ne répondait plus au moment du déploiement.
+
+## ADR-058 — Lecture des vrais catalogues : modèle de fiche répété, alternatives « A ou B » (18 décembre 2026)
+
+**Constat** (4 vrais catalogues de l'utilisateur, lus en local seulement, jamais copiés) :
+0 sur 4 lus correctement. Titres pris dans le pied de page, rubriques répétées (« Stack &
+mots-clés », « Recommandation ») affichées comme des sujets, un sujet découpé page par page,
+un sujet unique coupé en 3, un e-mail de contact affiché comme « Manque », et chaque option
+de « React, Angular ou Vue » comptée comme exigence obligatoire manquante.
+
+**Décisions** (déterministes, sans modèle) :
+1. `app/subjects/template.py` : un catalogue qui répète le même modèle de fiche (mêmes
+   rubriques sur ≥ 3 pages) est lu fiche par fiche. Les lignes présentes sur ≥ 80 % des pages
+   sont du décor ; le titre est le groupe de lignes le plus visible (taille, gras) hors
+   rubriques, codes et contacts ; la famille (domaine) est lue au-dessus du titre ou sur une
+   page intercalaire ; mise en page à deux colonnes lue colonne par colonne. Essayé en premier.
+2. Un document qui présente un seul sujet en rubriques numérotées (1. Domaine, 2. Contexte…)
+   reste un seul sujet.
+3. Vocabulaire des fiches réelles ajouté (« Compétences nécessaires », « Stack & mots-clés »,
+   « Qualités appréciées », « Mission. » en libellé en ligne…), numérotation ignorée.
+4. Un contact (e-mail, lien, téléphone) n'est jamais une exigence. « en vue de » n'est pas
+   Vue.js.
+5. Alternatives : dans une ligne « A, B ou C » (ou « (A ou B) »), les exigences nommées forment
+   un groupe ; une liste en « et » demande tout, seuls les deux termes autour du « ou » sont
+   alternatifs. Le matching garde l'option la mieux couverte, liste les autres (« React (ou
+   Angular, Vue) ») et compte le groupe une seule fois : ni triple lacune, ni double comptage.
+6. Lecteur commun : une ligne plus large qu'une colonne (colonne -1) peut être recollée à sa
+   suite (« Spring Boot ou » / « Laravel »), le bord gauche et l'écart restent vérifiés.
+
+**Mesures** : les 4 vrais catalogues donnent 31/31 (sommaire du document), 15/15, 59 fiches
+(une seule page d'un autre format imparfaite) et 1 sujet unique, titres complets. Porte
+d'évaluation (32 cas fictifs, rejeu) : inchangée, aucune réponse à réenregistrer. 525 tests.
+
+**Limites** : mesuré sur 4 documents seulement ; un groupe d'alternatives n'est reconnu que
+dans une même ligne de l'offre ; l'entreprise d'une fiche peut encore être lue sur la ligne
+du projet. Les PDF n'étant pas conservés, il faut les déposer à nouveau pour profiter de la
+nouvelle lecture (la version de lecture a changé).
+
+## ADR-057 — Porte d'évaluation en CI et agent d'évaluation qui apprend de chaque cas (18 décembre 2026)
+
+**Demande** : l'agent d'évaluation doit apprendre de chaque sujet, dans un pipeline CI/CD solide.
+
+**Contraintes** : la CI n'a pas de modèle (pas de GPU, et aucune API payante, voir la mémoire
+du projet) ; un modèle local varie d'une exécution à l'autre (subject-eval-v1 : missions
+0,914 puis 0,889 sur deux mesures du même code) ; apprendre sur le jeu qui sert de contrôle,
+c'est l'apprendre par cœur.
+
+**Décisions** :
+1. Réponses enregistrées (`app/llm/replay.py`) : `--record` appelle Ollama en local et garde
+   chaque réponse, avec pour clé la requête entière (modèle, messages, schéma, budgets) ;
+   la CI rejoue. Une question jamais vue = `replay_miss` = échec : le prompt, une règle
+   qui change ce que voit un agent, ou un cas a changé, il faut réenregistrer en local.
+2. Porte (`scripts/eval_gate.py`, job CI `eval-gate`) : le pipeline complet (lecteur, rôles,
+   spaCy, extraction, vérificateur) sur les 5 jeux de `datasets/eval-suite.json` ; échec si
+   une F1 baisse de plus de 0,005, si le taux de pièges monte, si une réponse manque. La
+   référence est réécrite par `--update-baseline`, et son diff se relit dans la PR.
+3. Agent d'apprentissage (`scripts/eval_learn.py`, déterministe) : chaque erreur de chaque
+   cas des jeux **dev** devient une proposition ou une tâche manuelle, jamais une règle
+   silencieuse : outil manqué écrit comme un nom et inconnu → « compétence à apprendre » ;
+   piège extrait, ou valeur extraite jamais attendue et inconnue → « pas une compétence » ;
+   mauvaise force, compétence connue mais perdue, missions, livrables, en-tête → manuel. Le
+   jeu **holdout** (subject-eval-v2) est mesuré mais jamais lu par l'agent.
+4. Règles apprises (`app/offers/learned_terms.json`, via `eval_learn --apply`, avec leur
+   origine) : 4ᵉ filet de l'extraction pour les compétences, rejet tracé
+   `learned_not_skill` pour les autres ; leur empreinte entre dans la version d'extraction.
+5. Nouveau cas (`scripts/eval_add_case.py`) : un sujet ajouté reçoit l'extraction actuelle
+   comme réponse attendue provisoire, `"reviewed": false`, jamais notée tant qu'un humain
+   ne l'a pas corrigée ; un texte avec e-mail ou téléphone est refusé.
+
+**Vérifié** : enregistrement dans le conteneur (32 cas, 0 échec), rejeu sur Windows sans
+modèle : mêmes chiffres, 16 s, 0 réponse manquante. Une mauvaise règle injectée exprès
+(« Python n'est pas une compétence ») fait échouer la porte (obligatoires 0,966 → 0,929 et
+réponses manquantes), puis elle a été retirée. 7 tests (`tests/test_eval_learning.py`).
+**Premier apprentissage** : une proposition, « statistique n'est pas une compétence »
+(sv02, « étudiant en informatique ou statistique »), **non appliquée** : c'est une
+filière ici, mais une compétence dans d'autres offres ; la bonne correction est une règle
+« filière d'études », pas une liste. **Limites** : 32 cas fictifs ; la CI GitHub n'a pas
+encore exécuté le job (rien n'est poussé) ; réenregistrer demande Ollama en local.
+
+## ADR-056 — Recherche par société sur pfebooks.com, catalogue réutilisé (18 décembre 2026)
+
+**Demande** : une barre de recherche prend le nom d'une société, cherche ses sujets sur
+pfebooks.com, les analyse et donne ceux qui correspondent au CV.
+
+**Décisions** (`app/search/company.py`, `POST /api/v1/search/company`, onglet « Par société ») :
+1. find : le flux RSS officiel de pfebooks.com, déjà utilisé par la recherche (client poli,
+   1 requête/s, cache 1 h), cherché avec le nom ; rien du CV ne quitte la machine.
+2. match : seules les offres dont le champ « entreprise » est la société (formes juridiques
+   SARL/SA/Tunisie…, accents et casse ignorés, ratio de ressemblance ≥ 0,86) ; les offres
+   d'autres sociétés qui citent le nom sont montrées à part, jamais mélangées.
+3. rank : tri rapide déterministe pour le CV (celui des sujets PDF), sans modèle.
+4. analyse : les N meilleures (10 par défaut, 30 au plus) passent par `summarise`, donc par
+   le pipeline d'extraction commun ; le catalogue PostgreSQL sert de mémoire : une offre déjà
+   extraite à la même version est notée tout de suite, une nouvelle est extraite une fois et
+   gardée. Pas de nouvelle table : la clé du catalogue (version d'extraction) suffit.
+5. split : pertinentes (≥ 45 %, seuil des bonnes offres) en cartes d'offre ; les autres avec
+   titre et domaines et un bouton « Analyser » à la demande.
+- Pas d'agent LLM pour orchestrer : les 5 étapes sont fixes, le modèle ne sert qu'à
+  l'extraction (déterministe quand il suffit, AGENTS.md).
+- Candidatures et offres masquées exclues ; une recherche à la fois (429).
+
+**Vérifié** : 5 tests avec une source simulée (correspondance du nom, pertinents et autres,
+seules les N meilleures analysées et exclusions, site injoignable, route API). **Non vérifié** :
+le vrai site dans le navigateur. **Limites** : une seule source ; une société publiée sous
+un autre nom n'est pas trouvée.
+
+## ADR-055 — Agent vérificateur et discussion avec l'extracteur, sous contrôle du code (18 décembre 2026)
+
+**Demande** : un second agent vérifie l'extraction et la présentation du premier, et les deux
+discutent ; spaCy renforce le pipeline, pour toute entrée (PDF, texte, capture, recherche).
+
+**Décisions** (`app/offers/review.py`, étape finale de `extract_offer`, donc partout) :
+1. Vérificateur (LLM local) : il lit les lignes numérotées (avec le rôle de leur section) et
+   l'extraction, et rend au plus 8 remarques typées : compétence manquante, valeur qui
+   n'est pas une compétence, mission manquante, titre faux. Chaque remarque cite sa ligne.
+2. Contrôle par le code, pour chaque remarque : confirmée, réfutée ou incertaine. Exemples de
+   réfutation : terme absent de la ligne citée, déjà extrait ou contenu dans une exigence,
+   intitulé, ligne de conditions ou d'avantages, langue ou savoir-être retirés à tort. spaCy
+   tranche entre un nom d'outil et un verbe ou un mot courant.
+3. Discussion : seulement s'il reste des remarques incertaines. L'extracteur (LLM local)
+   accepte ou rejette chacune avec une raison fermée. Confirmée → appliquée ; incertaine →
+   appliquée seulement si l'extracteur l'accepte ; réfutée → jamais.
+4. Une correction copie la valeur de la ligne citée (preuve conservée) ; la force vient
+   toujours des mots de l'offre. Les remarques retenues ou écartées sont dans `review`.
+- Essayé puis retiré : une consigne d'extraction « par rôle de section » (v2), sans gain
+  mesuré et avec de petites pertes.
+
+**Mesures** (F1, 5 jeux fictifs, version « lecteur » contre « lecteur + vérificateur ») :
+- 1ʳᵉ version : pertes sur les offres (obligatoires 0,974 → 0,919 sur offer-eval-v1,
+  1,0 → 0,957 sur offer-eval-v2 : savoir-être retirés, « modern tools » ajouté, doublons).
+  Corrigé par les règles de contrôle ci-dessus.
+- Version corrigée : aucun jeu en baisse ; missions 0,882 → 0,914 sur subject-eval-v1 ; les
+  4 autres jeux identiques. Une première passe avait donné des chiffres faux (statut
+  « unavailable ») : le DNS interne de Docker ne résolvait plus `ollama` ; mesure refaite.
+**Coût** : 1 appel de plus par offre, 2 s'il y a une discussion. `OFFER_REVIEW_AGENT=false` le
+coupe. **Limites** : gain faible et mesuré sur 32 cas fictifs ; le vérificateur ne voit
+que le texte, pas la mise en page.
+
+## ADR-054 — Lecteur de document commun en 4 étapes : page, ligne, lignes, pages (18 décembre 2026)
+
+**Demande** : l'extraction se fait page par page, puis ligne par ligne, puis on relie les
+lignes entre elles, et si les pages sont liées on les regroupe.
+
+**Constat** : seuls les catalogues écartaient les en-têtes et regroupaient les pages ; une
+offre en PDF mettait toutes ses pages bout à bout (en-têtes et « Page 2/3 » compris) ; nulle
+part une phrase ou une puce coupée sur deux lignes n'était recollée.
+
+**Décisions** (`app/documents/reading.py`, déterministe) :
+1. Page : en-têtes, pieds et numéros de page répétés écartés (règle des catalogues,
+   déplacée ici ; sur 2 pages, une ligne des deux pages écrite plus petite que le texte).
+2. Ligne : rôle titre (gras, plus grand, intitulé connu), libellé, puce ou texte.
+3. Lignes : une ligne qui continue la précédente lui est recollée (pas de ponctuation
+   finale, minuscule au début ou mot de liaison) ; avec la géométrie du PDF : même taille,
+   même colonne, petit écart ; sans géométrie (texte collé, capture) : seulement une ligne
+   longue ou un mot de liaison, et jamais devant un infinitif (spaCy : élément de liste).
+   Un titre, une puce ou un libellé ne continuent jamais une ligne.
+4. Pages : la dernière ligne d'une page et la première de la suivante, même test ; les
+   sujets d'un catalogue restent regroupés par le lecteur de sujets.
+- Chaque ligne recollée garde l'id de sa première ligne ; `joined_lines` donne toutes les
+  ids sources (preuves), `furniture_lines` les lignes écartées. Branché dans
+  `extract_offer` (CV × Offre texte/PDF/capture, recherche, sujets) et dans le lecteur de
+  catalogues. Sur un PDF, la première ligne en grand devient le titre quand le modèle n'en
+  donne pas ou donne une compétence (« Dart »). La version du lecteur entre dans la version
+  d'extraction et dans l'empreinte des PDF déjà lus.
+
+**Mesures** (nouveau jeu `offer-pdf-eval-v1` : 4 offres fictives rendues en vrais PDF,
+`--no-reader` pour comparer) : missions 0,73 → 1,0 ; livrables 0,75 → 1,0 (« Page 2/2 »
+n'est plus un livrable) ; obligatoires 0,95 → 1,0 ; en-tête 0,33 → 1,0. Jeux texte
+(subject-eval-v1/v2, offer-eval-v1/v2) : inchangés (un écart de lieu sur of02 déjà vu avant
+ce changement : variation du modèle). **Limites** : PDF synthétiques à une colonne ; deux
+colonnes, tableaux et vrais scans non mesurés ; une liste sans puces en minuscules dont les
+éléments ne commencent pas par un verbe peut encore être recollée si la ligne est longue.
+
+## ADR-053 — Modèle NLP spaCy dans l'extraction des offres, version d'extraction et PDF déjà lu (18 décembre 2026)
+
+**Demande** : ajouter un vrai modèle NLP spaCy pour les offres ; un document déjà traité doit
+donner le même résultat qu'un nouveau, en moins de temps.
+
+**Décisions** :
+- `fr_core_news_sm` (déjà installé pour les CV : aucune nouvelle installation) dans
+  `app/offers/nlp.py`, avec un EntityRuler `SKILL` construit depuis la taxonomie, placé
+  avant le NER statistique (un outil connu n'est plus lu comme une personne). Il décide :
+  tâche à l'infinitif (« Déployer le service », lu dans la phrase-cadre « Il faut … » car le
+  petit modèle prend un verbe isolé en majuscule pour un nom propre : 19/20 lignes justes) ;
+  terme inconnu d'une mission gardé seulement s'il est un nom (PROPN ou entité) ; titre de
+  sujet pris pour l'entreprise rendu au titre quand il ne contient aucune entité.
+- Texte anglais : non analysé par ce modèle français, les règles décident. Modèle chargé au
+  démarrage dans un fil (7 à 11 s) ; appels sérialisés par un verrou ; analyses en cache.
+- **Version d'extraction** (`app/offers/version.py`) : méthode, prompts, règles, agent de
+  rôles, spaCy, schéma et modèle. Une extraction gardée d'une autre version est ignorée
+  (sujet affiché « non analysé »), refaite une seule fois, puis gardée. Le catalogue d'offres
+  utilise la même version.
+- **PDF déjà lu** : empreinte sha256 du fichier et des réglages de lecture ; le même PDF
+  redéposé par le même compte rend son document (plan, sujets, analyses gardées) sans
+  relecture ni appel au modèle, classé pour le CV choisi.
+
+**Alternatives écartées** : un NER entraîné sur des compétences (aucune donnée annotée
+réelle ; à décider séparément) ; `fr_core_news_md/lg` ou un modèle anglais (installation
+non demandée) ; garder les anciennes extractions (résultats différents d'un nouveau dépôt).
+
+**Mesures** (mêmes 4 jeux synthétiques qu'ADR-052) : aucune régression ; en-tête
+subject-eval-v2 0,91 → 1,0 et offer-eval-v1 0,97 → 1,0 (titre plus pris pour l'entreprise) ;
+les autres mesures sont identiques à celles obtenues avec les règles d'orthographe qu'il
+remplace. **Limites** : petit modèle bruité (« Écrire » mal lu) ; pas d'analyse en anglais ;
+mémoire : la VM Docker (7,6 Go, dont 5 Go pour Ollama) a manqué de mémoire pendant un
+rechargement automatique au premier chargement simultané de spaCy ; redémarrage nécessaire.
+Changer de version relance l'extraction des offres du catalogue (209 en file au redémarrage).
+
+## ADR-052 — Agent local de rôles de sections et vocabulaire des fiches de sujets, pour toute extraction d'offre (18 décembre 2026)
+
+**Demande** : extraire intelligemment le nom du sujet, sa description, ses missions et ses
+technologies (« frameworks ») et les placer correctement, avec un agent NLP qui serve
+partout : sujets d'un catalogue PDF, « CV × Offre » (texte collé, PDF, capture) et « Trouver
+des offres ».
+
+**Constat mesuré** (jeu synthétique `subject-eval-v1`, 8 fiches) : missions F1 0,21 ; les
+intitulés des fiches (« Travail demandé », « Contexte », « Environnement technique ») étaient
+inconnus ; la pile du projet était lue comme obligatoire à côté d'une vraie rubrique de
+compétences, ce qui baissait le pourcentage ; les verbes des missions (« Collecter ») étaient
+gardés comme compétences « citées ».
+
+**Décisions** :
+- Un seul point d'entrée, `extract_offer` : toutes les entrées en profitent sans code dédié.
+- **Déterministe d'abord** : vocabulaire des fiches (contexte, travail demandé, objectifs,
+  fonctionnalités, mots-clés, encadrant…), nouveau type de section `stack` (technologies du
+  projet : « citées » quand l'offre a sa rubrique de compétences, obligatoires sinon, ADR-030
+  conservé), libellés en ligne (« Compétences souhaitées : Dart ») lus comme une section
+  d'une ligne, et dans les missions un terme inconnu de la taxonomie n'est gardé que s'il est
+  écrit comme un nom (« Flutter », pas « Collecter » en tête de phrase).
+- **Agent de rôles** (`app/offers/roles.py`, qwen3:4b local) appelé **seulement** quand il
+  reste des intitulés hors vocabulaire : un appel, mis en cache 24 h, texte de l'offre seul.
+  Il répond un rôle par numéro d'intitulé, dans une liste fermée (missions, compétences
+  requises, atouts, technologies, contexte, livrables, infos pratiques, avantages,
+  entreprise, pas un intitulé). Il n'écrit aucun texte ; Pydantic refuse un rôle hors liste,
+  un numéro inconnu est ignoré, un intitulé connu n'est jamais réétiqueté, et le code
+  corrige « livrables » en « missions » quand les lignes commencent par des infinitifs.
+- Les intitulés interprétés sont affichés (avertissement de l'offre) pour qu'un mauvais rôle
+  se voie. `OFFER_ROLE_AGENT=false` le coupe (CV × Offre, sujets, ingestion du catalogue ;
+  la recherche en direct le garde actif). La version du catalogue d'offres inclut la
+  version de l'agent : les offres déjà extraites sont relues.
+
+**Alternatives écartées** : un LLM qui réécrit toute l'offre en champs (invention possible,
+plus lent, exposé à l'injection) ; un modèle de classification à entraîner ou installer
+(non demandé, aucune donnée annotée réelle) ; appeler l'agent sur chaque offre (inutile quand
+le vocabulaire suffit : il n'est jamais appelé sur `offer-eval-v1/v2`).
+
+**Mesures** (qwen3:4b-instruct local, F1) :
+
+| Jeu | Mesure | Avant | Après |
+|---|---|---|---|
+| subject-eval-v1 (8) | missions / citées / toutes compétences | 0,21 / 0,36 / 0,86 | 0,88 / 1,0 / 0,99 |
+| subject-eval-v2 (6, intitulés inédits) | obligatoires / missions / livrables, sans → avec agent | 0,58 / 0 / 0 | 1,0 / 1,0 / 1,0 |
+| offer-eval-v1, offer-eval-v2 | toutes mesures | inchangées | inchangées (v2 : 1,0) |
+
+Pièges extraits : 0 partout. Le vocabulaire a été ajusté sur `subject-eval-v1` ; seul
+`subject-eval-v2`, écrit ensuite, mesure la généralisation, et il reste petit et synthétique.
+**Non mesuré** : vraies offres et vrais catalogues, captures d'écran (même code, pas de mesure
+dédiée).
+
+## ADR-051 — Lecture des catalogues par pages, domaines, structure recopiée et agent de structure local (17 décembre 2026)
+
+**Demande** : lire les catalogues page par page (un sujet par page, titre sur une page et
+présentation sur la suivante, domaine puis ses sujets), présenter la structure du document
+comme il la présente (titre puis courte description telle qu'écrite), et construire un agent
+capable de comprendre la structure si c'est recommandé.
+
+**Décisions** :
+- Règles déterministes d'abord, plusieurs découpages comparés (pages, rubriques répétées,
+  taille des titres) sur le nombre de sujets complets ; égalité au plus sûr (pages).
+- En-têtes et pieds de page répétés écartés avant toute lecture : sans cela un sujet sur deux
+  pages est coupé par l'en-tête de la seconde.
+- Domaines : libellés (« Domaine : », « Pôle ») ou par la structure (page de séparation, titre
+  suivi directement de ses sujets ; deux au moins, pour ne pas prendre le titre du document).
+- Extraits et présentations **recopiés**, coupés à un mot : aucune génération, rien d'inventé.
+- **Agent de structure recommandé seulement en repli** : le modèle local reçoit un squelette
+  et répond des numéros de lignes, jamais du texte. Le code vérifie chaque numéro et garde la
+  réponse seulement si elle trouve plus de sujets que les règles. Mesuré : 0,6 à 1,1 s par
+  appel ; il résout 3 mises en page synthétiques que les règles ne lisent pas (C, D, E).
+  Il n'est pas appelé quand les libellés, les pages ou les rubriques répétées suffisent.
+
+- **Un sujet n'est montré qu'une fois** (ajout du même jour, à la demande) : mentions
+  (sommaire, page d'accueil, présentation répétée) repliées sur la présentation la plus
+  complète, suites sur la page suivante réunies, homonymes aux fiches différentes gardés
+  séparés ; le sommaire du document devient une stratégie de découpage. Ces règles sont dans
+  le code : mesuré, le petit modèle désigne les lignes du sommaire quelle que soit la
+  consigne, et une consigne de « prudence » lui fait omettre de vrais sujets.
+
+**Alternatives écartées** : un LLM qui réécrit la structure ou résume les sujets (invention
+possible, lent sur 120 pages, exposé à l'injection) ; un agent appelé sur chaque document
+(GPU occupé pour rien quand les règles suffisent) ; un modèle de mise en page (LayoutLM…)
+à installer (nouveau modèle, non demandé).
+
+**Mesures et limites** : docs/SUBJECT_DOCUMENTS.md (5 catalogues synthétiques).
+
+## ADR-050 — OCR local des catalogues PDF scannés et limite de 120 pages (17 décembre 2026)
+
+**Demande** : lire aussi les catalogues de sujets scannés et accepter des PDF jusqu'à 120 pages.
+
+**Décisions** :
+- Seules les pages **sans texte** (< 20 caractères) passent par l'OCR ; une page qui a du texte
+  garde la lecture exacte du PDF. Un catalogue mixte est donc lu au mieux des deux.
+- **Tesseract local**, déjà installé pour les captures d'offres (ADR-028) : aucun nouveau
+  modèle, aucune dépendance, aucun envoi externe. Le modèle de vision n'est pas utilisé ici :
+  23 à 99 s par image mesurés en direct (ADR-028, changement de modèle sur le GPU partagé),
+  soit bien plus d'une heure pour 120 pages.
+- Processus enfant isolé (mémoire limitée sous Linux, délai global, 60 s par page), rendu
+  PyMuPDF 200 dpi, 4 pages en parallèle au plus (moitié des cœurs).
+- L'OCR produit des lignes avec position et hauteur des mots, réinjectées dans la même
+  géométrie que les PDF texte : plan et découpage en sujets inchangés (aucune règle à part).
+  Les tailles proches (≤ 8 %) forment un seul niveau de titre, l'OCR les mesurant à ± 1 pt.
+- Corrections OCR déterministes limitées aux noms d'outils connus, listées à l'utilisateur ;
+  jamais un mot du dictionnaire ni un nombre.
+- Limites de cette route seulement : 120 pages, 50 Mo, 600 000 caractères, 60 s de parsing,
+  150 sujets, 600 titres. Le CV et les offres gardent 20 pages et 10 Mo (limite de taille
+  de requête par route dans le middleware). `SUBJECT_OCR=false` désactive l'OCR.
+
+**Alternatives écartées** : OCRmyPDF (nouvelle dépendance système, réécrit le PDF) ; OCR de
+toutes les pages (plus lent, moins exact que le texte du PDF) ; modèle de vision (trop lent).
+
+**Mesures et limites** : docs/SUBJECT_DOCUMENTS.md (120 pages scannées en 29 s sur 20 cœurs,
+confiance 93 % sur des scans synthétiques nets ; vrais scans non mesurés).
+
 ## ADR-049 — Documents de sujets PDF : plan, découpage déterministe, extraction gardée par sujet (17 décembre 2026)
 
 **Demande** : déposer dans « CV × Offre » le PDF d'un sujet ou le catalogue de sujets d'une
@@ -20,7 +370,7 @@ candidatures ; une analyse ne doit jamais être refaite.
   à la demande. Seuils : ≥ 35 % « correspondent », ≥ 55 % (bon alignement) ajoutés à la
   liste de recherche.
 - Source `document` ajoutée aux offres et aux candidatures ; clé `document://{id}/{n}`.
-- Jusqu'à 60 pages pour cette entrée (20 pour un CV ou une offre).
+- Jusqu'à 60 pages pour cette entrée (20 pour un CV ou une offre) ; porté à 120 par ADR-050.
 
 **Alternatives écartées** : découpage par le LLM (lent, non vérifiable, exposé à l'injection) ;
 garder le PDF (inutile, données de l'entreprise) ; analyser tous les sujets d'office (GPU

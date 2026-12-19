@@ -40,6 +40,10 @@ class RequirementMatch(BaseModel):
     )
     evidence: list[CvEvidence] = Field(default_factory=list)
     offer_source: str
+    alternatives: list[str] = Field(
+        default_factory=list,
+        description="Other options of 'A, B ou C': one of them is enough, counted once",
+    )
 
 
 class LanguageMatch(BaseModel):

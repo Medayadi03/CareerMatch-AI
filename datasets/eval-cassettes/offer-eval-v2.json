@@ -1,0 +1,210 @@
+{
+"0b3d4c1fc16c2041c359a5de7035c99b841152b778691396dd5e9d17351634e3": {
+"completion_tokens": 37,
+"content": "{\n  \"answers\": [\n    {\n      \"decision\": \"reject\",\n      \"id\": 1,\n      \"reason\": \"not_the_title\"\n    }\n  ]\n}",
+"load_ms": 1.58523,
+"prompt_ms": 64.169,
+"prompt_tokens": 252,
+"provider_latency_ms": 1041.69097
+},
+"10e59d50ac096869c9eecc65d215c90668e1bd4a0c51494f53474e380ac9012e": {
+"completion_tokens": 79,
+"content": "{\"issues\": [{\"kind\": \"missing_skill\", \"line\": \"L8\", \"value\": \"modern tools and technologies\"}, {\"kind\": \"not_a_skill\", \"line\": \"L9\", \"value\": \"communication skills\"}, {\"kind\": \"missing_mission\", \"line\": \"L4\", \"value\": \"Present your work at the end of the internship\"}]}",
+"load_ms": 1.042259,
+"prompt_ms": 88.041,
+"prompt_tokens": 432,
+"provider_latency_ms": 2211.441347
+},
+"15b09cf2498d93185f1d18cea4450e506377aa8e885c08e2ec54c349a6bfc2e7": {
+"completion_tokens": 150,
+"content": "{\n  \"items\": [\n    {\"category\": \"technical\", \"name\": \"Python\", \"strength\": \"mandatory\"},\n    {\"category\": \"technical\", \"name\": \"natural language processing\", \"strength\": \"mandatory\"},\n    {\"category\": \"technical\", \"name\": \"Git\", \"strength\": \"mandatory\"},\n    {\"category\": \"technical\", \"name\": \"GitLab CI\", \"strength\": \"mandatory\"},\n    {\"category\": \"soft_skill\", \"name\": \"driving licence\", \"strength\": \"mandatory\"},\n    {\"category\": \"other\", \"name\": \"availability\", \"strength\": \"mandatory\"},\n    {\"category\": \"language\", \"name\": \"English\", \"strength\": \"mandatory\"}\n  ]\n}",
+"load_ms": 1.251431,
+"prompt_ms": 78.495,
+"prompt_tokens": 438,
+"provider_latency_ms": 3292.814574
+},
+"1a22bfe934b66538a1b42591b368a9bd9758e6f48c70a3902859a1214b1ad002": {
+"completion_tokens": 219,
+"content": "{\"issues\": [{\"kind\": \"missing_skill\", \"line\": \"L4\", \"value\": \"LangChain\"}, {\"kind\": \"not_a_skill\", \"line\": \"L10\", \"value\": \"6 mois\"}, {\"kind\": \"missing_mission\", \"line\": \"L3\", \"value\": \"Développer un assistant basé sur des grands modèles de langage (LLM)\"}, {\"kind\": \"missing_mission\", \"line\": \"L4\", \"value\": \"Mettre en place un pipeline RAG avec LangChain\"}, {\"kind\": \"wrong_title\", \"line\": \"L1\", \"value\": \"Ingénieur IA générative\"}, {\"kind\": \"missing_skill\", \"line\": \"L9\", \"value\": \"vision par ordinateur\"}, {\"kind\": \"not_a_skill\", \"line\": \"L5\", \"value\": \"Traitement automatique du langage\"}, {\"kind\": \"not_a_skill\", \"line\": \"L6\", \"value\": \"Natural Language Processing\"}]}",
+"load_ms": 3.361702,
+"prompt_ms": 96.046,
+"prompt_tokens": 494,
+"provider_latency_ms": 5716.808842
+},
+"1bae64b3e3b0924a837fe70e50fb4bcd2494cb586668c14bc480828ec3ee3959": {
+"completion_tokens": 68,
+"content": "{\n  \"company\": \"Datavia\",\n  \"contract_type\": \"Stage\",\n  \"duration\": null,\n  \"education\": null,\n  \"experience\": \"débutant accepté\",\n  \"location\": \"Sfax\",\n  \"title\": \"stage PFE\",\n  \"work_mode\": \"sur site\"\n}",
+"load_ms": 1.781862,
+"prompt_ms": 351.261,
+"prompt_tokens": 468,
+"provider_latency_ms": 4570.727348
+},
+"334bfe55dd67c7b5874fc812eb888e2359fff4d3643260019a950e38072f6309": {
+"completion_tokens": 68,
+"content": "{\n  \"company\": \"AtlasMind\",\n  \"contract_type\": \"Stage\",\n  \"duration\": \"6 mois\",\n  \"education\": \"\",\n  \"experience\": \"\",\n  \"location\": \"Tunis\",\n  \"title\": \"Ingénieur IA générative\",\n  \"work_mode\": \"hybride\"\n}",
+"load_ms": 1.641119,
+"prompt_ms": 119.201,
+"prompt_tokens": 470,
+"provider_latency_ms": 3448.095674
+},
+"42b9948fb9d8f8172423ef0f62e6f1612ddef06ae39a157e6027aec0f93087aa": {
+"completion_tokens": 90,
+"content": "{\n  \"items\": [\n    {\n      \"category\": \"technical\",\n      \"name\": \"PyTorch\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"technical\",\n      \"name\": \"unit tests\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"technical\",\n      \"name\": \"technical reports\",\n      \"strength\": \"mandatory\"\n    }\n  ]\n}",
+"load_ms": 1.843988,
+"prompt_ms": 82.542,
+"prompt_tokens": 407,
+"provider_latency_ms": 2050.204929
+},
+"53174dae8e8711753cff1efcf8ab4d88c96286880c5d9ea3ab881b4333bb27a6": {
+"completion_tokens": 119,
+"content": "{\"issues\": [{\"kind\": \"missing_skill\", \"line\": \"L9\", \"value\": \"outils de développement\"}, {\"kind\": \"not_a_skill\", \"line\": \"L13\", \"value\": \"disponible à partir de février 2027\"}, {\"kind\": \"missing_mission\", \"line\": \"L6\", \"value\": \"rapport de stage, code source et démonstration\"}, {\"kind\": \"wrong_title\", \"line\": \"L1\", \"value\": \"Développeur Data (H/F)\"}]}",
+"load_ms": 1.365618,
+"prompt_ms": 117.293,
+"prompt_tokens": 560,
+"provider_latency_ms": 3319.276276
+},
+"54e58ad4282c045999e80152e670b146ac94e73190fd62c161ce7f7efdf94131": {
+"completion_tokens": 64,
+"content": "{\n  \"items\": [\n    {\n      \"category\": \"technical\",\n      \"name\": \"Hugging Face Transformers\",\n      \"strength\": \"optional\"\n    },\n    {\n      \"category\": \"technical\",\n      \"name\": \"Docker\",\n      \"strength\": \"optional\"\n    }\n  ]\n}",
+"load_ms": 1.148955,
+"prompt_ms": 83.442,
+"prompt_tokens": 398,
+"provider_latency_ms": 1817.723319
+},
+"60150be1f4e79cf67b450faa587904ae62d8c25ddea7d24891f919629f147566": {
+"completion_tokens": 37,
+"content": "{\n  \"answers\": [\n    {\n      \"decision\": \"reject\",\n      \"id\": 1,\n      \"reason\": \"not_the_title\"\n    }\n  ]\n}",
+"load_ms": 1.195534,
+"prompt_ms": 62.128,
+"prompt_tokens": 242,
+"provider_latency_ms": 880.53294
+},
+"6289fb370637e07b86949d4fc26e2d9af5b6eff9649a0e888fc32718ed741709": {
+"completion_tokens": 215,
+"content": "{\"issues\": [{\"kind\": \"missing_skill\", \"line\": \"L4\", \"value\": \"FastAPI\"}, {\"kind\": \"missing_skill\", \"line\": \"L4\", \"value\": \"React\"}, {\"kind\": \"missing_skill\", \"line\": \"L1\", \"value\": \"REST\"}, {\"kind\": \"not_a_skill\", \"line\": \"L1\", \"value\": \"le code source\"}, {\"kind\": \"not_a_skill\", \"line\": \"L1\", \"value\": \"un guide d'installation\"}, {\"kind\": \"not_a_skill\", \"line\": \"L1\", \"value\": \"le rapport de PFE\"}, {\"kind\": \"missing_mission\", \"line\": \"L1\", \"value\": \"concevra une API REST avec FastAPI et une interface React\"}, {\"kind\": \"missing_mission\", \"line\": \"L1\", \"value\": \"Les livrables attendus sont le code source, un guide d'installation et le rapport de PFE\"}]}",
+"load_ms": 2.014513,
+"prompt_ms": 62.885,
+"prompt_tokens": 346,
+"provider_latency_ms": 5460.056931
+},
+"63339d2c9ba4471f5912f06c75bdbd3379f5deda04e33a9b21313bcae465441a": {
+"completion_tokens": 90,
+"content": "{\n  \"items\": [\n    {\n      \"category\": \"technical\",\n      \"name\": \"Power BI\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"soft_skill\",\n      \"name\": \"documentation\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"technical\",\n      \"name\": \"développement\",\n      \"strength\": \"mandatory\"\n    }\n  ]\n}",
+"load_ms": 1.944557,
+"prompt_ms": 172.151,
+"prompt_tokens": 423,
+"provider_latency_ms": 2761.084962
+},
+"67f6c24dc8567994640c83be1ae0d0876d0cd4ae6dcbd7f87552a3afbaa2e5d7": {
+"completion_tokens": 205,
+"content": "{\n  \"items\": [\n    {\n      \"category\": \"technical\",\n      \"name\": \"Python\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"technical\",\n      \"name\": \"SQL\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"technical\",\n      \"name\": \"outils de développement\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"technical\",\n      \"name\": \"nouvelles technologies\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"soft_skill\",\n      \"name\": \"esprit d'analyse\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"domain\",\n      \"name\": \"apprentissage automatique\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"domain\",\n      \"name\": \"machine learning\",\n      \"strength\": \"mandatory\"\n    }\n  ]\n}",
+"load_ms": 2.257405,
+"prompt_ms": 130.024,
+"prompt_tokens": 489,
+"provider_latency_ms": 4386.109937
+},
+"7988f7eef5bf31beded4d8bf4167609eb213b7ec04a9ce83cf00ce1e03b64270": {
+"completion_tokens": 62,
+"content": "{\n  \"items\": [\n    {\n      \"category\": \"technical\",\n      \"name\": \"features\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"soft_skill\",\n      \"name\": \"presentation\",\n      \"strength\": \"mandatory\"\n    }\n  ]\n}",
+"load_ms": 1.819293,
+"prompt_ms": 108.111,
+"prompt_tokens": 410,
+"provider_latency_ms": 2124.367128
+},
+"7e204be775b0808e17388fbd7d6f896588be1e9cefa9049030bd203d6f5820f6": {
+"completion_tokens": 167,
+"content": "{\"issues\": [{\"kind\": \"missing_skill\", \"line\": \"L6\", \"value\": \"Security+\"}, {\"kind\": \"not_a_skill\", \"line\": \"L10\", \"value\": \"6 mois\"}, {\"kind\": \"not_a_skill\", \"line\": \"L11\", \"value\": \"mobilité nationale\"}, {\"kind\": \"missing_mission\", \"line\": \"L8\", \"value\": \"Réaliser des tests d'intrusion avec Burp Suite et Nmap\"}, {\"kind\": \"missing_mission\", \"line\": \"L9\", \"value\": \"Rédiger les rapports d'audit\"}, {\"kind\": \"wrong_title\", \"line\": \"L12\", \"value\": \"PFE Cybersécurité\"}]}",
+"load_ms": 2.011066,
+"prompt_ms": 100.826,
+"prompt_tokens": 494,
+"provider_latency_ms": 4361.424367
+},
+"831872369ed993da5dd542801945af7b53da2651d09ee3edb42b8f8484618d31": {
+"completion_tokens": 195,
+"content": "{\n  \"items\": [\n    {\n      \"category\": \"technical\",\n      \"name\": \"FastAPI\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"technical\",\n      \"name\": \"React\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"technical\",\n      \"name\": \"Python\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"technical\",\n      \"name\": \"PostgreSQL\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"technical\",\n      \"name\": \"Docker\",\n      \"strength\": \"optional\"\n    },\n    {\n      \"category\": \"soft_skill\",\n      \"name\": \"anglais\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"soft_skill\",\n      \"name\": \"Permis B\",\n      \"strength\": \"optional\"\n    }\n  ]\n}",
+"load_ms": 2.534233,
+"prompt_ms": 115.751,
+"prompt_tokens": 468,
+"provider_latency_ms": 4381.702003
+},
+"8d3b18e6ea6519820827e39d93a190535176e08b69cde0471066c1c1341a1909": {
+"completion_tokens": 66,
+"content": "{\n  \"company\": \"QuantaVerse\",\n  \"contract_type\": \"Internship\",\n  \"duration\": \"6 mois\",\n  \"education\": \"\",\n  \"experience\": \"\",\n  \"location\": \"Tunis\",\n  \"title\": \"Machine Learning Intern\",\n  \"work_mode\": \"sur site\"\n}",
+"load_ms": 1.793006,
+"prompt_ms": 93.865,
+"prompt_tokens": 452,
+"provider_latency_ms": 2532.793707
+},
+"97bbc3c732af6557d85cbfd78c8c39413794b179339cf8bb061112ab328ac699": {
+"completion_tokens": 199,
+"content": "{\n  \"items\": [\n    {\n      \"category\": \"technical\",\n      \"name\": \"sécurité informatique\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"technical\",\n      \"name\": \"Linux\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"technical\",\n      \"name\": \"Python\",\n      \"strength\": \"optional\"\n    },\n    {\n      \"category\": \"certification\",\n      \"name\": \"CEH\",\n      \"strength\": \"optional\"\n    },\n    {\n      \"category\": \"certification\",\n      \"name\": \"Security+\",\n      \"strength\": \"optional\"\n    },\n    {\n      \"category\": \"language\",\n      \"name\": \"français\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"language\",\n      \"name\": \"anglais\",\n      \"strength\": \"mandatory\"\n    }\n  ]\n}",
+"load_ms": 1.798351,
+"prompt_ms": 103.853,
+"prompt_tokens": 450,
+"provider_latency_ms": 4179.314714
+},
+"9f8ddfb2ad81e9e3149fb6011166d8c2c75fb47a125e848d2924cc3f717c60e5": {
+"completion_tokens": 175,
+"content": "{\n  \"items\": [\n    {\n      \"category\": \"technical\",\n      \"name\": \"Traitement automatique du langage\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"technical\",\n      \"name\": \"Natural Language Processing\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"technical\",\n      \"name\": \"Python 3\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"technical\",\n      \"name\": \"JS\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"technical\",\n      \"name\": \"TypeScript\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"technical\",\n      \"name\": \"Vision par ordinateur\",\n      \"strength\": \"optional\"\n    }\n  ]\n}",
+"load_ms": 1.848074,
+"prompt_ms": 98.661,
+"prompt_tokens": 436,
+"provider_latency_ms": 3773.923437
+},
+"9ff16ecf69514670b450251fb6d64afc7945757bef6a1e2f52fe20c630b340d0": {
+"completion_tokens": 196,
+"content": "{\n  \"items\": [\n    {\n      \"category\": \"domain\",\n      \"name\": \"Computer science student\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"technical\",\n      \"name\": \"programming fundamentals\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"technical\",\n      \"name\": \"Java\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"technical\",\n      \"name\": \"Kotlin\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"technical\",\n      \"name\": \"modern tools and technologies\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"soft_skill\",\n      \"name\": \"communication skills\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"language\",\n      \"name\": \"EU work eligibility\",\n      \"strength\": \"mandatory\"\n    }\n  ]\n}",
+"load_ms": 2.526505,
+"prompt_ms": 102.158,
+"prompt_tokens": 444,
+"provider_latency_ms": 6503.334777
+},
+"a1912854da2d5faf36c137e64de6849859f21cb3c2fcb24ce86612ff2a9ad12b": {
+"completion_tokens": 92,
+"content": "{\n  \"items\": [\n    {\n      \"category\": \"technical\",\n      \"name\": \"Burp Suite\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"technical\",\n      \"name\": \"Nmap\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"technical\",\n      \"name\": \"rapports d'audit\",\n      \"strength\": \"mandatory\"\n    }\n  ]\n}",
+"load_ms": 3.469306,
+"prompt_ms": 106.243,
+"prompt_tokens": 418,
+"provider_latency_ms": 2372.461938
+},
+"a4a4027157e9f2db75b2efebaed8b7600c7182e2ca94f118304a3467a5666698": {
+"completion_tokens": 121,
+"content": "{\n  \"items\": [\n    {\n      \"category\": \"technical\",\n      \"name\": \"Développer\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"technical\",\n      \"name\": \"grands modèles de langage\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"technical\",\n      \"name\": \"pipeline RAG\",\n      \"strength\": \"mandatory\"\n    },\n    {\n      \"category\": \"technical\",\n      \"name\": \"LangChain\",\n      \"strength\": \"mandatory\"\n    }\n  ]\n}",
+"load_ms": 4.631196,
+"prompt_ms": 103.94,
+"prompt_tokens": 421,
+"provider_latency_ms": 2692.811137
+},
+"bb8d4d27fe04a856faab1e2cb010869e8abe90e7afbcf7cb8da28233c49541e5": {
+"completion_tokens": 66,
+"content": "{\n  \"company\": \"BrightPath Labs\",\n  \"contract_type\": \"Internship\",\n  \"duration\": null,\n  \"education\": \"Computer science student\",\n  \"experience\": null,\n  \"location\": \"Remote\",\n  \"title\": \"Software Engineering Intern\",\n  \"work_mode\": \"remote\"\n}",
+"load_ms": 1.848915,
+"prompt_ms": 124.757,
+"prompt_tokens": 451,
+"provider_latency_ms": 1881.47511
+},
+"c3cca02f9fdfe32c7791713f7d0c549dacee05a38bb9019d8c8160e720796a1e": {
+"completion_tokens": 49,
+"content": "{\"issues\": [{\"kind\": \"missing_skill\", \"line\": \"L13\", \"value\": \"Docker\"}, {\"kind\": \"not_a_skill\", \"line\": \"unit tests\", \"value\": \"unit tests\"}]}",
+"load_ms": 1.08849,
+"prompt_ms": 92.514,
+"prompt_tokens": 478,
+"provider_latency_ms": 1215.96879
+},
+"daaefd8a7de21953e249a141b339b85908ce0ef4a675cec219ff8d9da6e08e55": {
+"completion_tokens": 74,
+"content": "{\n  \"company\": \"NeoLytics\",\n  \"contract_type\": \"Stage\",\n  \"duration\": null,\n  \"education\": \"Bac+5 en informatique\",\n  \"experience\": null,\n  \"location\": \"Sousse, Tunisie\",\n  \"title\": \"Développeur Data\",\n  \"work_mode\": null\n}",
+"load_ms": 1.49465,
+"prompt_ms": 131.235,
+"prompt_tokens": 510,
+"provider_latency_ms": 3033.381953
+},
+"dce86122bb0505cf2b73ac43c4866fc986a25a76c6b5b7429891f03c1316f829": {
+"completion_tokens": 79,
+"content": "{\n  \"company\": \"ShieldCore\",\n  \"contract_type\": \"Stage\",\n  \"duration\": \"6 mois\",\n  \"education\": \"Bac+3\",\n  \"experience\": \"débutant accepté\",\n  \"location\": \"Ariana\",\n  \"title\": \"PFE Cybersécurité\",\n  \"work_mode\": \"sur site\"\n}",
+"load_ms": 1.045684,
+"prompt_ms": 297.232,
+"prompt_tokens": 486,
+"provider_latency_ms": 6539.161331
+}
+}

@@ -70,8 +70,25 @@ class Settings(BaseSettings):
     catalog_ingestion: bool = False
     catalog_feed_seconds: int = Field(default=3600, ge=600, le=86_400)
     catalog_retention_days: int = Field(default=21, ge=1, le=90)
-    # Subject documents (a company's catalogue of PFE subjects): longer than a CV or an offer.
-    subject_pdf_max_pages: int = Field(default=60, ge=1, le=100)
+    # Subject documents (a company's catalogue of PFE subjects): longer than a CV or an offer,
+    # and often scanned (user's request 2026-12-17: 120 pages; a 120-page scan is 15-40 MB).
+    subject_pdf_max_pages: int = Field(default=120, ge=1, le=200)
+    subject_pdf_max_bytes: int = Field(default=50 * 1024 * 1024, gt=0, le=100 * 1024 * 1024)
+    subject_pdf_max_characters: int = Field(default=600_000, gt=0, le=2_000_000)
+    subject_parse_timeout_seconds: float = Field(default=60, gt=0, le=300)
+    # Scanned pages read by Tesseract (local, no model): off only to keep CI fast if needed.
+    subject_ocr: bool = True
+    # Local model pointing at subject/domain lines when the layout rules hesitate (ADR-051)
+    subject_structure_agent: bool = True
+    # Local model naming the role of offer headings outside the vocabulary (ADR-052):
+    # CV x Offre (text, PDF, screenshot), offer search and catalogue subjects.
+    offer_role_agent: bool = True
+    # Second agent checking every extraction, discussion with the extractor (ADR-055).
+    offer_review_agent: bool = True
+    # spaCy model reading the grammar of offers (ADR-053); '' = rules only. Already installed.
+    offer_nlp_model: str = "fr_core_news_sm"
+    # Load it at start-up (about 7-9 s) so the first offer does not wait; off in tests.
+    offer_nlp_warm_up: bool = True
     pfebooks_timeout_seconds: float = Field(default=20, gt=0, le=60)
     # Built student site (frontend/dist), served on / by the same container. Absent folder
     # (tests, local backend without a build): the API runs alone.

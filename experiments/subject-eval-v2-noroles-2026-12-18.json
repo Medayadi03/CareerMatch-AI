@@ -1,0 +1,366 @@
+{
+  "corpus": "subject-eval-v2",
+  "offer_count": 6,
+  "model": "qwen3:4b-instruct",
+  "section_roles": false,
+  "python": "3.12.12",
+  "summary": {
+    "mandatory": {
+      "tp": 11,
+      "fp": 15,
+      "fn": 1,
+      "precision": 0.4231,
+      "recall": 0.9167,
+      "f1": 0.5789
+    },
+    "optional": {
+      "tp": 5,
+      "fp": 0,
+      "fn": 1,
+      "precision": 1.0,
+      "recall": 0.8333,
+      "f1": 0.9091
+    },
+    "mentioned": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 15,
+      "precision": 1.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "any": {
+      "tp": 31,
+      "fp": 0,
+      "fn": 2,
+      "precision": 1.0,
+      "recall": 0.9394,
+      "f1": 0.9688
+    },
+    "header": {
+      "tp": 5,
+      "fp": 0,
+      "fn": 1,
+      "precision": 1.0,
+      "recall": 0.8333,
+      "f1": 0.9091
+    },
+    "constraints": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "deliverables": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 7,
+      "precision": 1.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "missions": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 16,
+      "precision": 1.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "years_accuracy": 1.0,
+    "trap_rate": 0.0,
+    "traps_extracted": 0,
+    "traps_total": 28,
+    "education_presence_accuracy": 1.0,
+    "wall_ms_mean": 7915.6,
+    "prompt_tokens_mean": 2346.0,
+    "completion_tokens_mean": 389.7
+  },
+  "per_offer": [
+    {
+      "id": "sw01-tu-vas-faire",
+      "status": "completed",
+      "wall_ms": 10999.158,
+      "llm_calls": 7,
+      "section_roles": {},
+      "prompt_tokens": 2944,
+      "completion_tokens": 541,
+      "rejected_values": 14,
+      "lexicon_additions": 0,
+      "f1": {
+        "mandatory": 0.5,
+        "optional": 0.0,
+        "mentioned": 0.0,
+        "any": 1.0
+      },
+      "errors": {
+        "mandatory": {
+          "missed": [],
+          "extra": [
+            "scikit-learn",
+            "Flask",
+            "Airflow",
+            "PostgreSQL"
+          ]
+        },
+        "optional": {
+          "missed": [
+            "Airflow"
+          ],
+          "extra": []
+        },
+        "mentioned": {
+          "missed": [
+            "scikit-learn",
+            "Flask",
+            "PostgreSQL"
+          ],
+          "extra": []
+        },
+        "missions": {
+          "missed": [
+            "Analyser l'historique des inscriptions",
+            "Concevoir un moteur de recommandation avec scikit-learn",
+            "Exposer les recommandations avec Flask"
+          ]
+        }
+      }
+    },
+    {
+      "id": "sw02-capitales",
+      "status": "completed",
+      "wall_ms": 8051.211,
+      "llm_calls": 6,
+      "section_roles": {},
+      "prompt_tokens": 2536,
+      "completion_tokens": 401,
+      "rejected_values": 11,
+      "lexicon_additions": 0,
+      "f1": {
+        "mandatory": 0.4,
+        "optional": 1.0,
+        "mentioned": 0.0,
+        "any": 0.888888888888889
+      },
+      "errors": {
+        "mandatory": {
+          "missed": [
+            "Bases de données relationnelles"
+          ],
+          "extra": [
+            "NestJS",
+            "React"
+          ]
+        },
+        "mentioned": {
+          "missed": [
+            "NestJS",
+            "React"
+          ],
+          "extra": []
+        },
+        "deliverables": {
+          "missed": [
+            "Code source documenté",
+            "Rapport de fin de stage"
+          ],
+          "extra": []
+        },
+        "title": {
+          "gold": "Plateforme de suivi des colis",
+          "pred": null
+        },
+        "missions": {
+          "missed": [
+            "Développer une API de suivi avec NestJS",
+            "Construire une interface web avec React",
+            "Envoyer des alertes par e-mail"
+          ]
+        }
+      }
+    },
+    {
+      "id": "sw03-inline-unseen",
+      "status": "completed",
+      "wall_ms": 3848.564,
+      "llm_calls": 2,
+      "section_roles": {},
+      "prompt_tokens": 1029,
+      "completion_tokens": 191,
+      "rejected_values": 2,
+      "lexicon_additions": 0,
+      "f1": {
+        "mandatory": 0.8,
+        "optional": 1.0,
+        "mentioned": 0.0,
+        "any": 1.0
+      },
+      "errors": {
+        "mandatory": {
+          "missed": [],
+          "extra": [
+            "PyTorch"
+          ]
+        },
+        "mentioned": {
+          "missed": [
+            "PyTorch"
+          ],
+          "extra": []
+        },
+        "deliverables": {
+          "missed": [
+            "Modèle évalué",
+            "Tableau de bord de suivi"
+          ],
+          "extra": []
+        },
+        "missions": {
+          "missed": [
+            "nettoyer les séries temporelles"
+          ]
+        }
+      }
+    },
+    {
+      "id": "sw04-english-unseen",
+      "status": "completed",
+      "wall_ms": 8429.184,
+      "llm_calls": 7,
+      "section_roles": {},
+      "prompt_tokens": 2865,
+      "completion_tokens": 406,
+      "rejected_values": 10,
+      "lexicon_additions": 0,
+      "f1": {
+        "mandatory": 0.5,
+        "optional": 1.0,
+        "mentioned": 0.0,
+        "any": 1.0
+      },
+      "errors": {
+        "mandatory": {
+          "missed": [],
+          "extra": [
+            "OCR",
+            "Tesseract",
+            "spaCy",
+            "Vue.js"
+          ]
+        },
+        "mentioned": {
+          "missed": [
+            "Tesseract",
+            "spaCy",
+            "Vue.js",
+            "OCR"
+          ],
+          "extra": []
+        },
+        "deliverables": {
+          "missed": [
+            "Working prototype",
+            "Technical report"
+          ],
+          "extra": []
+        },
+        "missions": {
+          "missed": [
+            "An OCR pipeline with Tesseract",
+            "A field extraction model with spaCy",
+            "A review screen in Vue.js"
+          ]
+        }
+      }
+    },
+    {
+      "id": "sw05-cyber-unseen",
+      "status": "completed",
+      "wall_ms": 8609.072,
+      "llm_calls": 7,
+      "section_roles": {},
+      "prompt_tokens": 2920,
+      "completion_tokens": 413,
+      "rejected_values": 7,
+      "lexicon_additions": 0,
+      "f1": {
+        "mandatory": 0.6666666666666666,
+        "optional": 1.0,
+        "mentioned": 0.0,
+        "any": 1.0
+      },
+      "errors": {
+        "mandatory": {
+          "missed": [],
+          "extra": [
+            "Elasticsearch",
+            "Kibana"
+          ]
+        },
+        "mentioned": {
+          "missed": [
+            "Elasticsearch",
+            "Kibana"
+          ],
+          "extra": []
+        },
+        "missions": {
+          "missed": [
+            "Déployer une pile Elastic",
+            "Écrire des règles de détection d'intrusion",
+            "Rédiger des procédures de réponse aux incidents"
+          ]
+        }
+      }
+    },
+    {
+      "id": "sw06-mixed-unseen",
+      "status": "completed",
+      "wall_ms": 7556.195,
+      "llm_calls": 4,
+      "section_roles": {},
+      "prompt_tokens": 1782,
+      "completion_tokens": 386,
+      "rejected_values": 12,
+      "lexicon_additions": 0,
+      "f1": {
+        "mandatory": 0.6666666666666666,
+        "optional": 1.0,
+        "mentioned": 0.0,
+        "any": 0.9090909090909091
+      },
+      "errors": {
+        "mandatory": {
+          "missed": [],
+          "extra": [
+            "LlamaIndex",
+            "Microsoft Teams"
+          ]
+        },
+        "mentioned": {
+          "missed": [
+            "LlamaIndex",
+            "Microsoft Teams",
+            "RAG"
+          ],
+          "extra": []
+        },
+        "deliverables": {
+          "missed": [
+            "Assistant déployé en interne"
+          ],
+          "extra": []
+        },
+        "missions": {
+          "missed": [
+            "Rassembler la FAQ existante",
+            "Construire un assistant RAG avec LlamaIndex",
+            "Intégrer l'assistant dans Microsoft Teams"
+          ]
+        }
+      }
+    }
+  ]
+}

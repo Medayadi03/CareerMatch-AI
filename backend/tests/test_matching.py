@@ -318,3 +318,21 @@ def test_match_api_uses_stored_analyses() -> None:
         assert len(details["review"]["rejected"]) == 4
         missing = test.post("/api/v1/match", json={"cv_id": "x", "offer_id": offer_id})
         assert missing.status_code == 404
+
+
+def test_alternatives_count_once_and_one_option_is_enough() -> None:
+    from app.offers.extractor import alternative_segments
+
+    line = "- Backend : Rust, Python ou Scala"
+    assert alternative_segments("Maîtrise de Python et SQL ou NoSQL") == ["SQL ou NoSQL"]
+    assert alternative_segments("Python, Docker et Kubernetes") == []
+    group = [
+        requirement(n, "mandatory", group="alt-1").model_copy(update={"source": line})
+        for n in ("Rust", "Python", "Scala")
+    ]
+    offer = OfferProfile(requirements=[*group, requirement("Kafka", "mandatory")])
+    report = match(offer, CV, today=date(2026, 12, 2))
+    kept = {r.canonical: r for r in report.requirements}
+    assert set(kept) == {"Python", "Kafka"}  # one line for the group, the best option
+    assert sorted(kept["Python"].alternatives) == ["Rust", "Scala"]
+    assert (report.mandatory.covered, report.mandatory.total) == (1, 2)  # not 1 / 4

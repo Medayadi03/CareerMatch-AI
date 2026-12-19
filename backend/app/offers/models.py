@@ -20,6 +20,7 @@ OfferKind = Literal[
     "deliverables",
     "requirements",
     "preferred",
+    "stack",  # the project's technologies ('Environnement technique'); see extractor
     "benefits",
     "conditions",
     "other",
@@ -78,6 +79,10 @@ class Requirement(BaseModel):
         default=None, description="Skill judge probability, for names outside the taxonomy"
     )
     source: str = Field(description="The offer line that names it")
+    group: str | None = Field(
+        default=None,
+        description="Alternatives written 'A, B ou C': one of the group is enough (ADR-058)",
+    )
     evidence: list[str] = Field(min_length=1)
 
 
@@ -124,6 +129,9 @@ class OfferRejection(BaseModel):
         "generic",
         "fragment",
         "not_a_duration",
+        "is_title",
+        "not_the_title",
+        "learned_not_skill",
     ]
 
 
@@ -144,6 +152,24 @@ class OfferTotals(BaseModel):
     wall_ms: float
 
 
+class ReviewIssue(BaseModel):
+    """One point raised by the review agent, the code's check, the extractor's answer."""
+
+    kind: Literal["missing_skill", "not_a_skill", "missing_mission", "wrong_title"]
+    value: str
+    line_id: str | None = None
+    line: str | None = Field(default=None, description="The cited source line")
+    check: Literal["confirmed", "uncertain", "refuted"]
+    evidence: str = Field(description="What the code checked (source, taxonomy, spaCy)")
+    answer: str | None = Field(default=None, description="Extractor's answer when discussed")
+    applied: bool
+
+
+class OfferReview(BaseModel):
+    issues: list[ReviewIssue] = Field(default_factory=list)
+    discussed: bool = Field(default=False, description="The extractor was asked to answer")
+
+
 class OfferExtraction(BaseModel):
     method: Literal["offer-sectioned-v1"] = "offer-sectioned-v1"
     model: str
@@ -157,5 +183,26 @@ class OfferExtraction(BaseModel):
         default_factory=list, description="Requirements the skill judge read as noise"
     )
     profile: OfferProfile
+    nlp_model: str | None = Field(
+        default=None,
+        description="spaCy model that read the grammar (verbs, names); None = rules only",
+    )
+    extraction_version: str | None = Field(
+        default=None, description="Kept extractions with another version are made again"
+    )
+    joined_lines: dict[str, list[str]] = Field(
+        default_factory=dict,
+        description="Lines cut by the layout or a page break, joined: kept id -> source ids",
+    )
+    furniture_lines: list[str] = Field(
+        default_factory=list, description="Running headers, footers, page numbers set aside"
+    )
+    review: OfferReview | None = Field(
+        default=None, description="Review agent, code checks and discussion (ADR-055)"
+    )
+    section_roles: dict[str, str] = Field(
+        default_factory=dict,
+        description="Headings outside the vocabulary and the role the local agent gave them",
+    )
     calls: list[OfferCall]
     totals: OfferTotals

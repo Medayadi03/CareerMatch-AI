@@ -173,7 +173,12 @@ async def extract_offer_route(request: Request, response: Response) -> OfferResu
         lines = text_lines(text)
     llm: CascadeRouter = request.app.state.llm
     extraction = await run_in_threadpool(
-        extract_offer, lines, llm, max_parallel=settings.llm_max_parallel
+        extract_offer,
+        lines,
+        llm,
+        max_parallel=settings.llm_max_parallel,
+        roles=settings.offer_role_agent,
+        review=settings.offer_review_agent,
     )
     extraction.source_type = source_type  # type: ignore[assignment]
     if ocr is not None:

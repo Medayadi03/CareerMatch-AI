@@ -20,14 +20,24 @@ lacunes + score.
 
 ## Parcours
 
+Pipeline commun (`extract_offer`), le même pour le texte collé, le PDF, la capture (OCR), la
+recherche d'offres et les sujets d'un catalogue (état du 18 décembre 2026) :
+
 ```
-texte collé ou PDF
+texte collé | PDF | capture (OCR) | offre trouvée | sujet de catalogue
   → lignes (ids o-l1… ou p1-l1…)
-  → sections par règles (Missions, Profil recherché, Atouts, Avantages…)
-  → 1 appel « header » + 1 appel « requirements » par section utile (Qwen3 4B local)
-  → vérification : chaque valeur doit exister dans le texte, sinon rejet tracé
-  → force de l'exigence décidée par le code d'après les mots de l'offre
-  → résultat clair + détails
+  1. lecteur en 4 étapes (ADR-054, déterministe) : page → ligne → lignes recollées → pages
+  2. sections par règles + vocabulaire des fiches ; agent de rôles (LLM local) seulement
+     pour un intitulé inconnu (ADR-052)
+  3. 1 appel « header » + 1 appel « requirements » par section utile (Qwen3 4B local)
+  4. vérification par le code : chaque valeur doit exister dans le texte, sinon rejet tracé ;
+     spaCy (fr_core_news_sm + EntityRuler) : nom d'outil ou verbe/mot courant, titre qui
+     n'est pas l'entreprise (ADR-053)
+  5. force de l'exigence décidée par le code d'après les mots de l'offre ; filets
+     déterministes (lexique, alias, pile technique)
+  6. agent vérificateur (LLM local) + discussion avec l'extracteur, chaque remarque
+     contrôlée par le code (ADR-055)
+  → résultat clair + détails (rejets, lignes recollées, rôles, remarques retenues)
 ```
 
 Les sections « Qui sommes-nous », « Avantages » et « Informations » ne coûtent aucun appel
@@ -61,6 +71,32 @@ Autres règles :
   parenthèses.
 - Diplôme et expérience : si la valeur du modèle n'est pas recopiée exactement, la ligne source
   est reprise telle quelle. Le nombre minimal d'années est calculé par le code.
+
+## Fiches de sujets et agent de rôles de sections — 18 décembre 2026
+
+Voir ADR-052. Ordre de lecture d'une offre ou d'une fiche :
+0. **Lecteur commun** (`app/documents/reading.py`, ADR-054) : page (en-têtes, pieds et
+   numéros écartés), ligne (rôle), lignes (phrases et puces coupées recollées), pages
+   (coupure de page recollée).
+1. **Vocabulaire** (`app/offers/sections.py`, sans modèle) : intitulés usuels, y compris
+   ceux des fiches de sujets (« Travail demandé », « Contexte », « Environnement technique »,
+   « Mots-clés », « Encadrant »). Une ligne « Libellé connu : valeur » devient une section
+   d'une ligne de ce type.
+2. **Agent de rôles** (`app/offers/roles.py`), seulement s'il reste des intitulés hors
+   vocabulaire (« Ce que tu vas faire », « Bagage attendu », « What you will hand over ») :
+   un appel local, réponse = un rôle par numéro dans une liste fermée, vérifiée par le code.
+3. **Règle de la pile** (`with_stack_rule`) : technologies du projet « citées » s'il existe
+   une rubrique de compétences, obligatoires sinon (fiche projet, ADR-030).
+4. Extraction par section, inchangée ; dans les missions, un terme inconnu de la taxonomie
+   n'est gardé que s'il est écrit comme un nom.
+
+5. **spaCy** (`app/offers/nlp.py`, ADR-053) : analyse grammaticale française pour les
+   tâches à l'infinitif, les noms d'outils contre les verbes et noms communs des missions, et
+   le titre d'un sujet pris pour l'entreprise. Texte anglais : règles seules.
+
+Les intitulés interprétés par le modèle sont listés dans les avertissements de l'offre.
+Évaluation : `python -m scripts.evaluate_offers --corpus datasets/subject-eval-v2/offers.json
+--out ... [--no-roles]`. Mesures et limites : ADR-052.
 
 ## API
 

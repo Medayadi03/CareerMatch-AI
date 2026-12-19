@@ -19,7 +19,8 @@ from starlette.concurrency import run_in_threadpool
 from app.auth.deps import owner
 from app.auth.models import Application, DismissedOffer, ImportedOffer
 from app.auth.repository import AccountRepository
-from app.search.models import LastSearch, OfferVerdict, SearchResponse
+from app.search.company import RELEVANT, CompanySearchResponse, LastCompanySearch, OtherSubject
+from app.search.models import LastSearch, OfferVerdict, SearchHit, SearchResponse
 from app.search.profile import CvChange, KeywordChoice
 
 router = APIRouter(prefix="/api/v1/me", tags=["me"])
@@ -88,15 +89,72 @@ def remember_analysis(
     accounts.put_item(user, "last_search", "last", payload)
 
 
+def remember_company(
+    accounts: AccountRepository, user: str, cv_id: str, result: CompanySearchResponse
+) -> None:
+    """The last company search of the account: shown again when the page comes back or is
+    reloaded, until the next company search (user's request 2026-12-18)."""
+    last = LastCompanySearch(cv_id=cv_id, at=int(time.time() * 1000), result=result)
+    accounts.put_item(user, "last_company", "last", last.model_dump(mode="json"))
+
+
+def remember_company_analysis(
+    accounts: AccountRepository,
+    user: str,
+    cv_id: str,
+    offer_url: str,
+    analysis: OfferVerdict,
+    logo: str | None,
+) -> None:
+    """A subject analysed on demand from the company results: its score is kept, and it
+    joins the relevant subjects when it reaches the threshold."""
+    kept = _valid(LastCompanySearch, accounts.items(user, "last_company"))
+    if not kept or kept[0].cv_id != cv_id:
+        return
+    result = kept[0].result
+    other = next((o for o in result.others if o.offer.url == offer_url), None)
+    if other is None:
+        return
+    offer = other.offer.model_copy(update={"logo": logo or other.offer.logo})
+    score = analysis.score if analysis.assessable else None
+    if score is not None and score >= RELEVANT:
+        hit = SearchHit(
+            rank=0, offer=offer, prefilter=0, query_terms=[], cv_skills=[], analysis=analysis
+        )
+        relevant = sorted(
+            [*result.relevant, hit], key=lambda h: -(h.analysis.score or 0 if h.analysis else 0)
+        )
+        others = [o for o in result.others if o.offer.url != offer_url]
+    else:
+        relevant = result.relevant
+        others = [
+            OtherSubject(offer=offer, domains=o.domains, score=score)
+            if o.offer.url == offer_url
+            else o
+            for o in result.others
+        ]
+    updated = result.model_copy(update={"relevant": relevant, "others": others})
+    payload = kept[0].model_copy(update={"result": updated}).model_dump(mode="json")
+    accounts.put_item(user, "last_company", "last", payload)
+
+
 def keyword_choice(request: Request) -> KeywordChoice | None:
     """The keywords the candidate removed from or added to the spontaneous search."""
     kept = _valid(KeywordChoice, _accounts(request).items(owner(request), "search_keywords"))
     return kept[0] if kept else None
 
 
-def _valid[T: (Application, CvChange, DismissedOffer, ImportedOffer, KeywordChoice, LastSearch)](
-    model: type[T], items: list[dict[str, Any]]
-) -> list[T]:
+def _valid[
+    T: (
+        Application,
+        CvChange,
+        DismissedOffer,
+        ImportedOffer,
+        KeywordChoice,
+        LastSearch,
+        LastCompanySearch,
+    )
+](model: type[T], items: list[dict[str, Any]]) -> list[T]:
     kept: list[T] = []
     for item in items:
         try:
@@ -196,6 +254,23 @@ async def last_search(request: Request, response: Response) -> LastSearch | None
     response.headers["Cache-Control"] = "no-store"
     items = await run_in_threadpool(_accounts(request).items, owner(request), "last_search")
     kept = _valid(LastSearch, items)
+    return kept[0] if kept else None
+
+
+@router.get(
+    "/last-company",
+    response_model=LastCompanySearch | None,
+    summary="Dernière recherche par société du compte",
+    description=(
+        "Les sujets de la dernière société recherchée, avec leur pourcentage : la page les "
+        "réaffiche après une autre page ou un rechargement. Remplacés par la recherche "
+        "suivante, effacés avec le CV ou le compte."
+    ),
+)
+async def last_company(request: Request, response: Response) -> LastCompanySearch | None:
+    response.headers["Cache-Control"] = "no-store"
+    items = await run_in_threadpool(_accounts(request).items, owner(request), "last_company")
+    kept = _valid(LastCompanySearch, items)
     return kept[0] if kept else None
 
 

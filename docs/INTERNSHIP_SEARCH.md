@@ -235,6 +235,37 @@ réserve de 3 prête 111 s après la fin de la recherche ; « Ne plus afficher �
 postulé » : toujours 10 offres affichées 200 ms après ; après rechargement, la nouvelle
 recherche ne montre ni l'une ni l'autre ; aucune erreur JavaScript.
 
+## Recherche par société (implémenté, 18 décembre 2026)
+
+Voir ADR-056. Onglet « Par société » de « Trouver des offres » : une barre de recherche prend
+le nom d'une société (2 à 80 caractères), `POST /api/v1/search/company`
+(`cv_id`, `company`, `location`, `analyse` 1..30, 10 par défaut).
+
+```
+nom de la société
+  │ 1. find    flux RSS officiel de pfebooks.com cherché avec ce nom (100 offres, client poli
+  │            1 requête/s, cache 1 h, rien du CV n'est envoyé)
+  ▼
+  │ 2. match   seules les offres dont le champ « entreprise » est cette société (forme
+  │            juridique, accents, casse et petite faute ignorés) ; les offres d'autres
+  │            sociétés qui citent le nom sont rangées à part (« cité »)
+  ▼
+  │ 3. rank    classement rapide pour le CV (sans modèle)
+  ▼
+  │ 4. analyse analyse complète des N meilleures (pipeline d'extraction commun : lecteur,
+  │            rôles, spaCy, agent vérificateur) ; une offre déjà au catalogue PostgreSQL est
+  │            notée tout de suite sans modèle, une nouvelle est extraite une fois et gardée
+  ▼
+  5. split     pertinents (≥ 45 %) en cartes d'offre ; les autres avec titre et domaines,
+               bouton « Analyser » pour une analyse à la demande
+```
+
+- Les offres postulées ou masquées du compte sont exclues, comme dans toute recherche.
+- Une recherche à la fois par serveur (`429 search_running` sinon).
+- Limites : seule la source pfebooks.com ; une société qui publie sous un autre nom n'est pas
+  trouvée (seule une orthographe très proche est acceptée) ; vérifiée par des tests avec une
+  source simulée, pas encore dans le navigateur contre le vrai site.
+
 ## Mesures
 
 Voir la section « Recherche de stage » de docs/PROGRESS.md (durée réelle, offres trouvées
@@ -251,3 +282,11 @@ et analysées, mesurées sur pfebooks.com avec le CV synthétique).
 - Alertes ou historique de recherche : non implémenté (seul le CV est conservé, ADR-036).
 - Domaine « Mobile » (Flutter, Dart) absent de la taxonomie : ces compétences ne donnent pas
   de domaine de recherche.
+
+### Résultats gardés, fiche et logo (ADR-059)
+
+La recherche par société reste affichée quand on change de page (état tenu par
+l'application) et revient après un rechargement (`GET /api/v1/me/last-company`). Chaque
+sujet analysé montre sa fiche (missions, technologies demandées, profil recherché,
+livrables, conditions), issue du pipeline commun et vérifiée par règles. Le logo de la
+société est lu une fois et partagé par tous ses sujets.

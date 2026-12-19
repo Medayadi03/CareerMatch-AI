@@ -1,0 +1,277 @@
+{
+ "corpus": "subject-eval-v1",
+ "description": "8 fiches de sujets PFE fictives (formats de catalogues variés), rédigées le 18 décembre 2026 pour mesurer l'extraction des titres, missions et compétences. Aucune donnée réelle.",
+ "offers": [
+  {
+   "id": "sv01-contexte-travail-env",
+   "text": "Assistant RAG pour la documentation technique\nContexte\nLes ingénieurs de la société perdent du temps à chercher l'information dans la documentation interne.\nTravail demandé\n- Collecter et nettoyer les documents internes\n- Construire un chatbot RAG avec LangChain et une base vectorielle\n- Exposer le service avec une API FastAPI\nEnvironnement technique\nPython, LangChain, FastAPI, Docker\nCompétences requises\n- Python\n- NLP\nAtouts\n- Connaissance de PyTorch\nLivrables\n- Rapport de stage\n- Prototype déployé\nEncadrant : Responsable R&D\nDurée : 6 mois",
+   "gold": {
+    "title": "Assistant RAG pour la documentation technique",
+    "mandatory": [
+     "Python",
+     "NLP"
+    ],
+    "optional": [
+     "PyTorch"
+    ],
+    "mentioned": [
+     "LangChain",
+     "FastAPI",
+     "Docker",
+     "RAG"
+    ],
+    "missions": [
+     "Collecter et nettoyer les documents internes",
+     "Construire un chatbot RAG",
+     "Exposer le service avec une API FastAPI"
+    ],
+    "deliverables": [
+     "Rapport de stage",
+     "Prototype déployé"
+    ],
+    "constraints": [],
+    "education": false,
+    "traps": [
+     "Encadrant",
+     "Responsable R&D",
+     "Durée",
+     "6 mois",
+     "documentation interne",
+     "base vectorielle",
+     "Rapport de stage"
+    ]
+   }
+  },
+  {
+   "id": "sv02-description-inline",
+   "text": "Tableau de bord des ressources humaines\nDescription : Construire un tableau de bord des effectifs et des absences pour la direction générale.\nObjectifs : centraliser les données RH et suivre les indicateurs mensuels.\nTechnologies : Power BI, SQL Server\nCompétences : SQL, modélisation de données\nProfil : étudiant en dernière année d'ingénieur en informatique ou statistique\nDurée : 4 mois",
+   "gold": {
+    "title": "Tableau de bord des ressources humaines",
+    "mandatory": [
+     "SQL",
+     "modélisation de données"
+    ],
+    "optional": [],
+    "mentioned": [
+     "Power BI",
+     "SQL Server"
+    ],
+    "missions": [
+     "Construire un tableau de bord des effectifs et des absences"
+    ],
+    "deliverables": [],
+    "constraints": [],
+    "education": true,
+    "traps": [
+     "tableau de bord",
+     "direction générale",
+     "indicateurs",
+     "Durée",
+     "données RH",
+     "Tableau"
+    ]
+   }
+  },
+  {
+   "id": "sv03-prose-only",
+   "text": "Détection de défauts sur images industrielles\nLa ligne de production contrôle aujourd'hui les pièces à la main. Le stagiaire entraînera un modèle de vision par ordinateur avec PyTorch et OpenCV pour détecter les rayures et les fissures, puis mesurera la précision obtenue sur un jeu de test. Une bonne maîtrise de Python est indispensable ; une première expérience avec Docker serait un plus.",
+   "gold": {
+    "title": "Détection de défauts sur images industrielles",
+    "mandatory": [
+     "Python"
+    ],
+    "optional": [
+     "Docker"
+    ],
+    "mentioned": [
+     "PyTorch",
+     "OpenCV",
+     "vision par ordinateur"
+    ],
+    "missions": [
+     "entraînera un modèle de vision par ordinateur"
+    ],
+    "deliverables": [],
+    "constraints": [],
+    "education": false,
+    "traps": [
+     "ligne de production",
+     "rayures",
+     "fissures",
+     "jeu de test",
+     "précision"
+    ]
+   }
+  },
+  {
+   "id": "sv04-mots-cles",
+   "text": "Sujet 7 : Migration de l'infrastructure vers Kubernetes\nProblématique\nLes applications tournent sur des serveurs anciens, difficiles à maintenir et à faire évoluer.\nTâches à réaliser\n1. Conteneuriser les services existants avec Docker\n2. Déployer les conteneurs sur un cluster Kubernetes\n3. Mettre en place une chaîne CI/CD avec GitLab CI\nMots-clés : DevOps, Kubernetes, Docker, CI/CD\nPrérequis : Linux, Git\nNombre de stagiaires : 2",
+   "gold": {
+    "title": "Migration de l'infrastructure vers Kubernetes",
+    "mandatory": [
+     "Linux",
+     "Git"
+    ],
+    "optional": [],
+    "mentioned": [
+     "Docker",
+     "Kubernetes",
+     "GitLab CI",
+     "CI/CD",
+     "DevOps"
+    ],
+    "missions": [
+     "Conteneuriser les services existants avec Docker",
+     "Déployer les conteneurs sur un cluster Kubernetes",
+     "Mettre en place une chaîne CI/CD"
+    ],
+    "deliverables": [],
+    "constraints": [],
+    "education": false,
+    "traps": [
+     "Nombre de stagiaires",
+     "serveurs anciens",
+     "Mots-clés",
+     "Sujet 7",
+     "services existants"
+    ]
+   }
+  },
+  {
+   "id": "sv05-english-sheet",
+   "text": "Real-time fleet tracking web application\nContext\nThe company wants to follow its delivery vehicles in real time.\nTasks\n- Build a React front end showing the vehicles on a map\n- Develop a Node.js API connected to PostgreSQL\nRequired skills\n- JavaScript\n- SQL\nNice to have\n- TypeScript\nDeliverables\n- Source code\n- Final report\nLocation: Sfax",
+   "gold": {
+    "title": "Real-time fleet tracking web application",
+    "mandatory": [
+     "JavaScript",
+     "SQL"
+    ],
+    "optional": [
+     "TypeScript"
+    ],
+    "mentioned": [
+     "React",
+     "Node.js",
+     "PostgreSQL"
+    ],
+    "missions": [
+     "Build a React front end",
+     "Develop a Node.js API connected to PostgreSQL"
+    ],
+    "deliverables": [
+     "Source code",
+     "Final report"
+    ],
+    "constraints": [],
+    "education": false,
+    "traps": [
+     "delivery vehicles",
+     "map",
+     "Sfax",
+     "Location",
+     "Final report"
+    ]
+   }
+  },
+  {
+   "id": "sv06-objectifs-resultats",
+   "text": "Analyse de sentiments des avis clients\nObjectifs du projet\nClasser automatiquement les avis clients en positifs, négatifs ou neutres.\nTravail à faire\n- Constituer un jeu de données annoté\n- Comparer un modèle classique (scikit-learn) et un modèle Transformers\n- Présenter les résultats dans un tableau de bord Streamlit\nProfil recherché\nÉtudiant en master data science, à l'aise avec Python et le machine learning.\nRésultats attendus : un modèle évalué et une application de démonstration.",
+   "gold": {
+    "title": "Analyse de sentiments des avis clients",
+    "mandatory": [
+     "Python",
+     "Machine Learning"
+    ],
+    "optional": [],
+    "mentioned": [
+     "scikit-learn",
+     "Transformers",
+     "Streamlit"
+    ],
+    "missions": [
+     "Constituer un jeu de données annoté",
+     "Comparer un modèle classique",
+     "Présenter les résultats dans un tableau de bord Streamlit"
+    ],
+    "deliverables": [
+     "modèle évalué",
+     "application de démonstration"
+    ],
+    "constraints": [],
+    "education": true,
+    "traps": [
+     "avis clients",
+     "jeu de données",
+     "tableau de bord",
+     "positifs",
+     "neutres"
+    ]
+   }
+  },
+  {
+   "id": "sv07-mobile-encadrement",
+   "text": "Application mobile de réservation de salles\nPrésentation du sujet\nLes salles de réunion sont aujourd'hui réservées sur un registre papier.\nFonctionnalités\n- Consulter les salles disponibles\n- Réserver une salle et recevoir une notification\nOutils et technologies : Flutter, Firebase\nCompétences souhaitées : Dart, notions de UX design\nEncadrement : un ingénieur mobile senior\nLieu : Tunis",
+   "gold": {
+    "title": "Application mobile de réservation de salles",
+    "mandatory": [],
+    "optional": [
+     "Dart",
+     "UX design"
+    ],
+    "mentioned": [
+     "Flutter",
+     "Firebase"
+    ],
+    "missions": [
+     "Consulter les salles disponibles",
+     "Réserver une salle et recevoir une notification"
+    ],
+    "deliverables": [],
+    "constraints": [],
+    "education": false,
+    "traps": [
+     "registre papier",
+     "Encadrement",
+     "ingénieur mobile senior",
+     "Tunis",
+     "salles de réunion",
+     "notification"
+    ]
+   }
+  },
+  {
+   "id": "sv08-cybersec-constraints",
+   "text": "Audit de sécurité d'une application web\nContexte du projet\nLa plateforme client manipule des données sensibles et doit être auditée avant sa mise en production.\nMissions\n- Réaliser des tests d'intrusion sur l'application web\n- Rédiger un rapport de vulnérabilités avec des recommandations\nCompétences requises\n- Sécurité des applications web (OWASP)\n- Burp Suite\n- Anglais technique\nConditions : convention de stage obligatoire, disponible à partir de février 2027",
+   "gold": {
+    "title": "Audit de sécurité d'une application web",
+    "mandatory": [
+     "OWASP",
+     "Burp Suite",
+     "anglais"
+    ],
+    "optional": [],
+    "mentioned": [
+     "tests d'intrusion"
+    ],
+    "missions": [
+     "Réaliser des tests d'intrusion sur l'application web",
+     "Rédiger un rapport de vulnérabilités"
+    ],
+    "deliverables": [
+     "rapport de vulnérabilités"
+    ],
+    "constraints": [
+     "convention de stage obligatoire",
+     "disponible à partir de février 2027"
+    ],
+    "education": false,
+    "traps": [
+     "données sensibles",
+     "mise en production",
+     "plateforme client",
+     "convention de stage"
+    ]
+   }
+  }
+ ]
+}

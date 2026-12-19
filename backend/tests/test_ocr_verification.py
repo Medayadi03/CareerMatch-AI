@@ -31,6 +31,11 @@ def test_ordinary_words_and_unknown_names_are_never_changed() -> None:
     assert fix_ocr_text(text, technology_lexicon(), closest_technology) == (text, [])
 
 
+def test_numbers_are_never_turned_into_a_technology() -> None:
+    text = "Sujet 53 : 35 heures, 10 places, budget 5000 et S3."
+    assert fix_ocr_text(text, technology_lexicon(), closest_technology) == (text, [])
+
+
 def test_extracted_requirements_are_checked_again() -> None:
     profile = OfferProfile(
         requirements=[

@@ -268,6 +268,18 @@ export interface OfferVerdict {
   gaps: string[]
   error: string | null
   elapsed_ms: number
+  sheet?: SubjectSheet | null
+}
+
+// What the offer or subject asks, classified by the shared extraction agents (ADR-059).
+export interface SubjectSheet {
+  title: string | null
+  missions: string[]
+  technologies: string[]
+  profile: string[]
+  deliverables: string[]
+  conditions: string[]
+  checked: number
 }
 
 export interface SearchHit {
@@ -282,6 +294,12 @@ export interface SearchHit {
 
 /** What the agent understood of the CV (fields worked in, stated intent, keywords). */
 /** The account's latest results (GET /api/v1/me/last-search), shown again after a reload. */
+export interface LastCompanySearch {
+  cv_id: string
+  at: number
+  result: CompanySearchResult
+}
+
 export interface LastSearch {
   cv_id: string
   at: number
@@ -321,6 +339,22 @@ export interface CvInterests {
 }
 
 export interface AgentStep { node: string; detail: string; elapsed_ms: number }
+
+/** A company's subject below the relevance threshold, or not analysed (score null). */
+export interface OtherSubject { offer: SourceOffer; domains: string[]; score: number | null }
+
+/** POST /api/v1/search/company: a company's subjects on PFE Books, analysed for the CV. */
+export interface CompanySearchResult {
+  company: string
+  matched: string[]
+  found: number
+  analysed: number
+  relevant: SearchHit[]
+  others: OtherSubject[]
+  cited: OtherSubject[]
+  steps: AgentStep[]
+  limits: string[]
+}
 
 export interface InternshipSearch {
   mode: 'query' | 'profile'
@@ -387,13 +421,22 @@ export interface SubjectHeading {
   text: string
   page: number
   level: number
-  role: 'sujet' | 'rubrique' | 'titre'
+  role: 'sujet' | 'domaine' | 'rubrique' | 'titre'
+  /** First words written under the title, copied from the PDF. */
+  excerpt: string
 }
 
 export interface Subject {
   index: number
   title: string
   page: number
+  last_page: number
+  /** The document's own domain title, as written ('Intelligence artificielle'). */
+  section: string | null
+  /** Start of the subject's presentation, copied from the PDF. */
+  summary: string
+  /** Other pages citing this subject (contents, overview): it is shown once. */
+  mentions: number[]
   text: string
   domains: string[]
   technologies: string[]
@@ -412,6 +455,20 @@ export interface SubjectDocument {
   subjects: Subject[]
   warnings: string[]
   limits: string[]
+  /** true: the same PDF was read before, its reading and analyses are given back */
+  reused?: boolean
+  /** Set when some pages were scans without text, read by local OCR (Tesseract). */
+  ocr: ScanReading | null
+  method: 'template' | 'labels' | 'contents' | 'repeated_sections' | 'pages' | 'title_size' | 'local_model' | 'whole_document' | 'none' | null
+}
+
+export interface ScanReading {
+  pages: number[]
+  failed: number[]
+  mean_confidence: number | null
+  low_confidence_lines: number
+  corrections: string[]
+  elapsed_ms: number
 }
 
 export interface SubjectDocumentSummary {

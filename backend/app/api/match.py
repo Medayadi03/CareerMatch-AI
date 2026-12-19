@@ -147,7 +147,11 @@ STATUS_FR = {
 
 def _line(item: RequirementMatch) -> SkillLine:
     return SkillLine(
-        skill=item.canonical,
+        skill=(
+            f"{item.canonical} (ou {', '.join(item.alternatives)})"
+            if item.alternatives
+            else item.canonical
+        ),
         status=(
             (
                 "adaptable (même domaine)"

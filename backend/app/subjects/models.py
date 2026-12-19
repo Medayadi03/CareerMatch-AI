@@ -13,7 +13,19 @@ from app.offers.models import OfferExtraction
 from app.search.models import OfferVerdict
 
 DocumentKind = Literal["catalogue", "sujet", "autre"]
-HeadingRole = Literal["sujet", "rubrique", "titre"]
+HeadingRole = Literal["sujet", "domaine", "rubrique", "titre"]
+# How the subjects were cut, shown to the candidate (docs/SUBJECT_DOCUMENTS.md).
+ReadingMethod = Literal[
+    "template",
+    "labels",
+    "contents",
+    "repeated_sections",
+    "pages",
+    "title_size",
+    "local_model",
+    "whole_document",
+    "none",
+]
 
 
 class Heading(BaseModel):
@@ -23,9 +35,26 @@ class Heading(BaseModel):
     page: int = Field(ge=1)
     level: int = Field(ge=1, le=4, description="1: largest title of the document")
     role: HeadingRole = Field(
-        description="sujet: starts a subject; rubrique: a section of a subject (Missions, "
-        "Profil...); titre: any other title (company presentation, contacts...)"
+        description="sujet: starts a subject; domaine: groups several subjects (a field, a "
+        "department); rubrique: a section of a subject (Missions, Profil...); titre: any "
+        "other title (company presentation, contacts...)"
     )
+    excerpt: str = Field(
+        default="",
+        max_length=400,
+        description="The first words written under this title, copied as in the PDF (no rewording)",
+    )
+
+
+class ScanReading(BaseModel):
+    """Pages without text read by OCR (local Tesseract): the misreads stay possible."""
+
+    pages: list[int] = Field(description="Pages read by OCR")
+    failed: list[int] = Field(default_factory=list, description="Scanned pages not read")
+    mean_confidence: float | None = Field(default=None, description="Tesseract, 0-100")
+    low_confidence_lines: int = 0
+    corrections: list[str] = Field(default_factory=list, description="'Pyth0n -> Python'")
+    elapsed_ms: float = 0
 
 
 class Subject(BaseModel):
@@ -34,6 +63,19 @@ class Subject(BaseModel):
     index: int = Field(ge=0)
     title: str = Field(max_length=300)
     page: int = Field(ge=1)
+    last_page: int = Field(default=0, description="Last page of the subject (0: unknown)")
+    section: str | None = Field(
+        default=None, max_length=300, description="The document's own domain title, as written"
+    )
+    summary: str = Field(
+        default="",
+        max_length=400,
+        description="The start of the subject's presentation, copied as in the PDF",
+    )
+    mentions: list[int] = Field(
+        default_factory=list,
+        description="Other pages that cite this subject (contents, overview): shown once",
+    )
     text: str = Field(description="The subject's text, as read in the PDF (untrusted)")
     domains: list[str] = Field(
         default_factory=list, description="Fields of the taxonomy the text names, main first"
@@ -75,8 +117,13 @@ class SubjectDocument(BaseModel):
     created: int
     outline: list[Heading]
     subjects: list[Subject]
+    ocr: ScanReading | None = Field(default=None, description="None: every page had text")
+    method: ReadingMethod | None = Field(default=None, description="How subjects were cut")
     warnings: list[str] = Field(default_factory=list)
     limits: list[str] = Field(default_factory=list)
+    reused: bool = Field(
+        default=False, description="The same PDF was already read: its result is given back"
+    )
 
 
 class StoredDocument(BaseModel):
@@ -89,7 +136,11 @@ class StoredDocument(BaseModel):
     created: int
     outline: list[Heading]
     subjects: list[StoredSubject]
+    ocr: ScanReading | None = None
+    method: ReadingMethod | None = None
     warnings: list[str] = Field(default_factory=list)
+    # sha256 of the PDF and of the reading settings: the same file is not read twice.
+    fingerprint: str | None = None
 
 
 class SubjectToAnalyse(BaseModel):

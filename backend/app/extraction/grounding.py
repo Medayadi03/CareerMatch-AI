@@ -119,7 +119,7 @@ def join_lines(texts: list[str]) -> str:
 # the tool is written with its capital ('Tableau, Power BI'). Explicit list on purpose:
 # 'python' or 'docker' in lower case still name the tools in offers.
 COMMON_WORD_TOOLS = frozenset(
-    {"tableau", "spark", "rust", "helm", "flask", "snowflake", "prometheus"}
+    {"tableau", "spark", "rust", "helm", "flask", "snowflake", "prometheus", "vue"}
 )
 FIXED_PHRASES = re.compile(r"\btableaux? de bord\b", re.IGNORECASE)
 

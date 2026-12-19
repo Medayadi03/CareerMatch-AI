@@ -1,7 +1,8 @@
 import { useState } from 'react'
-import type { Subject, SubjectDocument } from '../types'
+import type { Subject, SubjectDocument, SubjectHeading } from '../types'
 import type { AppliedState } from '../useApplied'
 import { PARTIAL, scoreOf, subjectKey, type SubjectsState } from '../useSubjects'
+import SheetView from './SheetView'
 import { Card, Dropzone, ErrorBox, ScoreRing } from './ui'
 
 const KIND: Record<SubjectDocument['kind'], string> = {
@@ -11,12 +12,31 @@ const VERDICT: Record<string, string> = {
   fort: 'Très bon alignement', bon: 'Bon alignement', partiel: 'Alignement partiel',
   faible: 'Alignement faible', non_evaluable: 'Non évaluable',
 }
+const METHOD: Record<NonNullable<SubjectDocument['method']>, string> = {
+  template: 'modèle de fiche répété (une fiche par sujet, rubriques identiques)',
+  labels: 'libellés « Sujet n » du document',
+  contents: 'liste des sujets du document (sommaire), retrouvés plus loin avec leur présentation',
+  repeated_sections: 'rubriques répétées d’un sujet à l’autre (Description, Compétences…)',
+  pages: 'un sujet par page (titre en haut de page, suite sur les pages suivantes)',
+  title_size: 'taille des titres',
+  local_model: 'modèle local, qui a désigné les lignes de titre (vérifiées par le code)',
+  whole_document: 'le document entier forme un seul sujet',
+  none: 'aucun sujet repéré',
+}
 const WARNING: Record<string, string> = {
   subjects_cut_by_title_size: 'Aucun libellé « Sujet n » : les sujets ont été découpés d’après la taille des titres.',
+  subjects_cut_by_contents: 'Aucun libellé « Sujet n » : sujets retrouvés grâce à la liste (sommaire) du document.',
+  subjects_cut_by_pages: 'Aucun libellé « Sujet n » : un sujet par page, d’après le titre en haut de chaque page.',
+  subjects_cut_by_repeated_sections: 'Aucun libellé « Sujet n » : sujets découpés d’après les rubriques qui se répètent.',
+  subject_mentioned_more_than_once: 'Certains sujets sont cités plusieurs fois (sommaire, page d’accueil) : chacun n’est montré qu’une fois, avec sa présentation la plus complète.',
+  subject_continued_on_next_page: 'Un titre répété en haut de la page suivante a été lu comme la suite du même sujet.',
+  same_title_different_subjects: 'Deux sujets portent le même titre avec des présentations différentes : ils restent séparés (voir leurs pages).',
+  subjects_cut_by_local_model: 'Découpage proposé par le modèle local (lignes de titre désignées puis vérifiées) : vérifiez sur le PDF.',
+  subjects_cut_by_template: 'Une fiche par sujet : le document répète le même modèle (rubriques identiques) ; titre et domaine lus sur chaque fiche.',
   whole_document_is_one_subject: 'Le document entier est lu comme un seul sujet.',
-  too_many_subjects: 'Plus de 80 sujets : seuls les 80 premiers sont gardés.',
+  too_many_subjects: 'Plus de 150 sujets : seuls les 150 premiers sont gardés.',
   subject_text_truncated: 'Un sujet très long a été tronqué à 20 000 caractères.',
-  outline_truncated: 'Plan limité aux 300 premiers titres.',
+  outline_truncated: 'Plan limité aux 600 premiers titres.',
 }
 
 interface Props {
@@ -26,19 +46,53 @@ interface Props {
   onDetails: (documentId: string, index: number) => void
 }
 
-function Outline({ document }: { document: SubjectDocument }) {
+function ScanNote({ ocr }: { ocr: NonNullable<SubjectDocument['ocr']> }) {
+  const pages = ocr.pages.length
+  return (
+    <details className="note">
+      <summary>
+        {pages} page{pages > 1 ? 's' : ''} scannée{pages > 1 ? 's' : ''} lue{pages > 1 ? 's' : ''} par OCR
+        {ocr.mean_confidence != null && ` · confiance moyenne ${Math.round(ocr.mean_confidence)} %`}
+        {ocr.failed.length > 0 && ` · ${ocr.failed.length} page${ocr.failed.length > 1 ? 's' : ''} illisible${ocr.failed.length > 1 ? 's' : ''}`}
+      </summary>
+      <p className="small muted">
+        Texte reconnu sur l’image : des erreurs de lecture restent possibles, vérifiez la page indiquée sur chaque sujet.
+        {ocr.low_confidence_lines > 0 && ` ${ocr.low_confidence_lines} ligne${ocr.low_confidence_lines > 1 ? 's' : ''} à faible confiance.`}
+        {ocr.failed.length > 0 && ` Pages non lues : ${ocr.failed.join(', ')}.`}
+        {' '}Lecture en {(ocr.elapsed_ms / 1000).toFixed(1)} s.
+      </p>
+      {ocr.corrections.length > 0 && (
+        <p className="small muted">Corrections automatiques (noms d’outils connus seulement) : {ocr.corrections.join(' · ')}</p>
+      )}
+    </details>
+  )
+}
+
+const ROLE: Record<SubjectHeading['role'], string> = { sujet: 'sujet', domaine: 'domaine', rubrique: 'rubrique', titre: '' }
+
+/** The document as it presents itself: each title as written, then the first words under it. */
+function Structure({ document }: { document: SubjectDocument }) {
   const titles = document.outline.filter((h) => h.role !== 'rubrique')
   if (titles.length === 0) return null
+  const domains = titles.filter((h) => h.role === 'domaine').length
   return (
-    <details className="outline">
-      <summary>Plan du document ({titles.length} titres)</summary>
+    <details className="outline" open={titles.length <= 40}>
+      <summary>
+        Structure du document : {titles.length} titre{titles.length > 1 ? 's' : ''}
+        {domains > 0 && `, ${domains} domaine${domains > 1 ? 's' : ''}`}
+      </summary>
+      {document.method && <p className="small muted">Découpage des sujets : {METHOD[document.method]}.</p>}
       <ol>
         {titles.map((h, i) => (
-          <li key={`${h.page}-${i}`} className={`level-${h.level}`}>
-            {h.role === 'sujet' && <span className="tag">sujet</span>} {h.text} <span className="muted small">p. {h.page}</span>
+          <li key={`${h.page}-${i}`} className={`level-${h.level} role-${h.role}`}>
+            <span className="heading">
+              {ROLE[h.role] && <span className="tag">{ROLE[h.role]}</span>} {h.text} <span className="muted small">p. {h.page}</span>
+            </span>
+            {h.excerpt && <span className="excerpt">{h.excerpt}</span>}
           </li>
         ))}
       </ol>
+      <p className="small muted">Titres et extraits recopiés du PDF, sans reformulation.</p>
     </details>
   )
 }
@@ -57,9 +111,16 @@ function SubjectCard({ document, subject, state, applied, busy, onAnalyse, onDet
         <div className="job-title">
           <h3>{subject.title}</h3>
           <p className="muted small">
-            <span className="source-mark">Page {subject.page}</span>
+            <span className="source-mark">
+              {subject.last_page > subject.page ? `Pages ${subject.page}-${subject.last_page}` : `Page ${subject.page}`}
+            </span>
+            {subject.section && <><strong>{subject.section}</strong> · </>}
             {subject.domains.length > 0 ? subject.domains.join(' · ') : 'Domaine non reconnu'}
           </p>
+          {subject.summary && <p className="subject-summary small">{subject.summary}</p>}
+          {subject.mentions.length > 0 && (
+            <p className="muted small">Aussi cité p. {subject.mentions.join(', ')} (montré une seule fois)</p>
+          )}
           {subject.technologies.length > 0 && <ul className="tags">{subject.technologies.map((t) => <li key={t}>{t}</li>)}</ul>}
         </div>
         <div className="job-score">
@@ -74,6 +135,7 @@ function SubjectCard({ document, subject, state, applied, busy, onAnalyse, onDet
           {analysis.verdict && <p className="small"><strong>{VERDICT[analysis.verdict]}</strong>{analysis.mandatory && ` · obligatoires couvertes : ${analysis.mandatory}`}</p>}
           {analysis.strengths.length > 0 && <ul className="chips">{analysis.strengths.map((s) => <li key={s} className="chip kept">{s}</li>)}</ul>}
           {analysis.gaps.length > 0 && <ul className="chips">{analysis.gaps.map((s) => <li key={s} className="chip missing">Manque : {s}</li>)}</ul>}
+          {analysis.sheet && <SheetView sheet={analysis.sheet} />}
         </div>
       )}
       {!analysis && subject.cv_skills.length > 0 && (
@@ -129,9 +191,9 @@ export default function SubjectDocuments({ subjects, applied, busy, onDetails }:
           Le PDF lui-même n’est pas conservé.
         </p>
         {reading ? (
-          <p className="note" role="status"><span className="spinner small" aria-hidden="true" /> Lecture du document : plan, sujets, domaines…</p>
+          <p className="note" role="status"><span className="spinner small" aria-hidden="true" /> Lecture du document : plan, sujets, domaines… Un PDF scanné passe par l’OCR (environ 0,2 s par page, plus pour un gros catalogue).</p>
         ) : (
-          <Dropzone accept="application/pdf,.pdf" hint="PDF texte, 10 Mo et 60 pages au plus." disabled={reading} onFile={(file) => void subjects.read(file)} />
+          <Dropzone accept="application/pdf,.pdf" hint="PDF texte ou scanné (OCR local), 50 Mo et 120 pages au plus." disabled={reading} onFile={(file) => void subjects.read(file)} />
         )}
         <ErrorBox message={error} />
         {documents.length > 0 && (
@@ -161,8 +223,10 @@ export default function SubjectDocuments({ subjects, applied, busy, onDetails }:
               {(analysing?.id === current.id || waiting.length > 0) && ` · analyse en cours (${waiting.length} restant${waiting.length > 1 ? 's' : ''})`}
             </p>
           </header>
+          {current.reused && <p className="note" role="status">Document déjà lu : lecture et pourcentages repris, sans nouvelle analyse.</p>}
+          {current.ocr && <ScanNote ocr={current.ocr} />}
           {current.warnings.map((w) => <p key={w} className="warning">{WARNING[w] ?? w}</p>)}
-          <Outline document={current} />
+          <Structure document={current} />
           {current.kind === 'autre' && (
             <p className="note">Aucun sujet de stage repéré (ni « Sujet n », ni missions ou compétences demandées). Le plan reste consultable.</p>
           )}

@@ -1,0 +1,216 @@
+{
+ "corpus": "subject-eval-v2",
+ "description": "6 fiches de sujets PFE fictives aux intitulés absents du vocabulaire de sections (jeu séparé pour mesurer l'agent de rôles), rédigées le 18 décembre 2026. Aucune donnée réelle.",
+ "offers": [
+  {
+   "id": "sw01-tu-vas-faire",
+   "text": "Moteur de recommandation de formations\nLe défi :\nLes employés ne trouvent pas les formations adaptées à leur poste dans le catalogue interne.\nCe que tu vas faire :\n- Analyser l'historique des inscriptions\n- Concevoir un moteur de recommandation avec scikit-learn\n- Exposer les recommandations avec Flask\nTon bagage :\n- Python\n- Machine learning\nCe qui fera la différence :\n- Expérience avec Airflow\nBoîte à outils :\nPython, scikit-learn, Flask, PostgreSQL\nTon tuteur : chef de projet data\nDurée : 6 mois",
+   "gold": {
+    "title": "Moteur de recommandation de formations",
+    "mandatory": [
+     "Python",
+     "Machine learning"
+    ],
+    "optional": [
+     "Airflow"
+    ],
+    "mentioned": [
+     "scikit-learn",
+     "Flask",
+     "PostgreSQL"
+    ],
+    "missions": [
+     "Analyser l'historique des inscriptions",
+     "Concevoir un moteur de recommandation avec scikit-learn",
+     "Exposer les recommandations avec Flask"
+    ],
+    "deliverables": [],
+    "constraints": [],
+    "education": false,
+    "traps": [
+     "Ton tuteur",
+     "chef de projet data",
+     "catalogue interne",
+     "formations",
+     "6 mois"
+    ]
+   }
+  },
+  {
+   "id": "sw02-capitales",
+   "text": "Plateforme de suivi des colis\nPOURQUOI CE PROJET\nLes clients appellent le service client pour connaître l'état de leur colis.\nVOTRE QUOTIDIEN\n- Développer une API de suivi avec NestJS\n- Construire une interface web avec React\n- Envoyer des alertes par e-mail\nPROFIL IDÉAL\n- TypeScript\n- Bases de données relationnelles\nBONUS\n- Docker\nCE QUE VOUS REMETTREZ\n- Code source documenté\n- Rapport de fin de stage\nLieu : Sousse",
+   "gold": {
+    "title": "Plateforme de suivi des colis",
+    "mandatory": [
+     "TypeScript",
+     "Bases de données relationnelles"
+    ],
+    "optional": [
+     "Docker"
+    ],
+    "mentioned": [
+     "NestJS",
+     "React"
+    ],
+    "missions": [
+     "Développer une API de suivi avec NestJS",
+     "Construire une interface web avec React",
+     "Envoyer des alertes par e-mail"
+    ],
+    "deliverables": [
+     "Code source documenté",
+     "Rapport de fin de stage"
+    ],
+    "constraints": [],
+    "education": false,
+    "traps": [
+     "service client",
+     "colis",
+     "alertes",
+     "e-mail",
+     "Sousse"
+    ]
+   }
+  },
+  {
+   "id": "sw03-inline-unseen",
+   "text": "Détection d'anomalies sur des capteurs industriels\nEnjeu : réduire les arrêts imprévus des machines de l'usine.\nVotre feuille de route : nettoyer les séries temporelles, entraîner un autoencodeur avec PyTorch, alerter l'équipe maintenance.\nBagage attendu : Python, apprentissage profond\nPetit plus : MLflow\nAttendus en fin de stage : un modèle évalué, un tableau de bord de suivi\nDurée : 4 à 6 mois",
+   "gold": {
+    "title": "Détection d'anomalies sur des capteurs industriels",
+    "mandatory": [
+     "Python",
+     "apprentissage profond"
+    ],
+    "optional": [
+     "MLflow"
+    ],
+    "mentioned": [
+     "PyTorch"
+    ],
+    "missions": [
+     "nettoyer les séries temporelles"
+    ],
+    "deliverables": [
+     "Modèle évalué",
+     "Tableau de bord de suivi"
+    ],
+    "constraints": [],
+    "education": false,
+    "traps": [
+     "équipe maintenance",
+     "usine",
+     "machines",
+     "tableau de bord",
+     "séries temporelles"
+    ]
+   }
+  },
+  {
+   "id": "sw04-english-unseen",
+   "text": "Invoice data extraction with OCR\nThe challenge:\nThe finance team types supplier invoices by hand.\nWhat you will build:\n- An OCR pipeline with Tesseract\n- A field extraction model with spaCy\n- A review screen in Vue.js\nWhat we expect from you:\n- Python\n- Natural language processing\nGood to have:\n- Kubernetes\nWhat you will hand over:\n- Working prototype\n- Technical report\nStart date: February 2027",
+   "gold": {
+    "title": "Invoice data extraction with OCR",
+    "mandatory": [
+     "Python",
+     "Natural language processing"
+    ],
+    "optional": [
+     "Kubernetes"
+    ],
+    "mentioned": [
+     "Tesseract",
+     "spaCy",
+     "Vue.js",
+     "OCR"
+    ],
+    "missions": [
+     "An OCR pipeline with Tesseract",
+     "A field extraction model with spaCy",
+     "A review screen in Vue.js"
+    ],
+    "deliverables": [
+     "Working prototype",
+     "Technical report"
+    ],
+    "constraints": [],
+    "education": false,
+    "traps": [
+     "finance team",
+     "supplier invoices",
+     "review screen",
+     "February 2027"
+    ]
+   }
+  },
+  {
+   "id": "sw05-cyber-unseen",
+   "text": "Supervision de la sécurité du réseau\nLa situation :\nL'entreprise ne centralise pas encore les journaux de ses serveurs.\nVos réalisations :\n- Déployer une pile Elastic (Elasticsearch, Kibana)\n- Écrire des règles de détection d'intrusion\n- Rédiger des procédures de réponse aux incidents\nVotre socle :\n- Réseaux TCP/IP\n- Linux\nAppréciable :\n- Certification CompTIA Security+\nInfos utiles :\nConvention de stage exigée\nDurée : 6 mois",
+   "gold": {
+    "title": "Supervision de la sécurité du réseau",
+    "mandatory": [
+     "Réseaux TCP/IP",
+     "Linux"
+    ],
+    "optional": [
+     "CompTIA Security+"
+    ],
+    "mentioned": [
+     "Elasticsearch",
+     "Kibana"
+    ],
+    "missions": [
+     "Déployer une pile Elastic",
+     "Écrire des règles de détection d'intrusion",
+     "Rédiger des procédures de réponse aux incidents"
+    ],
+    "deliverables": [],
+    "constraints": [
+     "Convention de stage exigée"
+    ],
+    "education": false,
+    "traps": [
+     "journaux",
+     "serveurs",
+     "procédures",
+     "Convention de stage"
+    ]
+   }
+  },
+  {
+   "id": "sw06-mixed-unseen",
+   "text": "Chatbot interne pour les ressources humaines\nIdée générale :\nRépondre automatiquement aux questions fréquentes des employés sur les congés.\nÉtapes clés :\n- Rassembler la FAQ existante\n- Construire un assistant RAG avec LlamaIndex\n- Intégrer l'assistant dans Microsoft Teams\nPrérequis techniques : Python, LLM\nSerait apprécié : Azure\nTon équipe : trois ingénieurs IA\nRésultat final : assistant déployé en interne",
+   "gold": {
+    "title": "Chatbot interne pour les ressources humaines",
+    "mandatory": [
+     "Python",
+     "LLM"
+    ],
+    "optional": [
+     "Azure"
+    ],
+    "mentioned": [
+     "LlamaIndex",
+     "Microsoft Teams",
+     "RAG"
+    ],
+    "missions": [
+     "Rassembler la FAQ existante",
+     "Construire un assistant RAG avec LlamaIndex",
+     "Intégrer l'assistant dans Microsoft Teams"
+    ],
+    "deliverables": [
+     "Assistant déployé en interne"
+    ],
+    "constraints": [],
+    "education": false,
+    "traps": [
+     "FAQ",
+     "congés",
+     "employés",
+     "trois ingénieurs IA",
+     "Ton équipe"
+    ]
+   }
+  }
+ ]
+}

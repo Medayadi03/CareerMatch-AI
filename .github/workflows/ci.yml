@@ -19,6 +19,28 @@ jobs:
       - run: uv run --locked ruff format --check .
       - run: uv run --locked mypy app tests scripts
       - run: uv run --locked pytest -q
+  eval-gate:
+    # Whole offer extraction pipeline on the synthetic corpora, model answers replayed from
+    # datasets/eval-cassettes (no model server in CI). Fails on any regression (ADR-057).
+    runs-on: ubuntu-latest
+    needs: backend
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.9.11"
+          python-version: "3.12"
+      - run: uv sync --locked
+      - run: uv run --locked python -m scripts.eval_gate --learn-out ../eval-learn.json
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-learning-proposals
+          path: eval-learn.json
+          if-no-files-found: ignore
   frontend:
     runs-on: ubuntu-latest
     defaults:

@@ -1,0 +1,162 @@
+{
+  "corpus": "offer-pdf-eval-v1",
+  "offer_count": 4,
+  "model": "qwen3:4b-instruct",
+  "section_roles": true,
+  "document_reader": true,
+  "python": "3.12.12",
+  "summary": {
+    "mandatory": {
+      "tp": 10,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "optional": {
+      "tp": 5,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "mentioned": {
+      "tp": 6,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "any": {
+      "tp": 21,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "header": {
+      "tp": 4,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "constraints": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "deliverables": {
+      "tp": 3,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "missions": {
+      "tp": 11,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "years_accuracy": 1.0,
+    "trap_rate": 0.0,
+    "traps_extracted": 0,
+    "traps_total": 19,
+    "education_presence_accuracy": 1.0,
+    "wall_ms_mean": 11144.0,
+    "prompt_tokens_mean": 1910.5,
+    "completion_tokens_mean": 331.8
+  },
+  "per_offer": [
+    {
+      "id": "op01-wrapped-bullets",
+      "status": "completed",
+      "wall_ms": 19513.205,
+      "llm_calls": 5,
+      "section_roles": {},
+      "prompt_tokens": 1931,
+      "completion_tokens": 363,
+      "rejected_values": 6,
+      "lexicon_additions": 0,
+      "f1": {
+        "mandatory": 1.0,
+        "optional": 1.0,
+        "mentioned": 1.0,
+        "any": 1.0
+      },
+      "errors": {}
+    },
+    {
+      "id": "op02-page-break-sentence",
+      "status": "completed",
+      "wall_ms": 6845.857,
+      "llm_calls": 5,
+      "section_roles": {
+        "Tableau de bord des ventes": "context"
+      },
+      "prompt_tokens": 1905,
+      "completion_tokens": 239,
+      "rejected_values": 2,
+      "lexicon_additions": 0,
+      "f1": {
+        "mandatory": 1.0,
+        "optional": 1.0,
+        "mentioned": 1.0,
+        "any": 1.0
+      },
+      "errors": {}
+    },
+    {
+      "id": "op03-wrapped-skill-label",
+      "status": "completed",
+      "wall_ms": 10516.358,
+      "llm_calls": 5,
+      "section_roles": {
+        "Détection de fraude sur les paiements": "missions"
+      },
+      "prompt_tokens": 1918,
+      "completion_tokens": 446,
+      "rejected_values": 8,
+      "lexicon_additions": 0,
+      "f1": {
+        "mandatory": 1.0,
+        "optional": 1.0,
+        "mentioned": 1.0,
+        "any": 1.0
+      },
+      "errors": {}
+    },
+    {
+      "id": "op04-three-pages-running-header",
+      "status": "completed",
+      "wall_ms": 7700.555,
+      "llm_calls": 5,
+      "section_roles": {
+        "Application mobile de maintenance": "context"
+      },
+      "prompt_tokens": 1888,
+      "completion_tokens": 279,
+      "rejected_values": 3,
+      "lexicon_additions": 0,
+      "f1": {
+        "mandatory": 1.0,
+        "optional": 1.0,
+        "mentioned": 1.0,
+        "any": 1.0
+      },
+      "errors": {}
+    }
+  ]
+}

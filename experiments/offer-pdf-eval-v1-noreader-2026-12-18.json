@@ -1,0 +1,196 @@
+{
+  "corpus": "offer-pdf-eval-v1",
+  "offer_count": 4,
+  "model": "qwen3:4b-instruct",
+  "section_roles": true,
+  "document_reader": false,
+  "python": "3.12.12",
+  "summary": {
+    "mandatory": {
+      "tp": 9,
+      "fp": 0,
+      "fn": 1,
+      "precision": 1.0,
+      "recall": 0.9,
+      "f1": 0.9474
+    },
+    "optional": {
+      "tp": 5,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "mentioned": {
+      "tp": 6,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "any": {
+      "tp": 20,
+      "fp": 0,
+      "fn": 1,
+      "precision": 1.0,
+      "recall": 0.9524,
+      "f1": 0.9756
+    },
+    "header": {
+      "tp": 1,
+      "fp": 1,
+      "fn": 3,
+      "precision": 0.5,
+      "recall": 0.25,
+      "f1": 0.3333
+    },
+    "constraints": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "deliverables": {
+      "tp": 3,
+      "fp": 2,
+      "fn": 0,
+      "precision": 0.6,
+      "recall": 1.0,
+      "f1": 0.75
+    },
+    "missions": {
+      "tp": 11,
+      "fp": 8,
+      "fn": 0,
+      "precision": 0.5789,
+      "recall": 1.0,
+      "f1": 0.7333
+    },
+    "years_accuracy": 1.0,
+    "trap_rate": 0.0,
+    "traps_extracted": 0,
+    "traps_total": 19,
+    "education_presence_accuracy": 0.75,
+    "wall_ms_mean": 9280.0,
+    "prompt_tokens_mean": 2037.8,
+    "completion_tokens_mean": 337.2
+  },
+  "per_offer": [
+    {
+      "id": "op01-wrapped-bullets",
+      "status": "completed",
+      "wall_ms": 13546.289,
+      "llm_calls": 5,
+      "section_roles": {},
+      "prompt_tokens": 1986,
+      "completion_tokens": 337,
+      "rejected_values": 4,
+      "lexicon_additions": 0,
+      "f1": {
+        "mandatory": 1.0,
+        "optional": 1.0,
+        "mentioned": 1.0,
+        "any": 1.0
+      },
+      "errors": {
+        "deliverables": {
+          "missed": [],
+          "extra": [
+            "Page 2/2"
+          ]
+        }
+      }
+    },
+    {
+      "id": "op02-page-break-sentence",
+      "status": "completed",
+      "wall_ms": 6956.081,
+      "llm_calls": 5,
+      "section_roles": {
+        "Tableau de bord des ventes": "context"
+      },
+      "prompt_tokens": 1927,
+      "completion_tokens": 298,
+      "rejected_values": 4,
+      "lexicon_additions": 0,
+      "f1": {
+        "mandatory": 1.0,
+        "optional": 1.0,
+        "mentioned": 1.0,
+        "any": 1.0
+      },
+      "errors": {
+        "title": {
+          "gold": "Tableau de bord des ventes",
+          "pred": null
+        }
+      }
+    },
+    {
+      "id": "op03-wrapped-skill-label",
+      "status": "completed",
+      "wall_ms": 10563.391,
+      "llm_calls": 6,
+      "section_roles": {
+        "Détection de fraude sur les paiements": "missions"
+      },
+      "prompt_tokens": 2293,
+      "completion_tokens": 457,
+      "rejected_values": 9,
+      "lexicon_additions": 0,
+      "f1": {
+        "mandatory": 0.8571428571428571,
+        "optional": 1.0,
+        "mentioned": 1.0,
+        "any": 0.9090909090909091
+      },
+      "errors": {
+        "mandatory": {
+          "missed": [
+            "statistiques appliquées"
+          ],
+          "extra": []
+        },
+        "title": {
+          "gold": "Détection de fraude sur les paiements",
+          "pred": null
+        }
+      }
+    },
+    {
+      "id": "op04-three-pages-running-header",
+      "status": "completed",
+      "wall_ms": 6054.212,
+      "llm_calls": 5,
+      "section_roles": {
+        "Application mobile de maintenance": "context"
+      },
+      "prompt_tokens": 1945,
+      "completion_tokens": 257,
+      "rejected_values": 2,
+      "lexicon_additions": 0,
+      "f1": {
+        "mandatory": 1.0,
+        "optional": 1.0,
+        "mentioned": 1.0,
+        "any": 1.0
+      },
+      "errors": {
+        "deliverables": {
+          "missed": [],
+          "extra": [
+            "Page 3/3"
+          ]
+        },
+        "title": {
+          "gold": "Application mobile de maintenance",
+          "pred": "PFE"
+        }
+      }
+    }
+  ]
+}

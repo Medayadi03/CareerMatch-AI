@@ -11,6 +11,7 @@ import { useRoute } from './routes'
 import { useApplied } from './useApplied'
 import { useDismissed } from './useDismissed'
 import { useImports } from './useImports'
+import { useCompanySearch } from './useCompanySearch'
 import { useInternshipSearch } from './useInternshipSearch'
 import { useSubjects } from './useSubjects'
 import type { AtsReport, CvChange, CvResult, OfferResult } from './types'
@@ -49,6 +50,7 @@ export default function App({ me, online, onSignOut, onDeleted }: Props) {
     [...applied.list.map((a) => a.key), ...dismissed.list.map((d) => d.key)],
     cvChange,
   )
+  const company = useCompanySearch(cv?.document_id ?? null)
   const imports = useImports(cv?.document_id ?? null)
   const subjects = useSubjects(cv?.document_id ?? null)
 
@@ -176,6 +178,7 @@ export default function App({ me, online, onSignOut, onDeleted }: Props) {
             suggestions={suggestions}
             onAnalyse={(text) => { go('offre'); void onOffer({ kind: 'texte', text }) }}
             search={search}
+            company={company}
             imports={imports}
             applied={applied}
             dismissed={dismissed}

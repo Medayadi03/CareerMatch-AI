@@ -1,0 +1,258 @@
+{
+  "corpus": "subject-eval-v1",
+  "offer_count": 8,
+  "model": "qwen3:4b-instruct",
+  "section_roles": true,
+  "python": "3.12.12",
+  "summary": {
+    "mandatory": {
+      "tp": 14,
+      "fp": 1,
+      "fn": 0,
+      "precision": 0.9333,
+      "recall": 1.0,
+      "f1": 0.9655
+    },
+    "optional": {
+      "tp": 5,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "mentioned": {
+      "tp": 23,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "any": {
+      "tp": 42,
+      "fp": 1,
+      "fn": 0,
+      "precision": 0.9767,
+      "recall": 1.0,
+      "f1": 0.9882
+    },
+    "header": {
+      "tp": 8,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "constraints": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 1,
+      "precision": 1.0,
+      "recall": 0.5,
+      "f1": 0.6667
+    },
+    "deliverables": {
+      "tp": 6,
+      "fp": 0,
+      "fn": 1,
+      "precision": 1.0,
+      "recall": 0.8571,
+      "f1": 0.9231
+    },
+    "missions": {
+      "tp": 15,
+      "fp": 2,
+      "fn": 2,
+      "precision": 0.8824,
+      "recall": 0.8824,
+      "f1": 0.8824
+    },
+    "years_accuracy": 1.0,
+    "trap_rate": 0.0,
+    "traps_extracted": 0,
+    "traps_total": 43,
+    "education_presence_accuracy": 1.0,
+    "wall_ms_mean": 6598.6,
+    "prompt_tokens_mean": 1707.8,
+    "completion_tokens_mean": 333.5
+  },
+  "per_offer": [
+    {
+      "id": "sv01-contexte-travail-env",
+      "status": "completed",
+      "wall_ms": 10654.196,
+      "llm_calls": 5,
+      "section_roles": {},
+      "prompt_tokens": 2044,
+      "completion_tokens": 532,
+      "rejected_values": 10,
+      "lexicon_additions": 0,
+      "f1": {
+        "mandatory": 1.0,
+        "optional": 1.0,
+        "mentioned": 1.0,
+        "any": 1.0
+      },
+      "errors": {}
+    },
+    {
+      "id": "sv02-description-inline",
+      "status": "completed",
+      "wall_ms": 8537.884,
+      "llm_calls": 6,
+      "section_roles": {},
+      "prompt_tokens": 2441,
+      "completion_tokens": 427,
+      "rejected_values": 10,
+      "lexicon_additions": 0,
+      "f1": {
+        "mandatory": 0.8,
+        "optional": 1.0,
+        "mentioned": 1.0,
+        "any": 0.888888888888889
+      },
+      "errors": {
+        "mandatory": {
+          "missed": [],
+          "extra": [
+            "statistique"
+          ]
+        },
+        "missions": {
+          "missed": [
+            "Construire un tableau de bord des effectifs et des absences"
+          ]
+        }
+      }
+    },
+    {
+      "id": "sv03-prose-only",
+      "status": "completed",
+      "wall_ms": 3631.856,
+      "llm_calls": 2,
+      "section_roles": {},
+      "prompt_tokens": 958,
+      "completion_tokens": 186,
+      "rejected_values": 3,
+      "lexicon_additions": 1,
+      "f1": {
+        "mandatory": 1.0,
+        "optional": 1.0,
+        "mentioned": 1.0,
+        "any": 1.0
+      },
+      "errors": {
+        "missions": {
+          "missed": [
+            "entraînera un modèle de vision par ordinateur"
+          ]
+        }
+      }
+    },
+    {
+      "id": "sv04-mots-cles",
+      "status": "completed",
+      "wall_ms": 5779.551,
+      "llm_calls": 4,
+      "section_roles": {},
+      "prompt_tokens": 1656,
+      "completion_tokens": 293,
+      "rejected_values": 6,
+      "lexicon_additions": 0,
+      "f1": {
+        "mandatory": 1.0,
+        "optional": 1.0,
+        "mentioned": 1.0,
+        "any": 1.0
+      },
+      "errors": {}
+    },
+    {
+      "id": "sv05-english-sheet",
+      "status": "completed",
+      "wall_ms": 5134.175,
+      "llm_calls": 4,
+      "section_roles": {},
+      "prompt_tokens": 1599,
+      "completion_tokens": 255,
+      "rejected_values": 5,
+      "lexicon_additions": 0,
+      "f1": {
+        "mandatory": 1.0,
+        "optional": 1.0,
+        "mentioned": 1.0,
+        "any": 1.0
+      },
+      "errors": {}
+    },
+    {
+      "id": "sv06-objectifs-resultats",
+      "status": "completed",
+      "wall_ms": 8088.065,
+      "llm_calls": 4,
+      "section_roles": {},
+      "prompt_tokens": 1659,
+      "completion_tokens": 427,
+      "rejected_values": 9,
+      "lexicon_additions": 0,
+      "f1": {
+        "mandatory": 1.0,
+        "optional": 1.0,
+        "mentioned": 1.0,
+        "any": 1.0
+      },
+      "errors": {}
+    },
+    {
+      "id": "sv07-mobile-encadrement",
+      "status": "completed",
+      "wall_ms": 6644.181,
+      "llm_calls": 5,
+      "section_roles": {},
+      "prompt_tokens": 2028,
+      "completion_tokens": 332,
+      "rejected_values": 10,
+      "lexicon_additions": 0,
+      "f1": {
+        "mandatory": 1.0,
+        "optional": 1.0,
+        "mentioned": 1.0,
+        "any": 1.0
+      },
+      "errors": {}
+    },
+    {
+      "id": "sv08-cybersec-constraints",
+      "status": "completed",
+      "wall_ms": 4319.254,
+      "llm_calls": 3,
+      "section_roles": {},
+      "prompt_tokens": 1277,
+      "completion_tokens": 216,
+      "rejected_values": 4,
+      "lexicon_additions": 0,
+      "f1": {
+        "mandatory": 1.0,
+        "optional": 1.0,
+        "mentioned": 1.0,
+        "any": 1.0
+      },
+      "errors": {
+        "constraints": {
+          "missed": [
+            "disponible à partir de février 2027"
+          ],
+          "extra": []
+        },
+        "deliverables": {
+          "missed": [
+            "rapport de vulnérabilités"
+          ],
+          "extra": []
+        }
+      }
+    }
+  ]
+}

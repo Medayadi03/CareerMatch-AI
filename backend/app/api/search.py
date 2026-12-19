@@ -16,13 +16,22 @@ from typing import Any
 
 from fastapi import APIRouter, HTTPException, Request, Response
 from fastapi.responses import StreamingResponse
+from pydantic import BaseModel, Field
 from starlette.concurrency import iterate_in_threadpool, run_in_threadpool
 
-from app.api.me import excluded_urls, keyword_choice, remember_analysis, remember_search
+from app.api.me import (
+    excluded_urls,
+    keyword_choice,
+    remember_analysis,
+    remember_company,
+    remember_company_analysis,
+    remember_search,
+)
 from app.auth.deps import owner
 from app.extraction.models import CandidateProfile, LlmExtraction
 from app.extraction.store import AnalysisStore
 from app.search.agent import run_search, stream_search, summarise, warm_sources
+from app.search.company import CompanySearchResponse, search_company
 from app.search.keejob import LISTING as KEEJOB_PAGES
 from app.search.keejob import LOGO_PREFIX as KEEJOB_LOGOS
 from app.search.models import (
@@ -183,6 +192,53 @@ async def search_internships(
     return result
 
 
+class CompanySearchRequest(BaseModel):
+    cv_id: str = Field(max_length=100, description="`document_id` returned by /cv/extract")
+    company: str = Field(min_length=2, max_length=80, description="Company name")
+    location: str = Field(default="", max_length=60, description="Empty: anywhere")
+    analyse: int = Field(default=10, ge=1, le=30, description="Subjects analysed in full")
+
+
+@router.post(
+    "/company",
+    response_model=CompanySearchResponse,
+    summary="Sujets d'une société sur pfebooks.com, analysés pour le CV",
+    description=(
+        "Cherche les offres publiées par cette société (flux officiel de pfebooks.com), les "
+        "analyse avec le pipeline commun (lecteur, rôles, spaCy, agent vérificateur) et rend "
+        "les sujets pertinents pour le CV, puis les autres avec leurs domaines. Une offre déjà "
+        "extraite est notée depuis le catalogue, sans modèle."
+    ),
+)
+async def search_by_company(
+    request: Request, response: Response, body: CompanySearchRequest
+) -> CompanySearchResponse:
+    profile = _cv(request, body.cv_id)
+    state, settings = request.app.state, request.app.state.settings
+    async with _running:  # one search at a time: one local GPU
+        result = await run_in_threadpool(
+            search_company,
+            profile,
+            body.company.strip(),
+            state.pfebooks,
+            state.llm,
+            state.skill_judge,
+            settings.llm_max_parallel,
+            min(body.analyse, settings.search_analyse_max),
+            state.catalog,
+            excluded_urls(request),
+            body.location.strip(),
+        )
+    try:
+        await run_in_threadpool(
+            remember_company, state.auth.accounts, owner(request), body.cv_id, result
+        )
+    except Exception:  # noqa: BLE001 - best effort: the results are still returned
+        logger.warning("company search not kept")
+    response.headers["Cache-Control"] = "no-store"
+    return result
+
+
 @router.post(
     "/imported",
     response_model=OfferVerdict,
@@ -244,6 +300,9 @@ async def analyse_offer(
         accounts, user = state.auth.accounts, owner(request)
         await run_in_threadpool(
             remember_analysis, accounts, user, body.cv_id, offer.url, verdict, logo
+        )
+        await run_in_threadpool(
+            remember_company_analysis, accounts, user, body.cv_id, offer.url, verdict, logo
         )
     except Exception:  # noqa: BLE001 - best effort: the analysis itself succeeded
         logger.warning("reserve analysis not kept")

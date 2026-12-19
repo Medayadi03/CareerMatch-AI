@@ -154,6 +154,7 @@ async def delete_cv(request: Request, document_id: str) -> Response:
         raise _unknown()
     # the latest results quote what the agent read in this CV: they go with it
     await run_in_threadpool(request.app.state.auth.accounts.drop_item, user, "last_search", "last")
+    await run_in_threadpool(request.app.state.auth.accounts.drop_item, user, "last_company", "last")
     return Response(status_code=204)
 
 

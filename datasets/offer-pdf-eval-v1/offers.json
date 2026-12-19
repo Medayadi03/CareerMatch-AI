@@ -1,0 +1,488 @@
+{
+ "corpus": "offer-pdf-eval-v1",
+ "description": "4 offres de stage fictives rendues en vrais PDF (PyMuPDF) : en-têtes et numéros de page répétés, puces et phrases coupées sur deux lignes ou par un changement de page. Rédigées le 18 décembre 2026 pour mesurer le lecteur en 4 étapes (ADR-054). Aucune donnée réelle.",
+ "offers": [
+  {
+   "id": "op01-wrapped-bullets",
+   "pdf": {
+    "header": "Datanova - Offre de stage PFE 2027",
+    "footer": true,
+    "pages": [
+     [
+      [
+       50,
+       "Stage PFE : Assistant de recherche documentaire",
+       16,
+       true
+      ],
+      [
+       50,
+       "Datanova accompagne les industriels dans la gestion de leurs documents.",
+       10,
+       false
+      ],
+      [
+       50,
+       "Missions",
+       12,
+       true
+      ],
+      [
+       50,
+       "- Construire un assistant de recherche documentaire avec",
+       10,
+       false
+      ],
+      [
+       58,
+       "LangChain et une base vectorielle Qdrant",
+       10,
+       false
+      ],
+      [
+       50,
+       "- Exposer le service avec une API FastAPI et le conteneuriser",
+       10,
+       false
+      ],
+      [
+       58,
+       "avec Docker",
+       10,
+       false
+      ],
+      [
+       50,
+       "- Évaluer la qualité des réponses avec un jeu de questions",
+       10,
+       false
+      ]
+     ],
+     [
+      [
+       50,
+       "Profil recherché",
+       12,
+       true
+      ],
+      [
+       50,
+       "- Python",
+       10,
+       false
+      ],
+      [
+       50,
+       "- Traitement automatique du langage",
+       10,
+       false
+      ],
+      [
+       50,
+       "Atouts",
+       12,
+       true
+      ],
+      [
+       50,
+       "- Connaissance de Kubernetes",
+       10,
+       false
+      ],
+      [
+       50,
+       "Livrables",
+       12,
+       true
+      ],
+      [
+       50,
+       "- Prototype déployé",
+       10,
+       false
+      ],
+      [
+       50,
+       "- Rapport de stage",
+       10,
+       false
+      ]
+     ]
+    ]
+   },
+   "gold": {
+    "title": "Stage PFE : Assistant de recherche documentaire",
+    "mandatory": [
+     "Python",
+     "Traitement automatique du langage"
+    ],
+    "optional": [
+     "Kubernetes"
+    ],
+    "mentioned": [
+     "LangChain",
+     "Qdrant",
+     "FastAPI",
+     "Docker"
+    ],
+    "missions": [
+     "Construire un assistant de recherche documentaire avec LangChain et une base vectorielle Qdrant",
+     "Exposer le service avec une API FastAPI et le conteneuriser avec Docker",
+     "Évaluer la qualité des réponses avec un jeu de questions"
+    ],
+    "deliverables": [
+     "Prototype déployé",
+     "Rapport de stage"
+    ],
+    "constraints": [],
+    "education": false,
+    "traps": [
+     "Datanova",
+     "Offre de stage PFE 2027",
+     "Page 1/2",
+     "Page 2/2",
+     "documents"
+    ]
+   }
+  },
+  {
+   "id": "op02-page-break-sentence",
+   "pdf": {
+    "header": "",
+    "footer": true,
+    "pages": [
+     [
+      [
+       50,
+       "Tableau de bord des ventes",
+       16,
+       true
+      ],
+      [
+       50,
+       "Contexte : l'équipe commerciale suit ses ventes dans des fichiers Excel dispersés.",
+       10,
+       false
+      ],
+      [
+       50,
+       "Les responsables veulent une vue unique et à jour des indicateurs.",
+       10,
+       false
+      ],
+      [
+       50,
+       "Les données viennent de trois boutiques et du site web.",
+       10,
+       false
+      ],
+      [
+       50,
+       "Missions",
+       12,
+       true
+      ],
+      [
+       50,
+       "- Modéliser les données de ventes dans un entrepôt",
+       10,
+       false
+      ],
+      [
+       50,
+       "- Développer le tableau de bord interactif avec",
+       10,
+       false
+      ]
+     ],
+     [
+      [
+       50,
+       "Power BI et automatiser son actualisation",
+       10,
+       false
+      ],
+      [
+       50,
+       "- Former les utilisateurs à la lecture des indicateurs",
+       10,
+       false
+      ],
+      [
+       50,
+       "Compétences requises",
+       12,
+       true
+      ],
+      [
+       50,
+       "- SQL",
+       10,
+       false
+      ],
+      [
+       50,
+       "- Power BI",
+       10,
+       false
+      ],
+      [
+       50,
+       "Compétences appréciées",
+       12,
+       true
+      ],
+      [
+       50,
+       "- Python",
+       10,
+       false
+      ]
+     ]
+    ]
+   },
+   "gold": {
+    "title": "Tableau de bord des ventes",
+    "mandatory": [
+     "SQL",
+     "Power BI"
+    ],
+    "optional": [
+     "Python"
+    ],
+    "mentioned": [],
+    "missions": [
+     "Modéliser les données de ventes dans un entrepôt",
+     "Développer le tableau de bord interactif avec Power BI et automatiser son actualisation",
+     "Former les utilisateurs à la lecture des indicateurs"
+    ],
+    "deliverables": [],
+    "constraints": [],
+    "education": false,
+    "traps": [
+     "Excel",
+     "Page 1/2",
+     "Page 2/2",
+     "tableau de bord",
+     "boutiques"
+    ]
+   }
+  },
+  {
+   "id": "op03-wrapped-skill-label",
+   "pdf": {
+    "header": "",
+    "footer": false,
+    "pages": [
+     [
+      [
+       50,
+       "Détection de fraude sur les paiements",
+       16,
+       true
+      ],
+      [
+       50,
+       "Missions",
+       12,
+       true
+      ],
+      [
+       50,
+       "- Analyser les transactions et construire un modèle de détection de fraude",
+       10,
+       false
+      ],
+      [
+       50,
+       "- Mettre le modèle en production",
+       10,
+       false
+      ],
+      [
+       50,
+       "Compétences requises : Python, SQL, apprentissage automatique et",
+       10,
+       false
+      ],
+      [
+       50,
+       "statistiques appliquées",
+       10,
+       false
+      ],
+      [
+       50,
+       "Compétences souhaitées : MLflow, Airflow",
+       10,
+       false
+      ],
+      [
+       50,
+       "Durée : 6 mois",
+       10,
+       false
+      ]
+     ]
+    ]
+   },
+   "gold": {
+    "title": "Détection de fraude sur les paiements",
+    "mandatory": [
+     "Python",
+     "SQL",
+     "apprentissage automatique",
+     "statistiques appliquées"
+    ],
+    "optional": [
+     "MLflow",
+     "Airflow"
+    ],
+    "mentioned": [],
+    "missions": [
+     "Analyser les transactions et construire un modèle de détection de fraude",
+     "Mettre le modèle en production"
+    ],
+    "deliverables": [],
+    "constraints": [],
+    "education": false,
+    "traps": [
+     "transactions",
+     "6 mois",
+     "Durée"
+    ]
+   }
+  },
+  {
+   "id": "op04-three-pages-running-header",
+   "pdf": {
+    "header": "InnovTech | Stage PFE 2027 | Réf. IT-042",
+    "footer": true,
+    "pages": [
+     [
+      [
+       50,
+       "Application mobile de maintenance",
+       16,
+       true
+      ],
+      [
+       50,
+       "InnovTech conçoit des outils pour les techniciens de maintenance industrielle.",
+       10,
+       false
+      ],
+      [
+       50,
+       "Les interventions sont aujourd'hui notées sur papier puis ressaisies.",
+       10,
+       false
+      ]
+     ],
+     [
+      [
+       50,
+       "Missions",
+       12,
+       true
+      ],
+      [
+       50,
+       "- Développer une application mobile hors ligne avec Flutter",
+       10,
+       false
+      ],
+      [
+       50,
+       "- Synchroniser les interventions avec une API Node.js",
+       10,
+       false
+      ],
+      [
+       50,
+       "- Tester l'application auprès des techniciens",
+       10,
+       false
+      ]
+     ],
+     [
+      [
+       50,
+       "Profil recherché",
+       12,
+       true
+      ],
+      [
+       50,
+       "- Dart",
+       10,
+       false
+      ],
+      [
+       50,
+       "- Développement mobile",
+       10,
+       false
+      ],
+      [
+       50,
+       "Atouts",
+       12,
+       true
+      ],
+      [
+       50,
+       "- Firebase",
+       10,
+       false
+      ],
+      [
+       50,
+       "Livrables",
+       12,
+       true
+      ],
+      [
+       50,
+       "- Application publiée en test interne",
+       10,
+       false
+      ]
+     ]
+    ]
+   },
+   "gold": {
+    "title": "Application mobile de maintenance",
+    "mandatory": [
+     "Dart",
+     "Développement mobile"
+    ],
+    "optional": [
+     "Firebase"
+    ],
+    "mentioned": [
+     "Flutter",
+     "Node.js"
+    ],
+    "missions": [
+     "Développer une application mobile hors ligne avec Flutter",
+     "Synchroniser les interventions avec une API Node.js",
+     "Tester l'application auprès des techniciens"
+    ],
+    "deliverables": [
+     "Application publiée en test interne"
+    ],
+    "constraints": [],
+    "education": false,
+    "traps": [
+     "InnovTech",
+     "Stage PFE 2027",
+     "Réf. IT-042",
+     "Page 1/3",
+     "papier",
+     "techniciens"
+    ]
+   }
+  }
+ ]
+}
